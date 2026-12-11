@@ -17,118 +17,82 @@
 <meta name="twitter:image" content="https://www.warcrafttavern.com/wp-content/uploads/2026/09/wow_forever_announce_raid_barrowdeeps_082.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#0c1722; --panel:#13232f; --line:#27465a; --ice:#bfe6f5; --text:#dbe8ef; --mute:#8fa9b8;
-  --tank:#4a8fe0; --heal:#4cc58a; --dps:#e5655a; --hot:#f08a3c;
-  --map:url("https://www.warcrafttavern.com/wp-content/uploads/2026/12/barrow-deeps-satellite-map-wow-forever.webp");
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Source Sans 3",system-ui,sans-serif}
+:root{--panel:#0a1017;--line:#1c2e3c;--ice:#bfe6f5;--text:#dbe8ef;--mute:#8fa9b8;--hot:#f08a3c;
+ --map:url("https://www.warcrafttavern.com/wp-content/uploads/2026/12/barrow-deeps-satellite-map-wow-forever.webp")}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#000;color:var(--text);font:16px/1.6 "Source Sans 3",system-ui,sans-serif}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;color:#fff;line-height:1.15;margin:0}
 a{color:var(--ice)}
-.wrap{max-width:980px;margin:0 auto;padding:0 20px}
-/* hero: the dungeon map is the backdrop */
-.hero{position:relative;min-height:62vh;display:flex;align-items:flex-end;
-  background:linear-gradient(180deg,rgba(12,23,34,.35) 0%,rgba(12,23,34,.92) 88%,var(--bg) 100%),var(--map) center/cover no-repeat,#10202c}
-.hero .wrap{padding-bottom:36px;padding-top:120px}
-.hero h1{font-size:clamp(2.6rem,8vw,5rem);letter-spacing:.02em;text-shadow:0 2px 24px #000}
-.hero p{max-width:60ch;margin:.6rem 0 0;color:var(--ice);font-size:1.1rem}
-.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.facts span{background:rgba(12,23,34,.78);border:1px solid var(--line);padding:5px 12px;border-radius:99px;font-size:.92rem}
-nav{position:sticky;top:0;z-index:5;background:rgba(12,23,34,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
-nav .wrap{display:flex;gap:18px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
-nav a{text-decoration:none;white-space:nowrap;color:var(--mute)}
-nav a:hover,nav a:focus-visible{color:#fff}
-section{padding:46px 0 10px}
-h2{font-size:1.9rem;margin-bottom:14px}
-.lead{max-width:68ch}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
-/* arena */
-.arena{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
-@media(max-width:760px){.arena{grid-template-columns:1fr}}
-svg{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:#0a131c}
-.room{fill:#0f1e2a;stroke:#2d5167;stroke-width:2}
-.dot{transition:transform .9s ease}
-.boss{transition:transform .9s ease}
-.ring{fill:none;transition:opacity .5s}
-.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;list-style:none}
-.steps button{font:inherit;color:var(--text);background:#0f1e2a;border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer}
-.steps button[aria-pressed=true]{background:var(--ice);color:#07121a;border-color:var(--ice)}
-.steps button:focus-visible,.tabs button:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
-#stepText{min-height:7.5em;margin:0}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem;color:var(--mute);margin-top:8px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-/* abilities */
-.abil{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
-.card{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
-.card.danger{border-left:4px solid var(--hot)}
-.ico{flex:none;width:52px;height:52px;border-radius:8px;border:2px solid #3a6179;background:#0a131c;display:grid;place-items:center;font-size:1.6rem;overflow:hidden}
-.ico img{width:100%;height:100%;object-fit:cover}
-.card h3{font-size:1.15rem;margin-bottom:2px}
-.card p{margin:0;font-size:.97rem}
-.tag{font-size:.82rem;color:var(--mute)}
-/* roles */
-.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.tabs button{display:flex;align-items:center;gap:8px;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer}
-.tabs button[aria-selected=true]{border-color:var(--ice);box-shadow:inset 0 -3px 0 var(--ice)}
-.tabs img{width:24px;height:24px}
-.role{display:none}.role.on{display:block}
-.role ul{margin:0;padding-left:1.2em}.role li{margin:.45em 0}
-table{width:100%;border-collapse:collapse;font-size:.97rem}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--ice);font-weight:600}
-.scroll{overflow-x:auto}
-.note{border-left:3px solid var(--hot);padding:8px 14px;margin:18px 0;background:#1a2430;color:var(--text);font-size:.95rem}
-footer{margin:56px 0 40px;font-size:.88rem;color:var(--mute)}
-footer li{margin:.25em 0}
-@media(prefers-reduced-motion:reduce){.dot,.boss,.ring{transition:none}html{scroll-behavior:auto}}
-
-.stage{position:relative;aspect-ratio:4/3;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a131c var(--map) no-repeat;touch-action:manipulation}
-.stage svg{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:none}
+.app{display:grid;grid-template-columns:210px minmax(0,1fr) 310px;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 16px}
+.toc{border-right:1px solid var(--line)}.side-r{border-left:1px solid var(--line)}
+.brand{font:1.7rem Marcellus,Georgia,serif;color:#fff;text-decoration:none;display:block}
+.sub{color:var(--mute);font-size:.88rem}
+.toc nav{margin-top:22px;display:flex;flex-direction:column;gap:2px}
+.toc a{color:var(--mute);text-decoration:none;padding:5px 10px;border-left:2px solid transparent}
+.toc a:hover,.toc a:focus-visible{color:#fff}
+.toc a.cur{color:#fff;border-left-color:var(--ice)}
+.toc .kids{display:flex;flex-direction:column;margin-left:12px}
+.toc .kids a{font-size:.95rem}
+main{padding:14px 24px 60px;min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:center;margin-bottom:10px}
+.top h1{font-size:1.5rem}.top span{color:var(--mute);font-size:.9rem}
+.stagewrap{width:min(100%,max(340px,calc((100vh - 250px)*1.3333)));margin:0 auto}
+.stage{position:relative;aspect-ratio:4/3;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000 var(--map) no-repeat}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
 .stage.picking{cursor:crosshair;outline:2px solid var(--hot);outline-offset:-2px}
-.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;font-size:.93rem}
-.ctrl label{display:flex;gap:8px;align-items:center;color:var(--mute)}
-.ctrl button{font:inherit;color:var(--text);background:#0f1e2a;border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer}
-.ctrl button:focus-visible,.ctrl input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
-#posHint{flex-basis:100%;margin:0;color:var(--mute);font-size:.88rem}
-.legend svg{display:inline-block;width:16px;height:16px;border:0;background:none;vertical-align:-3px;margin-right:4px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;padding:0;list-style:none;justify-content:center}
+button{font:inherit;color:var(--text);background:#0b141c;border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.steps button[aria-pressed=true]{background:var(--ice);color:#06101a;border-color:var(--ice)}
+#stepText{min-height:3.3em;margin:0 0 6px;text-align:center;color:var(--text)}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;font-size:.9rem;color:var(--mute)}
+.ctrl label{display:flex;gap:8px;align-items:center}
+#posHint{flex-basis:100%;margin:0;text-align:center;font-size:.85rem}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:.85rem;color:var(--mute);margin-top:8px}
+.legend svg{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:4px;position:static;border:0}
+section{padding-top:64px;scroll-margin-top:10px;max-width:760px;margin-left:auto;margin-right:auto}
+h2{font-size:1.9rem;margin-bottom:12px}
+h3{font-size:1.3rem;margin:26px 0 8px;display:flex;align-items:center;gap:10px}
+h3 img{width:28px;height:28px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 20px}
+.panel ul{margin:0;padding-left:1.2em}.panel li{margin:.4em 0}
+.note{border-left:3px solid var(--hot);padding:8px 14px;margin:18px 0;background:#10161d;font-size:.95rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ice);font-weight:600}.scroll{overflow-x:auto}
+footer{margin:56px auto 20px;max-width:760px;font-size:.88rem;color:var(--mute)}footer li{margin:.25em 0}
+.side-r h2{font-size:1.25rem;margin-bottom:4px}.side-r p.sm{margin:0 0 12px;color:var(--mute);font-size:.85rem}
+.ab{display:flex;gap:12px;width:100%;text-align:left;margin:0 0 10px;padding:10px;background:var(--panel);border-radius:10px}
+.ab.on{border-color:var(--ice);background:#0e1c28}
+.ab.hot.on{border-color:var(--hot)}
+.ab b{font:1.05rem Marcellus,Georgia,serif;color:#fff;font-weight:400;display:block}
+.ab small{color:var(--mute);display:block;font-size:.8rem}
+.ab span.d{font-size:.9rem;line-height:1.4;display:block;margin-top:3px}
+.ico{flex:none;width:46px;height:46px;border-radius:8px;border:2px solid #34566b;background:#06101a;display:grid;place-items:center;font-size:1.4rem;overflow:hidden}
+.ico img{width:100%;height:100%;object-fit:cover}
+@media(max-width:1100px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.toc{border:0;border-bottom:1px solid var(--line)}.side-r{border:0;border-top:1px solid var(--line)}.toc nav,.toc .kids{flex-direction:row;flex-wrap:wrap;margin-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
-<body>
+<body id="top">
+<div class="app">
 
-<header class="hero">
-  <div class="wrap">
-    <h1>Chillhowl</h1>
-    <p>Boss guide for the first fight in the Barrow Deeps, the 10-player raid beneath Mount Hyjal in WoW Forever.</p>
-    <div class="facts">
-      <span>10 players: 2 tanks, 2 healers, 6 damage</span>
-      <span>One phase, repeating cycle</span>
-      <span>About 3 to 5 minutes</span>
-      <span>Weekly lockout</span>
-    </div>
-  </div>
-</header>
+<aside class="toc" aria-label="Contents">
+  <a class="brand" href="#top">Chillhowl</a><span class="sub">Barrow Deeps, boss 1</span>
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="#todo">What to do</a>
+    <div class="kids"><a href="#tank">Tank</a><a href="#healer">Healer</a><a href="#melee">Melee DPS</a><a href="#ranged">Ranged DPS</a></div>
+    <a href="#cheat">Cheat sheet</a>
+  </nav>
+</aside>
 
-<nav aria-label="Sections"><div class="wrap">
-  <a href="#overview">Overview</a><a href="#cycle">The cycle</a><a href="#abilities">Abilities</a><a href="#roles">By role</a><a href="#cheat">Cheat sheet</a><a href="#sources">Sources</a>
-</div></nav>
-
-<main class="wrap">
-
-<section id="overview">
-  <h2>How the fight works</h2>
-  <p class="lead">Chillhowl is a giant frost yeti and a tank race. Every Rime Slam adds a stack of Bitter Cold that makes the next slam hit 2% harder for the rest of the fight, so two tanks trade him. Meanwhile the raid stays spread out, survives a pulling Blizzard, and runs out of the pull before he jumps. Each jump leaves frozen puddles, so the room gets smaller the longer the fight runs.</p>
-  <div class="note"><strong>Where to find him:</strong> Chillhowl is in the Shimmering Cavern, the first boss after the Winterspring entrance, near the camp of The Watchers. Other entrances are Mount Hyjal (about 70, 62), Winterspring (about 51, 47, Ruins of Kel'Theril), and a portal behind the final boss of Blackmaw Hold. One guide calls his room central, near the reputation-locked door, so the diagram below lets you mark the exact spot on the map yourself. No Brooch of the Wardens is needed for this boss.</div>
-</section>
-
-<section id="cycle">
-  <h2>The cycle, step by step</h2>
-  <p class="lead">Step through one loop. The map zooms to the boss room, and the rings show 20 and 35 yards. Player positions are illustrative.</p>
-  <div class="arena">
-    <div>
-      <div class="stage picking" id="stage">
-        <svg id="arenaSvg" viewBox="0 0 600 450" role="img" aria-label="Zoomed Barrow Deeps map with Chillhowl, the 20 and 35 yard rings and the raid positions" style="display:none">
+<main>
+  <div class="top"><h1>Chillhowl</h1><span>10 players: 2 tanks, 2 healers, 6 damage</span><span>3 to 5 minutes</span></div>
+  <div class="stagewrap">
+    <div class="stage picking" id="stage">
+      <svg id="arenaSvg" viewBox="0 0 600 450" role="img" aria-label="Zoomed Barrow Deeps map with Chillhowl, the 20 and 35 yard rings and the raid positions" style="display:none">
           <defs><clipPath id="yc"><circle r="25"/></clipPath></defs>
           <g id="puddles"></g>
           <circle id="r35" cx="300" cy="150" r="210" fill="rgba(95,195,232,.08)" stroke="#5fc3e8" stroke-width="2" stroke-dasharray="7 6" opacity="0"/>
@@ -140,72 +104,69 @@ footer li{margin:.25em 0}
             <circle r="27" fill="none" stroke="#e0b64a" stroke-width="3.5"/>
           </g>
           <g id="players"></g>
+          <g id="fx"></g>
         </svg>
-      </div>
-      <div class="ctrl">
-        <label>Zoom <input type="range" id="zoom" min="1.5" max="6" step="0.25" value="3"></label>
-        <button type="button" id="setPos">Set Chillhowl's spot</button>
-        <p id="posHint"></p>
-      </div>
-      <div class="legend">
+    </div>
+    <ul class="steps" id="stepBtns"></ul>
+    <p id="stepText"></p>
+    <div class="ctrl">
+      <label>Zoom <input type="range" id="zoom" min="1.5" max="6" step="0.25" value="3"></label>
+      <button type="button" id="setPos">Set Chillhowl's spot</button>
+      <p id="posHint"></p>
+    </div>
+    <div class="legend">
         <span><svg viewBox="-14 -14 28 28"><circle r="12" fill="#2f6fcf" stroke="#e0b64a" stroke-width="2.5"/></svg>Tank (shield)</span>
         <span><svg viewBox="-14 -14 28 28"><circle r="12" fill="#2fa866" stroke="#e0b64a" stroke-width="2.5"/></svg>Healer (cross)</span>
         <span><svg viewBox="-14 -14 28 28"><circle r="12" fill="#c9372c" stroke="#e0b64a" stroke-width="2.5"/></svg>Melee (sword)</span>
         <span><svg viewBox="-14 -14 28 28"><circle r="12" fill="#7a45b8" stroke="#e0b64a" stroke-width="2.5"/></svg>Ranged (bow)</span>
       </div>
-    </div>
-    <div class="panel">
-      <ul class="steps" id="stepBtns"></ul>
-      <p id="stepText"></p>
-    </div>
   </div>
-  </section>
 
-<section id="abilities">
-  <h2>Abilities</h2>
-  <div class="abil">
-    <div class="card"><div class="ico" data-i="spell_frost_frostshock" data-e="🧊"></div><div><h3>Rime Slam</h3><span class="tag">Tank</span><p>Heavy hit on his current target. Each one adds a Bitter Cold stack, making the next Rime Slam do 2% more damage for the whole fight.</p></div></div>
-    <div class="card danger"><div class="ico" data-i="spell_frost_arcticwinds" data-e="🌬️"></div><div><h3>Frigid Squall</h3><span class="tag">Raid, 10-second channel</span><p>Pulls everyone within about 35 yards toward him. Run away from him the whole time.</p></div></div>
-    <div class="card danger"><div class="ico" data-i="spell_frost_icestorm" data-e="🌨️"></div><div><h3>Blizzard</h3><span class="tag">Raid damage over time</span><p>Surrounds him in a roughly 35 yard storm during the squall. One guide measures about 781 Frost damage every 2 seconds. Heal through it, or step out at the cost of some damage.</p></div></div>
-    <div class="card danger"><div class="ico" data-i="ability_thunderclap" data-e="💥"></div><div><h3>Furious Smash</h3><span class="tag">Raid burst, then puddles</span><p>He jumps when the squall ends. About 2,500 Frost damage to anyone within 20 yards, and it leaves snow that keeps hurting.</p></div></div>
-    <div class="card"><div class="ico" data-i="spell_frost_frozencore" data-e="⛄"></div><div><h3>Snowlder Toss</h3><span class="tag">Targeted player</span><p>A snow boulder hits everyone within 5 yards of its target. If you are targeted, step away from your neighbors.</p></div></div>
-    <div class="card"><div class="ico" data-i="spell_frost_glacier" data-e="🧊"></div><div><h3>Stalagmite Upheaval</h3><span class="tag">Targeted player</span><p>Same 5 yard rule. It can kill a player who is already low, so keep the raid topped up.</p></div></div>
-    <div class="card"><div class="ico" data-i="spell_frost_frostnova" data-e="❄️"></div><div><h3>Snowdrift</h3><span class="tag">Floor hazard</span><p>The frozen patches left by Furious Smash. Stay out of them, and tank him so they land away from the middle of the room.</p></div></div>
-  </div>
+  <section id="overview">
+  <h2>Overview</h2>
+  <p class="lead">Chillhowl is a giant frost yeti and a tank race. Every Rime Slam adds a stack of Bitter Cold that makes the next slam hit 2% harder for the rest of the fight, so two tanks trade him. Meanwhile the raid stays spread out, survives a pulling Blizzard, and runs out of the pull before he jumps. Each jump leaves frozen puddles, so the room gets smaller the longer the fight runs.</p>
+  <div class="note"><strong>Where to find him:</strong> Chillhowl is in the Shimmering Cavern, the first boss after the Winterspring entrance, near the camp of The Watchers. Other entrances are Mount Hyjal (about 70, 62), Winterspring (about 51, 47, Ruins of Kel'Theril), and a portal behind the final boss of Blackmaw Hold. One guide calls his room central, near the reputation-locked door, so the diagram below lets you mark the exact spot on the map yourself. No Brooch of the Wardens is needed for this boss.</div>
 </section>
 
-<section id="roles">
-  <h2>What to do by role</h2>
-  <div class="tabs" role="tablist" aria-label="Role">
-    <button role="tab" aria-selected="true" data-r="tank"><img src="https://www.warcrafttavern.com/wp-content/uploads/2026/03/tank-role-icon.webp" alt="">Tanks</button>
-    <button role="tab" aria-selected="false" data-r="heal"><img src="https://www.warcrafttavern.com/wp-content/uploads/2026/03/healer-role-icon.webp" alt="">Healers</button>
-    <button role="tab" aria-selected="false" data-r="dps"><img src="https://www.warcrafttavern.com/wp-content/uploads/2026/03/dps-role-icon.webp" alt="">Damage</button>
-  </div>
-  <div class="panel">
-    <div class="role on" id="role-tank"><ul>
+  <section id="todo">
+    <h2>What to do</h2>
+    <p>Everyone spreads 5+ yards, runs out of the squall, and stays out of the snow. Your role adds one job on top.</p>
+
+    <h3 id="tank"><img src="https://www.warcrafttavern.com/wp-content/uploads/2026/03/tank-role-icon.webp" alt="">Tank</h3>
+    <div class="panel"><ul>
       <li>Agree on the swap before the pull: trade at about 8 to 10 Bitter Cold stacks.</li>
-      <li>Tank him at the edge of the room so Snowdrift patches stay out of the middle.</li>
-      <li>After each Furious Smash, pull him onto clean floor.</li>
-      <li>Save defensive cooldowns (Shield Wall, Last Stand) and a Greater Frost Protection Potion for turns above 10 stacks.</li>
-      <li>You also get pulled in by the squall. Run out and be 20 yards away when it ends, like everyone else.</li>
+      <li>Tank him near the edge of the room so Snowdrift stays out of the middle.</li>
+      <li>After each Furious Smash, drag him onto clean floor.</li>
+      <li>Keep Shield Wall, Last Stand and a Greater Frost Protection Potion for turns above 10 stacks.</li>
+      <li>The squall pulls you in too. Run out and be 20+ yards away when it ends.</li>
     </ul></div>
-    <div class="role" id="role-heal"><ul>
+
+    <h3 id="healer"><img src="https://www.warcrafttavern.com/wp-content/uploads/2026/03/healer-role-icon.webp" alt="">Healer</h3>
+    <div class="panel"><ul>
       <li>Heal the tank hard right after every Rime Slam.</li>
       <li>Keep everyone near full: Stalagmite Upheaval can finish someone who is low.</li>
       <li>Use group heals during Blizzard, then top the raid up after the jump.</li>
-      <li>Be 20 yards from him when Frigid Squall ends, same as everyone else.</li>
+      <li>Be 20+ yards from him when Frigid Squall ends.</li>
     </ul></div>
-    <div class="role" id="role-dps"><ul>
-      <li>Stay at least 5 yards from other players for the whole fight.</li>
+
+    <h3 id="melee"><img src="https://www.warcrafttavern.com/wp-content/uploads/2026/03/dps-role-icon.webp" alt="">Melee DPS</h3>
+    <div class="panel"><ul>
+      <li>Stay 5+ yards from other players, even in melee. One guide says to stand behind him.</li>
       <li>Targeted by Snowlder Toss or Stalagmite Upheaval? Step 5 yards away from the group before it lands.</li>
-      <li>When the squall pulls you in, walk out and keep casting if you can. Finish more than 20 yards away.</li>
-      <li>Ranged can leave Blizzard if healers struggle, but you lose damage while out of range.</li>
+      <li>Walk out of the squall pull and use instant abilities while you move. Resume longer casts once you are clear.</li>
       <li>Do not stand in Snowdrift.</li>
     </ul></div>
-  </div>
-</section>
 
-<section id="cheat">
+    <h3 id="ranged"><img src="https://www.warcrafttavern.com/wp-content/uploads/2026/03/dps-role-icon.webp" alt="">Ranged DPS</h3>
+    <div class="panel"><ul>
+      <li>Spread 5+ yards at minimum. One guide suggests 8 yards, and stacked ranged is a common way the spikes wipe a raid.</li>
+      <li>When the squall pulls you in, walk out and keep casting if you can. Finish 20+ yards from him.</li>
+      <li>If healers struggle in Blizzard you can step out, but you lose damage while out of range.</li>
+      <li>Do not stand in Snowdrift.</li>
+    </ul></div>
+  </section>
+
+  <section id="cheat">
   <h2>Cheat sheet</h2>
   <div class="scroll"><table>
     <thead><tr><th>When</th><th>Everyone</th><th>Why</th></tr></thead>
@@ -219,8 +180,7 @@ footer li{margin:.25em 0}
   </table></div>
   <div class="note">Spell numbers and tuning came from several community guides in the first days after the December 9, 2026 launch, and Blizzard issued raid adjustments on December 10. Treat the figures as approximate and check against your own logs.</div>
 </section>
-
-<footer id="sources">
+  <footer id="sources">
   <h2 style="font-size:1.3rem">Sources and image credits</h2>
   <ul>
     <li><a href="https://www.warcrafttavern.com/forever/guides/barrow-deeps/">Warcraft Tavern: Barrow Deeps raid guide</a> (satellite map and role icons, hotlinked)</li>
@@ -235,7 +195,21 @@ footer li{margin:.25em 0}
 </footer>
 </main>
 
+<aside class="side-r" aria-label="Abilities">
+  <h2>Abilities</h2>
+  <p class="sm">Tap an ability to play it on the map. The steps play theirs automatically.</p>
+  <button class="ab" data-fx="rime"><div class="ico" data-i="spell_frost_frostshock" data-e="🧊"></div><div><b>Rime Slam</b><small>Tank</small><span class="d">Heavy hit on his target. Each one adds a Bitter Cold stack: +2% to the next slam for the whole fight.</span></div></button>
+  <button class="ab hot" data-fx="squall"><div class="ico" data-i="spell_frost_arcticwinds" data-e="🌬️"></div><div><b>Frigid Squall</b><small>Raid, 10 second channel</small><span class="d">Pulls everyone within about 35 yards toward him. Run away the whole time.</span></div></button>
+  <button class="ab hot" data-fx="blizzard"><div class="ico" data-i="spell_frost_icestorm" data-e="🌨️"></div><div><b>Blizzard</b><small>Raid damage over time</small><span class="d">A roughly 35 yard storm around him. One guide measures about 781 Frost every 2 seconds.</span></div></button>
+  <button class="ab hot" data-fx="smash"><div class="ico" data-i="ability_thunderclap" data-e="💥"></div><div><b>Furious Smash</b><small>Raid burst</small><span class="d">He jumps when the squall ends: about 2,500 Frost inside 20 yards, and snow is left behind.</span></div></button>
+  <button class="ab" data-fx="snowlder"><div class="ico" data-i="spell_frost_frozencore" data-e="⛄"></div><div><b>Snowlder Toss</b><small>Targeted player</small><span class="d">A boulder hits everyone within 5 yards of its target. Step away from your neighbors.</span></div></button>
+  <button class="ab" data-fx="stalagmite"><div class="ico" data-i="spell_frost_glacier" data-e="🧊"></div><div><b>Stalagmite Upheaval</b><small>Targeted player</small><span class="d">Spikes erupt under a player and hit everyone within 5 yards. Can finish someone who is low.</span></div></button>
+  <button class="ab" data-fx="snowdrift"><div class="ico" data-i="spell_frost_frostnova" data-e="❄️"></div><div><b>Snowdrift</b><small>Floor hazard</small><span class="d">Frozen patches left by Furious Smash. Stay out, and tank him so they land away from the middle.</span></div></button>
+</aside>
+
+</div>
 <script>
+
 /* ability icons with emoji fallback */
 document.querySelectorAll('.ico').forEach(function(el){
   var img=new Image();
@@ -359,6 +333,60 @@ steps.forEach(function(s,k){
   li.appendChild(b);btns.appendChild(li);
 });
 layout();show(0);
+
+/* ---- ability animations ---- */
+var fx=document.getElementById('fx'),timers=[],stacks=0,curStep=0;
+function E(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);fx.appendChild(e);e.style.transformBox='fill-box';e.style.transformOrigin='center';return e}
+function go(el,kf,o){o=o||{};o.fill='both';if(reduce){o.duration=1;o.delay=0;o.iterations=1}var a=el.animate(kf,o);a.onfinish=function(){if(el.parentNode)el.parentNode.removeChild(el)};return a}
+function later(f,ms){timers.push(setTimeout(f,reduce?0:ms))}
+function pick(){var a=units.filter(function(u){return u.k!=='tank'});return a[Math.floor(Math.random()*a.length)]}
+function fxClear(){timers.forEach(clearTimeout);timers=[];fx.innerHTML=''}
+var F={
+ rime:function(){var t=units[0];stacks=stacks%10+1;
+  go(E('circle',{cx:t.x,cy:t.y,r:18,fill:'none',stroke:'#9fd4ff','stroke-width':4}),[{transform:'scale(.6)',opacity:1},{transform:'scale(2.4)',opacity:0}],{duration:700,iterations:2});
+  var x=E('text',{x:t.x+22,y:t.y-14,fill:'#fff','font-size':14,'font-weight':600,stroke:'#000','stroke-width':3,'paint-order':'stroke'});
+  x.textContent='Bitter Cold x'+stacks+(stacks>=8?' - swap tanks':'');
+  go(x,[{transform:'translateY(0)',opacity:1},{transform:'translateY(-26px)',opacity:0}],{duration:2000})},
+ squall:function(){for(var i=0;i<3;i++)(function(i){later(function(){
+  go(E('circle',{cx:boss.x,cy:boss.y,r:210,fill:'none',stroke:'#bfe6f5','stroke-width':3}),[{transform:'scale(1)',opacity:.8},{transform:'scale(.12)',opacity:0}],{duration:1500})},i*450)})(i)},
+ blizzard:function(){
+  go(E('circle',{cx:boss.x,cy:boss.y,r:210,fill:'rgba(150,220,255,.2)'}),[{opacity:0},{opacity:1},{opacity:0}],{duration:1600,iterations:3});
+  for(var i=0;i<46;i++){var a=Math.random()*6.283,r=Math.sqrt(Math.random())*205;
+   go(E('circle',{cx:boss.x+Math.cos(a)*r,cy:boss.y+Math.sin(a)*r,r:1.5+Math.random()*2,fill:'#fff'}),[{transform:'translate(0,-30px)',opacity:0},{opacity:.9,offset:.3},{transform:'translate(-26px,60px)',opacity:0}],{duration:1400+Math.random()*1200,delay:Math.random()*800,iterations:3})}},
+ smash:function(){
+  go(E('circle',{cx:boss.x,cy:boss.y,r:120,fill:'rgba(240,138,60,.35)',stroke:'#f08a3c','stroke-width':4}),[{transform:'scale(.05)',opacity:1},{transform:'scale(1)',opacity:.9,offset:.6},{transform:'scale(1)',opacity:0}],{duration:900});
+  if(!reduce)stage.animate([{transform:'translate(0,0)'},{transform:'translate(-5px,3px)'},{transform:'translate(5px,-3px)'},{transform:'translate(-3px,-2px)'},{transform:'translate(0,0)'}],{duration:350,delay:350});
+  later(F.snowdrift,450)},
+ snowlder:function(){var u=pick(),dx=u.x-boss.x,dy=u.y-boss.y;
+  go(E('circle',{cx:u.x,cy:u.y,r:30,fill:'rgba(255,255,255,.12)',stroke:'#fff','stroke-width':2,'stroke-dasharray':'4 4'}),[{opacity:0,transform:'scale(1.4)'},{opacity:1,transform:'scale(1)'},{opacity:1,offset:.7},{opacity:0}],{duration:1700});
+  go(E('circle',{cx:boss.x,cy:boss.y,r:9,fill:'#fff',stroke:'#9fd4ff','stroke-width':2}),[{transform:'translate(0,0)'},{transform:'translate('+dx/2+'px,'+(dy/2-70)+'px)',offset:.5},{transform:'translate('+dx+'px,'+dy+'px)'}],{duration:900,delay:600,easing:'ease-in'});
+  later(function(){go(E('circle',{cx:u.x,cy:u.y,r:30,fill:'rgba(255,255,255,.55)'}),[{opacity:.9,transform:'scale(.3)'},{opacity:0,transform:'scale(1)'}],{duration:500})},1500)},
+ stalagmite:function(){var u=pick();
+  go(E('circle',{cx:u.x,cy:u.y,r:30,fill:'rgba(229,101,90,.15)',stroke:'#e5655a','stroke-width':2,'stroke-dasharray':'4 4'}),[{opacity:.2},{opacity:1},{opacity:1,offset:.7},{opacity:0}],{duration:1500});
+  later(function(){for(var i=0;i<6;i++){var a=i*1.0472,x=u.x+(i?Math.cos(a)*18:0),y=u.y+(i?Math.sin(a)*18:0);
+   var p=E('polygon',{points:(x-6)+','+y+' '+x+','+(y-34)+' '+(x+6)+','+y,fill:'#cfe9f5',stroke:'#5fc3e8'});p.style.transformOrigin='bottom center';
+   go(p,[{transform:'scaleY(0)',opacity:1},{transform:'scaleY(1)',opacity:1,offset:.25},{transform:'scaleY(1)',opacity:1,offset:.75},{opacity:0}],{duration:1100})}},900)},
+ snowdrift:function(){[[0,0,50],[-38,40,28],[40,36,22]].forEach(function(p){
+  go(E('circle',{cx:BX+p[0],cy:BY+p[1],r:p[2],fill:'rgba(122,206,240,.45)',stroke:'#7acef0','stroke-dasharray':'4 4'}),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1)',offset:.25},{opacity:1,offset:.8},{opacity:0}],{duration:2600})})}
+};
+var plan=[[['rime',0],['snowlder',1400],['stalagmite',3200]],[['squall',0],['blizzard',0]],[['blizzard',0],['squall',600]],[['smash',200]],[['snowdrift',300]]];
+var active=[['rime','snowlder','stalagmite'],['squall','blizzard'],['squall','blizzard'],['smash','snowdrift'],['snowdrift']];
+var cards=[].slice.call(document.querySelectorAll('.ab'));
+function mark(l){cards.forEach(function(b){b.classList.toggle('on',l.indexOf(b.dataset.fx)>-1)})}
+function onStep(k){curStep=k;fxClear();mark(active[k]);if(setting||!pos)return;plan[k].forEach(function(p){later(F[p[0]],p[1]+950)})}
+var _show=show;show=function(k){_show(k);onStep(k)};
+cards.forEach(function(b){b.addEventListener('click',function(){fxClear();mark([b.dataset.fx]);if(!(setting||!pos))F[b.dataset.fx]()})});
+/* play cycle */
+var pl=document.createElement('li'),pb=document.createElement('button'),loop=0;
+pb.textContent='Play cycle';pb.setAttribute('aria-pressed','false');pl.appendChild(pb);btns.appendChild(pl);
+pb.addEventListener('click',function(){
+  if(loop){clearInterval(loop);loop=0;pb.textContent='Play cycle';return}
+  pb.textContent='Stop';show((curStep+1)%5);loop=setInterval(function(){show((curStep+1)%5)},5200)});
+/* contents highlight */
+var tl=[].slice.call(document.querySelectorAll('.toc nav a'));
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)tl.forEach(function(a){a.classList.toggle('cur',a.getAttribute('href')==='#'+e.target.id)})})},{rootMargin:'-15% 0px -75% 0px'});
+tl.forEach(function(a){var t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)});
+onStep(0);
 </script>
 </body>
 </html>
