@@ -1,0 +1,71 @@
+:root{--panel:#0a1017;--line:#1c2e3c;--ice:#bfe6f5;--text:#dbe8ef;--mute:#8fa9b8;--hot:#f08a3c;--gold:#e0b64a;
+ --map:url("https://www.warcrafttavern.com/wp-content/uploads/2026/12/barrow-deeps-satellite-map-wow-forever.webp")}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--text);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;color:#fff;line-height:1.15;margin:0}
+.app{--sw:min(calc((100vh - 165px)*1.3333),calc(100vw - 640px));height:100vh;display:grid;grid-template-columns:250px var(--sw) 300px;justify-content:center;column-gap:18px}
+.app.map{--sw:min(calc((100vh - 150px)*1.2104),calc(100vw - 640px))}
+aside,main{min-width:0;height:100vh}
+aside{padding:42px 0 12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+main{padding:8px 0 0}
+.raidnav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 8px;min-height:34px}
+.tab{font:700 .72rem/1 "Source Sans 3",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:11px 12px;border-radius:6px;background:#1c2e3c;color:var(--text);text-decoration:none;white-space:nowrap}
+.tab:hover{background:#2c4660}.tab.on{background:var(--ice);color:#06101a}
+.toc nav{display:flex;flex-direction:column;gap:6px}
+.bd{display:block;width:100%;background:#4d73a8;color:#fff;border:0;border-radius:6px;padding:8px 12px;font:700 .76rem/1.2 "Source Sans 3",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer}
+.bd:hover{background:#628ac2}
+.bd.kid{background:#34507a;width:calc(100% - 16px);margin-left:16px;padding:6px 10px;font-size:.7rem}
+.bd.kid:hover{background:#456a9e}
+.bd.cur{background:var(--ice);color:#06101a}
+.bd.lock{background:#202a33;color:#7d8c97;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.panes{flex:0 1 auto;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.95rem}
+.pane h3{font-size:1.15rem;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pane h3 img{width:24px;height:24px}
+.pane p{margin:0 0 .6em}
+.pane ul{margin:0;padding-left:1.1em}.pane li{margin:.35em 0}
+.pane dl{margin:0}.pane dt{color:var(--ice);font-weight:600;margin-top:.6em}.pane dd{margin:0}
+.stage{position:relative;aspect-ratio:4/3;width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+#stepText{position:absolute;left:0;right:0;top:0;margin:0;padding:10px 16px;background:rgba(0,0,0,.72);text-align:center;font-size:.95rem}
+.legend{position:absolute;left:12px;bottom:10px;display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--mute)}
+.legend svg{position:static;display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none;justify-content:center}
+.steps button{font:inherit;color:var(--text);background:#0b141c;border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
+.steps button[aria-pressed=true]{background:var(--ice);color:#06101a;border-color:var(--ice)}
+.side-r{overflow:auto}
+.side-r h2{font-size:1.25rem;margin:0 0 -4px}.side-r p.sm{margin:0;color:var(--mute);font-size:.85rem}
+.side-r .info{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.side-r .info b{color:var(--ice)}.side-r .info p{margin:0 0 .5em}
+.ab{display:flex;gap:12px;width:100%;text-align:left;margin:0;padding:8px 10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;cursor:pointer;flex:none}
+.ab.on{border-color:var(--ice);background:#0e1c28}
+.ab b{font:1.05rem Marcellus,Georgia,serif;color:#fff;font-weight:400;display:block}
+.ab small{color:var(--mute);display:block;font-size:.8rem}
+.ab span.d{display:none;font-size:.9rem;line-height:1.4;margin-top:3px}
+.ab.on span.d,.ab:hover span.d,.ab:focus-visible span.d{display:block}
+#abils{display:flex;flex-direction:column;gap:8px}
+.ico{flex:none;width:40px;height:40px;border-radius:8px;border:2px solid #34566b;background:#06101a;display:grid;place-items:center;font-size:1.3rem;overflow:hidden}
+.ico img{width:100%;height:100%;object-fit:cover}
+/* splash map */
+.mapstage{position:relative;aspect-ratio:1024/846;width:100%;border:1px solid var(--line);border-radius:8px;background:#000 var(--map) center/100% 100% no-repeat}
+.pin{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid var(--gold);background:#0a1017;display:grid;place-items:center;font-size:1.15rem;text-decoration:none;color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.7),0 0 14px rgba(224,182,74,.55);transition:transform .15s}
+.pin:hover,.pin:focus-visible,.pin.hl{transform:scale(1.18);z-index:3}
+.pin.lock{border-style:dashed;border-color:#8a8f95;box-shadow:0 0 0 2px rgba(0,0,0,.7);filter:grayscale(.7);cursor:default}
+.pin.door{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:.95rem;cursor:default;border-color:#7d8c97;box-shadow:0 0 0 2px rgba(0,0,0,.7)}
+.pin .pl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;background:rgba(0,0,0,.82);padding:1px 8px;border-radius:6px;font:700 .72rem/1.5 "Source Sans 3",sans-serif;pointer-events:none}
+.pin .pl.up{top:auto;bottom:100%;margin:0 0 3px}
+.mapnote{margin:8px 0 0;text-align:center;color:var(--mute);font-size:.85rem}
+#edit{width:100%;height:90px;background:#06101a;color:var(--text);border:1px solid var(--line);font:12px monospace}
+.top{height:34px;margin:0 0 8px;display:flex;gap:6px 16px;align-items:baseline;justify-content:center;overflow:hidden}.top h1{font-size:1.5rem}.top span{color:var(--mute);font-size:.9rem}
+.bd.hl{border-color:var(--gold);color:#fff}
+.side-r .sm{margin:0 0 8px;color:var(--mute);font-size:.82rem}
+@media(max-width:1100px){
+ body{overflow:auto}
+ .app{height:auto;display:flex;flex-direction:column;padding:0 12px}
+ aside,main{height:auto}
+ main{order:-1}
+ aside{padding-top:12px}
+ .panes{flex:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pin{transition:none}}
