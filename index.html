@@ -73,26 +73,46 @@ footer{margin:56px auto 20px;max-width:760px;font-size:.88rem;color:var(--mute)}
 .ico img{width:100%;height:100%;object-fit:cover}
 @media(max-width:1100px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.toc{border:0;border-bottom:1px solid var(--line)}.side-r{border:0;border-top:1px solid var(--line)}.toc nav,.toc .kids{flex-direction:row;flex-wrap:wrap;margin-left:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* layout v3: badges left of the arena, abilities right */
+.app{--sw:min(calc((100vh - 245px)*1.3333),calc(100vw - 560px));grid-template-columns:150px var(--sw) 300px;justify-content:center;column-gap:18px}
+aside{height:auto;max-height:100vh;align-self:start;padding:48px 0 12px;border:0}
+.toc nav{margin:0;gap:8px}
+.toc nav a.bd{display:block;background:#4d73a8;color:#fff;border:0;border-radius:6px;padding:10px 12px;font:700 .78rem/1.2 "Source Sans 3",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;text-decoration:none}
+.toc nav a.bd:hover{background:#628ac2}
+.toc nav a.bd.kid{background:#34507a;margin-left:14px;padding:7px 10px;font-size:.72rem}
+.toc nav a.bd.cur{background:var(--ice);color:#06101a}
+main{padding:14px 0 60px}
+.stagewrap{width:100%}
+.top{height:34px;margin:0 0 8px;align-items:baseline}
+.stage{background:#000;border:1px solid var(--line)}
+.side-r h2{margin-top:0}
+.ab{padding:8px 10px;margin:0 0 8px;align-items:center}
+.ab span.d{display:none}
+.ab.on span.d,.ab:hover span.d,.ab:focus-visible span.d{display:block}
+.toc,.side-r{border:0}
+.ico{width:40px;height:40px}
+@media(max-width:1100px){.app{grid-template-columns:1fr}aside{position:static;padding-top:12px}.toc nav a.bd.kid{margin-left:0}}
 </style>
 </head>
 <body id="top">
 <div class="app">
 
-<aside class="toc" aria-label="Contents">
-  <a class="brand" href="#top">Chillhowl</a><span class="sub">Barrow Deeps, boss 1</span>
-  <nav>
-    <a href="#overview">Overview</a>
-    <a href="#todo">What to do</a>
-    <div class="kids"><a href="#tank">Tank</a><a href="#healer">Healer</a><a href="#melee">Melee DPS</a><a href="#ranged">Ranged DPS</a></div>
-    <a href="#cheat">Cheat sheet</a>
-  </nav>
-</aside>
+<aside class="toc" aria-label="Contents"><nav>
+    <a class="bd" href="#overview">Overview</a>
+    <a class="bd" href="#todo">What to do</a>
+    <a class="bd kid" href="#tank">Tank</a>
+    <a class="bd kid" href="#healer">Healer</a>
+    <a class="bd kid" href="#melee">Melee DPS</a>
+    <a class="bd kid" href="#ranged">Ranged DPS</a>
+    <a class="bd" href="#cheat">Cheat sheet</a>
+  </nav></aside>
 
 <main>
   <div class="top"><h1>Chillhowl</h1><span>10 players: 2 tanks, 2 healers, 6 damage</span><span>3 to 5 minutes</span></div>
   <div class="stagewrap">
-    <div class="stage picking" id="stage">
-      <svg id="arenaSvg" viewBox="0 0 600 450" role="img" aria-label="Zoomed Barrow Deeps map with Chillhowl, the 20 and 35 yard rings and the raid positions" style="display:none">
+    <div class="stage" id="stage">
+      <svg id="arenaSvg" viewBox="50 -30 500 375" role="img" aria-label="Arena diagram with Chillhowl, the 20 and 35 yard rings and the raid positions">
           <defs><clipPath id="yc"><circle r="25"/></clipPath></defs>
           <g id="puddles"></g>
           <circle id="r35" cx="300" cy="150" r="210" fill="rgba(95,195,232,.08)" stroke="#5fc3e8" stroke-width="2" stroke-dasharray="7 6" opacity="0"/>
@@ -109,11 +129,7 @@ footer{margin:56px auto 20px;max-width:760px;font-size:.88rem;color:var(--mute)}
     </div>
     <ul class="steps" id="stepBtns"></ul>
     <p id="stepText"></p>
-    <div class="ctrl">
-      <label>Zoom <input type="range" id="zoom" min="1.5" max="6" step="0.25" value="3"></label>
-      <button type="button" id="setPos">Set Chillhowl's spot</button>
-      <p id="posHint"></p>
-    </div>
+    
     <div class="legend">
         <span><svg viewBox="-14 -14 28 28"><circle r="12" fill="#2f6fcf" stroke="#e0b64a" stroke-width="2.5"/></svg>Tank (shield)</span>
         <span><svg viewBox="-14 -14 28 28"><circle r="12" fill="#2fa866" stroke="#e0b64a" stroke-width="2.5"/></svg>Healer (cross)</span>
@@ -125,7 +141,7 @@ footer{margin:56px auto 20px;max-width:760px;font-size:.88rem;color:var(--mute)}
   <section id="overview">
   <h2>Overview</h2>
   <p class="lead">Chillhowl is a giant frost yeti and a tank race. Every Rime Slam adds a stack of Bitter Cold that makes the next slam hit 2% harder for the rest of the fight, so two tanks trade him. Meanwhile the raid stays spread out, survives a pulling Blizzard, and runs out of the pull before he jumps. Each jump leaves frozen puddles, so the room gets smaller the longer the fight runs.</p>
-  <div class="note"><strong>Where to find him:</strong> Chillhowl is in the Shimmering Cavern, the first boss after the Winterspring entrance, near the camp of The Watchers. Other entrances are Mount Hyjal (about 70, 62), Winterspring (about 51, 47, Ruins of Kel'Theril), and a portal behind the final boss of Blackmaw Hold. One guide calls his room central, near the reputation-locked door, so the diagram below lets you mark the exact spot on the map yourself. No Brooch of the Wardens is needed for this boss.</div>
+  <div class="note"><strong>Where to find him:</strong> Chillhowl is in the Shimmering Cavern, the first boss after the Winterspring entrance, near the camp of The Watchers. Other entrances are Mount Hyjal (about 70, 62), Winterspring (about 51, 47, Ruins of Kel'Theril), and a portal behind the final boss of Blackmaw Hold. No Brooch of the Wardens is needed for this boss.</div>
 </section>
 
   <section id="todo">
@@ -183,7 +199,7 @@ footer{margin:56px auto 20px;max-width:760px;font-size:.88rem;color:var(--mute)}
   <footer id="sources">
   <h2 style="font-size:1.3rem">Sources and image credits</h2>
   <ul>
-    <li><a href="https://www.warcrafttavern.com/forever/guides/barrow-deeps/">Warcraft Tavern: Barrow Deeps raid guide</a> (satellite map and role icons, hotlinked)</li>
+    <li><a href="https://www.warcrafttavern.com/forever/guides/barrow-deeps/">Warcraft Tavern: Barrow Deeps raid guide</a> (role icons, hotlinked)</li>
     <li><a href="https://www.method.gg/wow-forever/raids/the-barrow-deeps/chillhowl">Method: Chillhowl</a></li>
     <li><a href="https://bytetavern.com/wow-forever-barrow-deeps-raid-guide/">Byte Tavern: Barrow Deeps</a></li>
     <li><a href="https://conquestcapped.com/guides/wow-forever/chillhowl/">Conquest Capped: Chillhowl</a></li>
@@ -197,7 +213,7 @@ footer{margin:56px auto 20px;max-width:760px;font-size:.88rem;color:var(--mute)}
 
 <aside class="side-r" aria-label="Abilities">
   <h2>Abilities</h2>
-  <p class="sm">Tap an ability to play it on the map. The steps play theirs automatically.</p>
+  <p class="sm">Tap one to play it. The steps play theirs automatically.</p>
   <button class="ab" data-fx="rime"><div class="ico" data-i="spell_frost_frostshock" data-e="🧊"></div><div><b>Rime Slam</b><small>Tank</small><span class="d">Heavy hit on his target. Each one adds a Bitter Cold stack: +2% to the next slam for the whole fight.</span></div></button>
   <button class="ab hot" data-fx="squall"><div class="ico" data-i="spell_frost_arcticwinds" data-e="🌬️"></div><div><b>Frigid Squall</b><small>Raid, 10 second channel</small><span class="d">Pulls everyone within about 35 yards toward him. Run away the whole time.</span></div></button>
   <button class="ab hot" data-fx="blizzard"><div class="ico" data-i="spell_frost_icestorm" data-e="🌨️"></div><div><b>Blizzard</b><small>Raid damage over time</small><span class="d">A roughly 35 yard storm around him. One guide measures about 781 Frost every 2 seconds.</span></div></button>
@@ -228,36 +244,7 @@ document.querySelectorAll('.tabs button').forEach(function(b){
   });
 });
 
-/* ---- zoomed map stage ---- */
-var DEFAULT_POS=null; /* set to {x:0.42,y:0.61} (fractions of the map) to hard-code Chillhowl's spot */
-var AR=846/1024,stage=document.getElementById('stage'),svg=document.getElementById('arenaSvg');
-var zoomIn=document.getElementById('zoom'),setBtn=document.getElementById('setPos'),hint=document.getElementById('posHint');
-var pos=DEFAULT_POS,zoom=3,setting=!DEFAULT_POS,L={iw:1,ih:1,ox:0,oy:0};
-try{var sv=JSON.parse(localStorage.getItem('chillhowlPos')||'null');if(sv){if(sv.pos){pos=sv.pos;setting=false}if(sv.zoom)zoom=sv.zoom}}catch(e){}
-zoomIn.value=zoom;
-function save(){try{localStorage.setItem('chillhowlPos',JSON.stringify({pos:pos,zoom:zoom}))}catch(e){}}
-function layout(){
-  var W=stage.clientWidth,H=stage.clientHeight;
-  if(setting||!pos){L.iw=H/AR>W?W:H/AR;L.iw=Math.min(W,H/AR);L.ih=L.iw*AR;L.ox=(W-L.iw)/2;L.oy=(H-L.ih)/2}
-  else{L.iw=zoom*W;L.ih=L.iw*AR;L.ox=W*0.5-pos.x*L.iw;L.oy=H*0.33-pos.y*L.ih}
-  stage.style.backgroundSize=L.iw+'px '+L.ih+'px';
-  stage.style.backgroundPosition=L.ox+'px '+L.oy+'px';
-  var on=setting||!pos;
-  svg.style.display=on?'none':'block';
-  stage.classList.toggle('picking',on);
-  setBtn.textContent=on?'Cancel':"Set Chillhowl's spot";
-  setBtn.style.display=(!pos&&on)?'none':'';
-  hint.textContent=on?"Click the map where Chillhowl's room is (Shimmering Cavern, just inside the Winterspring entrance). The view will zoom there.":(pos?'Saved in this browser. To hard-code it, set DEFAULT_POS = {x:'+pos.x.toFixed(3)+', y:'+pos.y.toFixed(3)+'} in the script.':'');
-}
-stage.addEventListener('click',function(ev){
-  if(!(setting||!pos))return;
-  var r=stage.getBoundingClientRect(),x=(ev.clientX-r.left-L.ox)/L.iw,y=(ev.clientY-r.top-L.oy)/L.ih;
-  if(x<0||x>1||y<0||y>1)return;
-  pos={x:x,y:y};setting=false;save();layout();
-});
-setBtn.addEventListener('click',function(){setting=!setting;layout()});
-zoomIn.addEventListener('input',function(){zoom=+zoomIn.value;save();layout()});
-window.addEventListener('resize',layout);
+var stage=document.getElementById('stage'),svg=document.getElementById('arenaSvg'),setting=false,pos=true;
 
 /* ---- raid cycle ---- */
 var NS='http://www.w3.org/2000/svg',GOLD='#e0b64a',BX=300,BY=150;
@@ -311,7 +298,7 @@ var steps=[
  {n:'Squall pull',t:'Frigid Squall begins. Blizzard fills about 35 yards and everyone is dragged toward him for 10 seconds. Use group heals and start running.',bx:300,rad:function(u,i){return i<2?26:20+(i%3)*8},lines:0,r35:1,smash:0,pud:0},
  {n:'Run out',t:'Walk away from him the whole channel. Keep casting if you can. You need to be more than 20 yards out when it ends.',bx:300,rad:function(u,i){return 138+(i%3)*20},lines:0,r35:1,smash:0,pud:0},
  {n:'Furious Smash',t:'He jumps for about 2,500 Frost damage inside the 20 yard ring. A clean raid takes nothing. A Snowdrift puddle is left where he landed.',bx:300,rad:function(u,i){return 138+(i%3)*20},lines:0,r35:0,smash:1,pud:1},
- {n:'Reposition',t:'The tank drags him to clean floor along the edge, away from the puddle. Re-spread, heal up, swap tanks if the stacks are high. Then the cycle repeats.',bx:150,rad:function(u,i){return u.r},lines:1,r35:0,smash:0,pud:1}
+ {n:'Reposition',t:'The tank drags him to clean floor along the edge, away from the puddle. Re-spread, heal up, swap tanks if the stacks are high. Then the cycle repeats.',bx:190,rad:function(u,i){return u.r},lines:1,r35:0,smash:0,pud:1}
 ];
 var btns=document.getElementById('stepBtns'),txt=document.getElementById('stepText'),pud=document.getElementById('puddles');
 function show(k){
@@ -332,7 +319,7 @@ steps.forEach(function(s,k){
   b.addEventListener('click',function(){show(k)});
   li.appendChild(b);btns.appendChild(li);
 });
-layout();show(0);
+show(0);
 
 /* ---- ability animations ---- */
 var fx=document.getElementById('fx'),timers=[],stacks=0,curStep=0;
@@ -359,7 +346,7 @@ var F={
   later(F.snowdrift,450)},
  snowlder:function(){var u=pick(),dx=u.x-boss.x,dy=u.y-boss.y;
   go(E('circle',{cx:u.x,cy:u.y,r:30,fill:'rgba(255,255,255,.12)',stroke:'#fff','stroke-width':2,'stroke-dasharray':'4 4'}),[{opacity:0,transform:'scale(1.4)'},{opacity:1,transform:'scale(1)'},{opacity:1,offset:.7},{opacity:0}],{duration:1700});
-  go(E('circle',{cx:boss.x,cy:boss.y,r:9,fill:'#fff',stroke:'#9fd4ff','stroke-width':2}),[{transform:'translate(0,0)'},{transform:'translate('+dx/2+'px,'+(dy/2-70)+'px)',offset:.5},{transform:'translate('+dx+'px,'+dy+'px)'}],{duration:900,delay:600,easing:'ease-in'});
+  go(E('circle',{cx:boss.x,cy:boss.y,r:9,fill:'#fff',stroke:'#9fd4ff','stroke-width':2}),[{transform:'translate(0,0)',opacity:0},{transform:'translate('+dx/2+'px,'+(dy/2-70)+'px)',opacity:1,offset:.5},{transform:'translate('+dx+'px,'+dy+'px)'}],{duration:900,delay:600,easing:'ease-in'});
   later(function(){go(E('circle',{cx:u.x,cy:u.y,r:30,fill:'rgba(255,255,255,.55)'}),[{opacity:.9,transform:'scale(.3)'},{opacity:0,transform:'scale(1)'}],{duration:500})},1500)},
  stalagmite:function(){var u=pick();
   go(E('circle',{cx:u.x,cy:u.y,r:30,fill:'rgba(229,101,90,.15)',stroke:'#e5655a','stroke-width':2,'stroke-dasharray':'4 4'}),[{opacity:.2},{opacity:1},{opacity:1,offset:.7},{opacity:0}],{duration:1500});
