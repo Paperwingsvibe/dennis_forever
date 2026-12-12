@@ -182,3 +182,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset
 .flat ul{margin:0;padding-left:1.1em}.flat li{margin:.45em 0}
 
 .flat h3:first-child{margin-top:0}.flat .lead{margin-top:2px}.flat .cons .lr{padding:3px 0}
+
+.rp{display:flex;gap:4px;margin-bottom:4px}
+.rp button{flex:1;background:#1c2e3c;color:var(--text);border:0;border-radius:6px;padding:6px 0;font:700 .68rem "Source Sans 3",sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.rp button:hover{background:#2c4660}
+.rp button[aria-pressed=true]{background:var(--ice);color:#06101a}
+.flat .rl{font-size:.92rem}.flat .rl[hidden]{display:none}

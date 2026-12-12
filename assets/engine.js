@@ -5,7 +5,7 @@
   var ICON = 'https://wow.zamimg.com/images/wow/icons/large/';
   var RI = 'https://www.warcrafttavern.com/wp-content/uploads/2026/03/';
   var root = document.getElementById('root'), body = document.body;
-  Object.keys(D.bosses || {}).forEach(function (id) { var bb = D.bosses[id]; if (!bb.loot && window.HJL) bb.loot = window.HJL[id]; if (!bb.yt && window.HJY) bb.yt = window.HJY[id]; if (!bb.cons && window.CONS) bb.cons = window.CONS[id]; });
+  Object.keys(D.bosses || {}).forEach(function (id) { var bb = D.bosses[id]; if (!bb.loot && window.HJL) bb.loot = window.HJL[id]; if (!bb.yt && window.HJY) bb.yt = window.HJY[id]; if (!bb.lead && window.LEADS) bb.lead = window.LEADS[id]; if (!bb.cons && window.CONS) bb.cons = window.CONS[id]; });
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var GOLD = '#e0b64a';
 
@@ -49,6 +49,12 @@
     if (!b.cons || !b.cons.length) return '';
     return '<h3 style="margin-top:14px">Situational consumables</h3><div class="loot cons">' + b.cons.map(function (i) {
       return '<div class="lr"><a class="lt" href="https://www.wowhead.com/forever/item=' + i[1] + '" target="_blank" rel="noopener" data-wowhead="item=' + i[1] + '&amp;domain=forever">' + i[0] + '</a><span class="ls">' + i[2] + '</span></div>'; }).join('') + '</div>';
+  }
+  function roleHTML(b) {
+    if (!b.roles) return '';
+    var ks = [['tank', 'Tank'], ['healer', 'Healer'], ['melee', 'Melee'], ['ranged', 'Ranged']];
+    return '<h3 style="margin-top:14px">Your role</h3><div class="rp">' + ks.map(function (k, i) { return '<button data-r="' + k[0] + '" aria-pressed="' + (i === 0) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
+      ks.map(function (k, i) { return '<ul class="rl" id="rl-' + k[0] + '"' + (i ? ' hidden' : '') + '>' + b.roles[k[0]].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }).join('');
   }
   function ytHTML(b) {
     return '';
@@ -205,8 +211,8 @@
 
     root.innerHTML =
       '<div class="app hasbl">' + bl(b.id) +
-      (b.flat
-        ? '<aside class="toc" aria-label="Fight notes"><div class="flat"><h3>Overview</h3><p class="lead">' + (b.lead || b.gist) + '</p><h3>What to do</h3>' + ul(b.todo) + consHTML(b) + '</div></aside>'
+      (true
+        ? '<aside class="toc" aria-label="Fight notes"><div class="flat"><h3>Overview</h3><p class="lead">' + (b.lead || b.gist) + '</p><h3>What to do</h3>' + ul(b.todo) + roleHTML(b) + consHTML(b) + '</div></aside>'
         : '<aside class="toc" aria-label="Contents"><nav>' + toc + '</nav><div class="panes">' + paneHTML + '</div></aside>') +
       '<main>' + tabs(b.id) +
       '<div class="top"><div class="tl">' + comp + '</div><h1>' + b.name + '</h1><div class="tr">' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div></div>' +
@@ -247,6 +253,10 @@
     }
     bds.forEach(function (x) { x.addEventListener('click', function () { openPane(x.dataset.p); }); });
     if (bds.length) openPane('overview');
+    $$('.rp button').forEach(function (x) { x.addEventListener('click', function () {
+      $$('.rp button').forEach(function (y) { y.setAttribute('aria-pressed', y === x); });
+      $$('.rl').forEach(function (u) { u.hidden = u.id !== 'rl-' + x.dataset.r; });
+    }); });
 
     /* arena state */
     portrait(b, function (src) {
