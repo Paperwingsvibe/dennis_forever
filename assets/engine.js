@@ -35,6 +35,22 @@
     return '<aside class="bl" aria-label="Bosses">' + rows.join('') + '</aside>';
   }
 
+  /* loot list (Wowhead tooltips) and YouTube short link in the right panel */
+  function lootHTML(b) {
+    if (!b.loot || !b.loot.length) return '';
+    return '<h2 style="margin-top:8px">Loot</h2><div class="loot">' + b.loot.map(function (i) {
+      return '<div class="lr"><a class="lt" href="https://www.wowhead.com/forever/item=' + i[1] + '" target="_blank" rel="noopener" data-wowhead="item=' + i[1] + '&amp;domain=forever">' + i[0] + '</a><span class="ls">' + i[2] + (i[3] > 65 ? ' · ilvl ' + i[3] : '') + '</span></div>';
+    }).join('') + '</div><p class="sm" style="margin:4px 0 0">Drops still being discovered.</p>';
+  }
+  function ytHTML(b) {
+    if (!b.yt) return '';
+    return '<div class="ytw"><a class="yt" href="' + b.yt[0] + '" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>Youtube Short</span></a>' + (b.yt[1] ? '<small>' + b.yt[1] + '</small>' : '') + '</div>';
+  }
+  function loadWowhead() {
+    window.whTooltips = { colorLinks: true, iconizeLinks: true, renameLinks: false, iconSize: 'small' };
+    var sc = document.createElement('script'); sc.src = 'https://wow.zamimg.com/js/tooltips.js'; sc.async = true; document.head.appendChild(sc);
+  }
+
   var MAPURL = 'https://www.warcrafttavern.com/wp-content/uploads/2026/12/barrow-deeps-satellite-map-wow-forever.webp';
   var BADGE = '<div class="dennis"><span class="lg"><img src="assets/dennis.png" alt=""></span><div class="dn"><span class="nm"><b>&lt;The DENNIS System&gt;</b></span><small><img class="hz" src="https://wow.zamimg.com/images/wow/icons/small/inv_misc_tournaments_symbol_orc.jpg" alt="" onerror="this.remove()">Horde &middot; NA &middot; PvE</small><a class="dc" href="https://discord.gg/YJ79NeX3D" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>Join our Discord</a></div></div>';
   /* drop a file at assets/portraits/<boss id>.png and it is used automatically */
@@ -183,7 +199,8 @@
       '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="20 -60 560 420" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
       '<p id="stepText"></p></div>' +
       '<ul class="steps" id="stepBtns"></ul></main>' +
-      '<aside class="side-r" aria-label="Abilities"><h2>Abilities</h2><div id="abils">' + abil + '</div></aside>' + BADGE + '</div>';
+      '<aside class="side-r" aria-label="Abilities"><h2>Abilities</h2><div id="abils">' + abil + '</div>' + lootHTML(b) + ytHTML(b) + '</aside>' + BADGE + '</div>';
+    if (b.loot) loadWowhead();
     loadIcons(root);
 
     /* contents */
