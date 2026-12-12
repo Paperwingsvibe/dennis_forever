@@ -189,6 +189,24 @@
     function rc(k, n) { return '<span class="rc"><svg viewBox="-14 -14 28 28"><circle r="12" fill="' + RC[k] + '" stroke="' + GOLD + '" stroke-width="2.5"/><g transform="scale(.85)">' + GL[k] + '</g></svg>&times;' + n + '</span>'; }
     var comp = rc('tank', cm[1]) + rc('heal', cm[2]) + rc('melee', cm[3]);
     var s = '<defs><clipPath id="yc"><circle r="25"/></clipPath></defs>';
+    function hyjalRing() {
+      var o = '<defs><pattern id="cob" width="34" height="22" patternUnits="userSpaceOnUse"><rect width="34" height="22" fill="#6b5a40"/>' +
+        '<rect x="1" y="1" width="15" height="9" rx="3" fill="#85734f"/><rect x="18" y="1" width="15" height="9" rx="3" fill="#7a6847"/>' +
+        '<rect x="-7" y="12" width="15" height="9" rx="3" fill="#7a6847"/><rect x="10" y="12" width="15" height="9" rx="3" fill="#8a7852"/><rect x="27" y="12" width="15" height="9" rx="3" fill="#7a6847"/></pattern>' +
+        '<pattern id="cob2" width="26" height="17" patternUnits="userSpaceOnUse"><rect width="26" height="17" fill="#2b2519"/><rect x="1" y="1" width="11" height="7" rx="2" fill="#3a3222"/><rect x="14" y="1" width="11" height="7" rx="2" fill="#352d1e"/><rect x="7" y="9" width="11" height="7" rx="2" fill="#3a3222"/></pattern>' +
+        '<radialGradient id="fl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>' +
+        '<clipPath id="fc"><circle cx="300" cy="150" r="205"/></clipPath></defs>';
+      o += '<rect x="-20" y="-90" width="640" height="480" fill="url(#cob2)"/><rect x="-20" y="-90" width="640" height="480" fill="#000" opacity=".25"/>';
+      o += '<circle cx="300" cy="150" r="238" fill="#4b3f2b"/><circle cx="300" cy="150" r="232" fill="#8a7852"/><circle cx="300" cy="150" r="206" fill="#6a5b40"/>';
+      o += '<circle cx="300" cy="150" r="219" fill="none" stroke="#3c6f66" stroke-width="16" opacity=".9"/><circle cx="300" cy="150" r="219" fill="none" stroke="#8fd1b8" stroke-width="2" stroke-dasharray="3 9" opacity=".7"/>';
+      for (var k = 0; k < 16; k++) { var a = k / 16 * 6.2832, x = 300 + Math.cos(a) * 219, y = 150 + Math.sin(a) * 219, d = a * 57.2958;
+        o += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (d + 90).toFixed(1) + ')"><ellipse rx="13" ry="8" fill="#1e3f3b" stroke="#a8d8c0" stroke-width="1.5"/><ellipse rx="7" ry="4" fill="none" stroke="#7fc7ac" stroke-width="1.5"/><circle r="1.8" fill="#d6f2e0"/></g>'; }
+      o += '<g clip-path="url(#fc)"><rect x="90" y="-60" width="420" height="420" fill="url(#cob)"/>';
+      o += '<path d="M120 60 L190 105 L220 80 M430 250 L380 215 L395 175 M250 330 L270 280 L320 270 M150 230 L205 210 M400 60 L360 100" fill="none" stroke="#2d2418" stroke-width="1.6" opacity=".7"/>';
+      o += '<circle cx="300" cy="150" r="205" fill="url(#fl)"/></g>';
+      o += '<circle cx="300" cy="150" r="206" fill="none" stroke="#3a2f1f" stroke-width="3"/><circle cx="300" cy="150" r="130" fill="none" stroke="#9c8a62" stroke-width="1.5" stroke-dasharray="2 7" opacity=".55"/><circle cx="300" cy="150" r="48" fill="none" stroke="#9c8a62" stroke-width="1.5" opacity=".4"/>';
+      return o;
+    }
     var MPz = b.map, MV = function (q) { return { x: 300 + (q[0] - MPz.ox) * MPz.k, y: 150 + (q[1] - MPz.oy) * MPz.k }; };
     if (MPz) {
       var mW = (MPz.reg[2] - MPz.reg[0]) / MPz.fw, mH = mW * 846 / 1024, tl = MV([MPz.reg[0] - MPz.frac[0] * mW, MPz.reg[1] - MPz.frac[1] * mH]), rg = MV([MPz.reg[0], MPz.reg[1]]);
@@ -196,7 +214,7 @@
         '<image href="' + MAPURL + '" x="' + tl.x + '" y="' + tl.y + '" width="' + mW * MPz.k + '" height="' + mH * MPz.k + '" preserveAspectRatio="none" clip-path="url(#mapclip)"/>' +
         '<rect x="' + rg.x + '" y="' + rg.y + '" width="' + (MPz.reg[2] - MPz.reg[0]) * MPz.k + '" height="' + (MPz.reg[3] - MPz.reg[1]) * MPz.k + '" fill="none" stroke="' + GOLD + '" stroke-width="2"/>';
     }
-    if (b.bg) s += '<image href="' + b.bg + '" x="-20" y="-90" width="640" height="480" preserveAspectRatio="xMidYMid slice"/><rect x="-20" y="-90" width="640" height="480" fill="#000" opacity=".6"/>';
+    if (b.bg) s += hyjalRing();
     if (b.wall) s += '<rect x="' + (b.wall - 14) + '" y="-40" width="14" height="400" fill="#26343f"/><line x1="' + b.wall + '" y1="-40" x2="' + b.wall + '" y2="360" stroke="#5b7384" stroke-width="2"/>';
     s += '<g id="puddles"></g><g id="crys"></g><g id="route"></g>';
     (b.rings || []).forEach(function (r) {
