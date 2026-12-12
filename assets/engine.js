@@ -385,7 +385,7 @@
           later(aggroDrop, t0 + 250);
           later(function () { swapTanks(true); }, t0 + 1000);
         });
-        later(function () { var t = units[activeT]; rise(tx(t.x, t.y + 30, 'POP DEFENSIVE', '#ffd0cb'), 2400); }, 1300 + 2 * 2400 + 1900);
+        later(function () { var t = units[activeT]; pulseRing(t.x, t.y, 8, 40, '#ffd0cb', 'rgba(255,208,203,.2)', 900); rise(tx(t.x, t.y + 30, 'POP DEFENSIVE', '#ffd0cb'), 1700); }, 1300 + 2400 + 1000 + 1000);
       },
       taunt: function () { swapTanks(true); },
       expel: function () {

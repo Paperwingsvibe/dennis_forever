@@ -242,7 +242,7 @@ window.BD = (function () {
     steps: [
       { n: 'Route', at: 0, route: true, dur: 4000, t: 'Start at 1, in the south. After each cycle, walk him to the next number: counter-clockwise. Everyone stays behind him; only the tank stands in front, with his back to the wall.' },
       { n: 'Geode Pulses', at: 0, t: 'Two raid-wide pulses. Use raid cooldowns.', fx: [['pulse', 0]], active: ['pulse'] },
-      { n: 'Crystal Breaker', at: 0, dur: 10200, t: 'Punch, taunt, punch, taunt, punch, taunt. Every punch drops his aggro, so the other tank taunts at once. Back to the wall. Pop a defensive if a second punch is coming.', fx: [['breaker', 0]], active: ['breaker'] },
+      { n: 'Crystal Breaker', at: 0, dur: 10200, t: 'Punch, taunt, punch, taunt, punch, taunt. Every punch drops his aggro, so the other tank taunts at once. Back to the wall. The tank pops a defensive before the third punch, which hits 50% harder.', fx: [['breaker', 0]], active: ['breaker'] },
       { n: 'Expulsion', at: 0, tank: 1, dur: 7000, t: 'Amethyst Expulsion drops a crystal under the boss. Then walk him to the next number and stay away from the crystal.', fx: [['expel', 0]], active: ['expel', 'unstable'] }
     ]
   };
