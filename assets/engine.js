@@ -312,7 +312,7 @@
       '<main>' + tabs(b.id) +
       '<div class="top"><div class="tl">' + comp + '</div><h1>' + b.name + '</h1><div class="tr">' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div></div>' +
       '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="-20 -90 640 480" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
-      '<p id="stepText"></p></div>' +
+      '<div class="prog" id="prog"><span></span><i><b></b></i><em></em></div><p id="stepText"></p></div>' +
       '<ul class="steps" id="stepBtns"></ul></main>' +
       '<aside class="side-r" aria-label="Abilities"><h2>Abilities</h2><div id="abils">' + abil + '</div>' + lootHTML(b) + ytHTML(b) + '</aside>' + BADGE + '</div>';
     loadWowhead();
@@ -444,6 +444,8 @@
 
     /* ---------- ability animations ---------- */
     var timers = [], stacks = 0, cur = 0, persist = [], PERS = $('#pers');
+    var SH = mk('circle', { cx: 300, cy: 150, r: 36, fill: 'rgba(160,200,255,.12)', stroke: '#8fd3ff', 'stroke-width': 3, 'stroke-dasharray': '6 4', opacity: 0 }, PERS); SH.style.transition = 'opacity .4s';
+    var SHT = mk('text', { x: 300, y: 206, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#8fd3ff', stroke: '#000', 'stroke-width': 3, 'paint-order': 'stroke', opacity: 0 }, PERS); SHT.textContent = 'IMMUNE'; SHT.style.transition = 'opacity .4s';
     function keepEl(el, kind) { persist.push({ s: cur, el: el, kind: kind }); return el; }
     function dropPersist(from) { persist = persist.filter(function (q) { if (q.s >= from) { if (q.el.parentNode) q.el.parentNode.removeChild(q.el); return false; } return true; }); }
     function nPersist(kind) { return persist.filter(function (q) { return q.kind === kind; }).length; }
@@ -981,8 +983,12 @@
           later(function () { pulseRing(170, 150, 10, 200, '#cfe6ff', 'none', 900); lbl(bs.x, bs.y - 60, 'Heavy pushback'); flee(170, 150, 110, 0, function (q) { return q.k !== 'tank'; }); }, 1500);
           later(function () { var out = nonTank().filter(function (q) { return Math.hypot(q.x - 300, q.y - 150) > 214; }); rise(tx(bs.x, bs.y - 84, out.length ? 'DEAD: off the edge' : 'Stay off the edge', out.length ? RED2 : GRN), 2600); }, 2800);
         }
+        else if (k === 'sdown') {
+          pulseRing(bs.x, bs.y, 10, 80, '#8fd3ff', 'rgba(143,211,255,.3)', 900); flash(bs.x, bs.y, 40, '#8fd3ff', 1200); lbl(bs.x, bs.y - 50, 'Shield down: target him');
+          later(function () { SH.style.opacity = 0; SHT.style.opacity = 0; }, 500); fire();
+        }
         else { pulseRing(bs.x, bs.y, 10, 60, col, 'none', 800); lbl(bs.x, bs.y - 40, s.t); }
-        if (['marks', 'pool', 'line', 'drop', 'fall', 'push', 'bear', 'beam', 'rage', 'focus', 'kite', 'cyc', 'trap', 'mshot', 'wind', 'bird'].indexOf(k) < 0) fire();
+        if (['marks', 'pool', 'line', 'drop', 'fall', 'push', 'bear', 'beam', 'rage', 'focus', 'kite', 'cyc', 'trap', 'mshot', 'wind', 'bird', 'sdown'].indexOf(k) < 0) fire();
       };
     }
     if (b.fxspec) for (var fk in b.fxspec) F[fk] = gen(b.fxspec[fk]);
@@ -996,6 +1002,9 @@
     function mark(l) { cards.forEach(function (c) { c.classList.toggle('on', l.indexOf(c.dataset.fx) > -1); }); }
     function show(k) {
       var st = steps[k]; cur = k; fxClear(); dropPersist(k);
+      (function () { var pg = $('#prog'); if (st.prog) { pg.style.display = 'flex'; pg.querySelector('span').textContent = st.prog[0]; pg.querySelector('em').textContent = st.prog[1] + '%'; setTimeout(function () { pg.querySelector('b').style.width = st.prog[1] + '%'; }, 30); } else pg.style.display = 'none'; })();
+      SH.setAttribute('cx', st.bx != null ? st.bx : BX); SH.setAttribute('cy', st.by != null ? st.by : BY); SH.style.opacity = st.shield ? 1 : 0; SHT.style.opacity = st.shield ? 1 : 0;
+      if (st.heal) { var hbx = st.heal[0], hby = st.heal[1]; (function hb() { units.filter(function (q) { return q.k === 'heal'; }).forEach(function (q) { var ln = E('line', { x1: q.x, y1: q.y, x2: hbx, y2: hby + 18, stroke: '#6bd08a', 'stroke-width': 2.5 }); go(ln, [{ opacity: .85 }, { opacity: 0 }], { duration: 900 }); }); pulseRing(hbx, hby, 8, 34, '#6bd08a', 'none', 800); later(hb, 1800); })(); }
       bs.tx = st.bx != null ? st.bx : BX; bs.ty = st.by != null ? st.by : BY;
       activeT = st.tank || 0; curAt = st.at || 0;
       if (MPz && st.at != null) {
