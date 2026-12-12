@@ -247,7 +247,7 @@ window.BD = (function () {
         ang: function (u, i) { return i === 0 ? -108 : i === 1 ? 0 : u.a; }, rad: function (u, i) { return i === 0 ? 42 : i === 1 ? 33 : u.r; }, fx: [['taunt', 0]], active: ['breaker'] },
       { n: 'Expulsion', at: 0, tank: 1, t: 'Amethyst Expulsion drops a new crystal under the boss. Then move him.',
         ang: function (u, i) { return i === 0 ? -108 : i === 1 ? 0 : u.a; }, rad: function (u, i) { return i === 0 ? 42 : i === 1 ? 33 : u.r; }, fx: [['expel', 0]], active: ['expel', 'unstable'] },
-      { n: 'Next spot', at: 1, tank: 1, crystals: [0], t: 'Walk him to 2. Stay away from the crystal left at 1. Repeat each cycle: 3, 4, 5, 6, 7.',
+      { n: 'Next spot', at: 1, tank: 1, crystals: [0], t: 'Walk him to 2. Stay away from the crystal left at 1. Next cycle: 3, then 4, 5, 6 and 7. He should die before the loop finishes.',
         ang: function (u, i) { return i === 0 ? -108 : i === 1 ? 0 : u.a; }, rad: function (u, i) { return i === 0 ? 42 : i === 1 ? 33 : u.r; }, active: ['unstable'] }
     ]
   };
