@@ -240,15 +240,10 @@ window.BD = (function () {
     ],
     rings: [],
     steps: [
-      { n: 'Route', at: 0, route: true, t: 'Start at 1, in the south. After each cycle, walk him to the next number: counter-clockwise. Everyone stays behind him; only the tank stands in front, with his back to the wall.' },
+      { n: 'Route', at: 0, route: true, dur: 4000, t: 'Start at 1, in the south. After each cycle, walk him to the next number: counter-clockwise. Everyone stays behind him; only the tank stands in front, with his back to the wall.' },
       { n: 'Geode Pulses', at: 0, t: 'Two raid-wide pulses. Use raid cooldowns.', fx: [['pulse', 0]], active: ['pulse'] },
-      { n: 'Crystal Breaker', at: 0, t: 'Three punches. Each one throws the tank back, so keep his back to the wall. Each punch makes the next hit 50% harder.', fx: [['breaker', 0]], active: ['breaker'] },
-      { n: 'Tank swap', at: 0, tank: 1, t: 'The other tank taunts and steps into the spot at the wall. The punched tank moves aside. Use a defensive if you are about to take a second punch.',
-        ang: function (u, i) { return i === 0 ? -108 : i === 1 ? 0 : u.a; }, rad: function (u, i) { return i === 0 ? 42 : i === 1 ? 33 : u.r; }, fx: [['taunt', 0]], active: ['breaker'] },
-      { n: 'Expulsion', at: 0, tank: 1, t: 'Amethyst Expulsion drops a new crystal under the boss. Then move him.',
-        ang: function (u, i) { return i === 0 ? -108 : i === 1 ? 0 : u.a; }, rad: function (u, i) { return i === 0 ? 42 : i === 1 ? 33 : u.r; }, fx: [['expel', 0]], active: ['expel', 'unstable'] },
-      { n: 'Next spot', at: 1, tank: 1, crystals: [0], t: 'Walk him to 2. Stay away from the crystal left at 1. Next cycle: 3, then 4, 5, 6 and 7. He should die before the loop finishes.',
-        ang: function (u, i) { return i === 0 ? -108 : i === 1 ? 0 : u.a; }, rad: function (u, i) { return i === 0 ? 42 : i === 1 ? 33 : u.r; }, active: ['unstable'] }
+      { n: 'Crystal Breaker', at: 0, dur: 10200, t: 'Punch, taunt, punch, taunt, punch, taunt. Every punch drops his aggro, so the other tank taunts at once. Back to the wall. Pop a defensive if a second punch is coming.', fx: [['breaker', 0]], active: ['breaker'] },
+      { n: 'Expulsion', at: 0, tank: 1, dur: 7000, t: 'Amethyst Expulsion drops a crystal under the boss. Then walk him to the next number and stay away from the crystal.', fx: [['expel', 0]], active: ['expel', 'unstable'] }
     ]
   };
 
