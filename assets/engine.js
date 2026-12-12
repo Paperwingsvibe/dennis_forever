@@ -169,7 +169,7 @@
     var paneHTML = heads.map(function (h) { return '<div class="pane" id="p-' + h[0] + '" hidden>' + panes[h[0]] + '</div>'; }).join('');
     var abil = b.abilities.map(function (a) {
       var wl = a.sp ? '<a class="sp" href="https://www.wowhead.com/forever/spell=' + a.sp + '" target="_blank" rel="noopener" data-wh-icon-added="true" data-wowhead="spell=' + a.sp + '&domain=forever" title="Wowhead tooltip">i</a>' : '<a class="sp" href="https://www.wowhead.com/forever/search?q=' + encodeURIComponent(a.name) + '" target="_blank" rel="noopener" title="Search Wowhead">?</a>';
-      return '<div class="abw"><button class="ab" data-fx="' + a.fx + '"><div class="ico" data-i="' + a.i + '" data-e="' + a.e + '"></div><div><b>' + a.name + '</b><small>' + a.tag + '</small><span class="d">' + a.d + '</span></div></button>' + wl + '</div>';
+      return '<div class="abw"><button class="ab" data-fx="' + a.fx + '"><div class="ico" data-i="' + a.i + '" data-e="' + a.e + '"></div><div><b>' + a.name + '</b><small>' + a.tag + '</small><span class="d">' + a.d + '</span></div></button></div>';
     }).join('');
 
     var cm = (b.meta || '').match(/(\d+) tank\D*(\d+) healer\D*(\d+) damage/) || [0, 0, 0, 0];
