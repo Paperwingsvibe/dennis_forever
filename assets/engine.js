@@ -13,6 +13,7 @@
   function ul(a) { return '<ul>' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
   function loadIcons(scope) {
     $$('.ico', scope).forEach(function (el) {
+      if (!el.dataset.i) { el.textContent = el.dataset.e; return; }
       var img = new Image(); img.alt = '';
       el.textContent = el.dataset.e;
       img.onload = function () { el.textContent = ''; el.appendChild(img); };
@@ -20,6 +21,7 @@
     });
   }
   function tabs(cur) {
+    if (D.tabs) return D.tabs(cur);
     var o = ['<a class="tab" href="index.html">Raids</a>', '<a class="tab' + (cur === 'home' ? ' on' : '') + '" href="barrow-deeps.html">Barrow Deeps</a>'];
     D.order.forEach(function (id) {
       var b = D.bosses[id];
@@ -124,13 +126,14 @@
       range: '<path d="M-3,-8Q8,0 -3,8" stroke="#fff" stroke-width="2.2" fill="none"/><line x1="-3" y1="-8" x2="-3" y2="8" stroke="#fff" stroke-width="1.2"/><line x1="-7" y1="0" x2="7" y2="0" stroke="#fff" stroke-width="1.5"/>'
     };
     var heads = [['overview', 'Overview'], ['todo', 'What to do'], ['tank', 'Tank'], ['healer', 'Healer'], ['melee', 'Melee DPS'], ['ranged', 'Ranged DPS'], ['cheat', 'Cheat sheet']];
+    if (!b.roles) heads = heads.filter(function (h) { return ['tank', 'healer', 'melee', 'ranged'].indexOf(h[0]) < 0; });
     var roleIcon = { tank: 'tank-role-icon.webp', healer: 'healer-role-icon.webp', melee: 'dps-role-icon.webp', ranged: 'dps-role-icon.webp' };
     var panes = {
       overview: b.overview.map(function (p) { return '<p>' + p + '</p>'; }).join(''),
-      todo: '<p>Everyone:</p>' + ul(b.todo) + '<p style="margin-top:.8em">Pick your role above for the rest.</p>',
+      todo: b.roles ? '<p>Everyone:</p>' + ul(b.todo) + '<p style="margin-top:.8em">Pick your role above for the rest.</p>' : ul(b.todo),
       cheat: '<dl>' + b.cheat.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>'
     };
-    ['tank', 'healer', 'melee', 'ranged'].forEach(function (k) {
+    b.roles && ['tank', 'healer', 'melee', 'ranged'].forEach(function (k) {
       var lab = { tank: 'Tank', healer: 'Healer', melee: 'Melee DPS', ranged: 'Ranged DPS' }[k];
       panes[k] = '<h3><img src="' + RI + roleIcon[k] + '" alt="">' + lab + '</h3>' + ul(b.roles[k]);
     });
@@ -532,6 +535,31 @@
         rise(tx(bs.x, bs.y - 40, 'Violent Swell', '#bcdcff'), 1600);
       }
     };
+
+    /* generic ability fx driven by data (used by Hyjal): spec kinds ring, raid, tank, marks, pool, cone, adds, pull, line, fear, txt */
+    function gen(s) {
+      return function () {
+        var col = s.col || '#ffd36a', k = s.k, R6 = (s.r || 0) * 6;
+        function flash(x, y, r, c, ms) { go(E('circle', { cx: x, cy: y, r: r, fill: c, stroke: 'none' }), [{ opacity: .45 }, { opacity: .3, offset: .5 }, { opacity: 0 }], { duration: ms || 1800 }); }
+        function lbl(x, y, t) { if (t) rise(tx(x, y, t, col), 1900); }
+        if (k === 'ring') { pulseRing(bs.x, bs.y, 14, R6, col, 'none', 1000); flash(bs.x, bs.y, R6, col); lbl(bs.x, bs.y - 40, s.t); if (s.swap) later(function () { swapTanks(true); }, 1000); }
+        else if (k === 'raid') { pulseRing(bs.x, bs.y, 20, 230, col, 'none', 1100); units.forEach(function (u) { pulseRing(u.x, u.y, 4, 22, col, 'none', 900); }); lbl(bs.x, bs.y - 40, s.t); }
+        else if (k === 'tank') { var t = units[activeT]; pulseRing(t.x, t.y, 6, 36, col, col + '55', 700); lbl(t.x + 30, t.y - 16, s.t); if (s.swap) later(function () { swapTanks(true); }, 1100); }
+        else if (k === 'marks') { pickN(s.n || 3).forEach(function (u, i) { later(function () { pulseRing(u.x, u.y, 4, 30, col, 'none', 800); lbl(u.x, u.y - 24, s.t); if (s.r) later(function () { pulseRing(u.x, u.y, 8, R6, col, col + '33', 900); flash(u.x, u.y, R6, col, 1200); }, 1300); }, i * 250); }); }
+        else if (k === 'pool') { pickN(s.n || 3).forEach(function (u, i) { later(function () { flash(u.x, u.y, R6 || 24, col, 4200); pulseRing(u.x, u.y, 6, R6 || 24, col, 'none', 700); if (!i) lbl(u.x, u.y - 30, s.t); }, i * 250); }); }
+        else if (k === 'cone') { var tk = units[activeT], a = Math.atan2(tk.y - bs.y, tk.x - bs.x), L = (s.L || 22) * 6, w = .5;
+          var pts = bs.x + ',' + bs.y + ' ' + (bs.x + Math.cos(a - w) * L) + ',' + (bs.y + Math.sin(a - w) * L) + ' ' + (bs.x + Math.cos(a + w) * L) + ',' + (bs.y + Math.sin(a + w) * L);
+          go(E('polygon', { points: pts, fill: col, 'fill-opacity': .4, stroke: col, 'stroke-width': 2 }), [{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: 1400 }); lbl(bs.x, bs.y - 40, s.t); }
+        else if (k === 'adds') { var n = s.n || 3; for (var i = 0; i < n; i++) (function (i) { var an = (i / n) * 6.28 + .6, x = bs.x + Math.cos(an) * 190, y = bs.y + Math.sin(an) * 130;
+          var e = E('text', { x: x, y: y + 7, 'text-anchor': 'middle', 'font-size': 22 }); e.textContent = s.e || '👾';
+          go(e, [{ transform: 'translate(0,0)', opacity: 0 }, { transform: 'translate(0,0)', opacity: 1, offset: .15 }, { transform: 'translate(' + (bs.x - x) * .8 + 'px,' + (bs.y - y) * .8 + 'px)', opacity: 1, offset: .8 }, { transform: 'translate(' + (bs.x - x) * .8 + 'px,' + (bs.y - y) * .8 + 'px)', opacity: 0 }], { duration: 2800, delay: i * 200 }); })(i); lbl(bs.x, bs.y - 40, s.t); }
+        else if (k === 'pull') { for (var j = 0; j < 3; j++) (function (j) { later(function () { go(E('circle', { cx: bs.x, cy: bs.y, r: R6, fill: 'none', stroke: col, 'stroke-width': 3 }), [{ transform: 'scale(1)', opacity: .8 }, { transform: 'scale(.12)', opacity: 0 }], { duration: 1500 }); }, j * 450); })(j); lbl(bs.x, bs.y - 40, s.t); }
+        else if (k === 'line') { pickN(s.n || 1).forEach(function (u, i) { later(function () { var pl = E('polyline', { points: zig(bs.x, bs.y, u.x, u.y), fill: 'none', stroke: col, 'stroke-width': 3 }); go(pl, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 }); pulseRing(u.x, u.y, 4, 26, col, 'none', 600); }, i * 350); }); lbl(bs.x, bs.y - 40, s.t); }
+        else if (k === 'fear') { nonTank().forEach(function (u) { pulseRing(u.x, u.y, 4, 24, col, 'none', 800); }); lbl(bs.x, bs.y - 40, s.t); }
+        else { pulseRing(bs.x, bs.y, 10, 60, col, 'none', 800); lbl(bs.x, bs.y - 40, s.t); }
+      };
+    }
+    if (b.fxspec) for (var fk in b.fxspec) F[fk] = gen(b.fxspec[fk]);
     function shake() {
       if (reduce) return;
       stage.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-5px,3px)' }, { transform: 'translate(5px,-3px)' }, { transform: 'translate(-3px,-2px)' }, { transform: 'translate(0,0)' }], { duration: 350, delay: 350 });
