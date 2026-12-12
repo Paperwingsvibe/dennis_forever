@@ -455,6 +455,14 @@
       o = o || {}; o.fill = 'both'; if (reduce) { o.duration = 1; o.delay = 0; }
       var a = el.animate(kf, o); a.onfinish = function () { if (el.parentNode) el.parentNode.removeChild(el); }; return a;
     }
+    function specCast(txt, ms, col, chan) {
+      var g = E('g', {}), x = bs.x - 55, y = bs.y - 104;
+      mk('rect', { x: x - 2, y: y - 2, width: 114, height: 16, rx: 5, fill: 'rgba(0,0,0,.78)', stroke: col, 'stroke-width': 1.5 }, g);
+      var f = mk('rect', { x: x, y: y, width: 110, height: 12, rx: 3.5, fill: col, opacity: .9 }, g); f.style.transformBox = 'fill-box'; f.style.transformOrigin = 'left center';
+      var t = mk('text', { x: x + 55, y: y + 9.5, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700, fill: '#fff', stroke: '#000', 'stroke-width': 2.4, 'paint-order': 'stroke' }, g); t.textContent = txt;
+      f.animate(chan ? [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }] : [{ transform: 'scaleX(0.02)' }, { transform: 'scaleX(1)' }], { duration: reduce ? 1 : ms, easing: 'linear', fill: 'both' });
+      go(g, [{ opacity: 1 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: (reduce ? 1 : ms) + 450 });
+    }
     function later(fn, ms) { timers.push(setTimeout(fn, reduce ? 0 : ms)); }
     var starN = 0, pushN = 0;
     function fxClear() { timers.forEach(clearTimeout); timers = []; FX.innerHTML = ''; starN = 0; pushN = 0; }
@@ -810,8 +818,9 @@
           else if (who === 'mark1') later(function () { say(tg[0] || roleUnit('range'), y[1]); }, ms);
           else sayRole(who, y[1], ms); }); }
         var col = s.col || '#ffd36a', k = s.k, R6 = (s.r || 0) * 6, RED2 = '#ff5a5a', GRN = '#6bd08a';
+        if (s.cast) specCast(s.t, s.cast, s.chan ? '#ffb060' : '#e8c15a', s.chan);
         function flash(x, y, r, c, ms) { go(E('circle', { cx: x, cy: y, r: r, fill: c, stroke: 'none' }), [{ opacity: .45 }, { opacity: .3, offset: .5 }, { opacity: 0 }], { duration: ms || 1800 }); }
-        function lbl(x, y, t) { if (t) rise(tx(x, y, t, col), 1900); }
+        function lbl(x, y, t) { if (t && !(s.cast && t.indexOf(s.t) === 0)) rise(tx(x, y, t, col), 1900); }
         function verdict(list) {
           if (!s.chk) return;
           var ok = s.ok || ['tank'], bad = list.filter(function (u) { return ok.indexOf(u.k) < 0; });

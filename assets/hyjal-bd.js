@@ -15,11 +15,12 @@
   var BEAR = function () { return { k: 'bear', col: '#6bd08a', t: "Heal Ala'ro" }; };
   var BEAM = function (at) { return { k: 'beam', at: at, col: '#ffd36a', t: 'Lunar Beam' }; };
   var RAGE = function (at) { return { k: 'rage', at: at, col: '#ffd36a', t: 'Lunar Rage' }; };
-  var CYC = function () { return { k: 'cyc', col: '#9fd8e8', t: 'Cyclone' }; };
+  var CYC = function () { return { k: 'cyc', col: '#9fd8e8', t: 'Cyclone', cast: 1400 }; };
+  var CST = function (sp, ms, chan) { sp.cast = ms; sp.chan = chan; return sp; };
   var FOC = function (who, at, t, col) { return { k: 'focus', who: who, at: at, t: t, col: col || GOLD }; };
   var KITE = function () { return { k: 'kite', col: ORG, t: 'Druid of the Claw' }; };
   var TRAP = function () { return { k: 'trap', n: 3, col: '#7ee0ff', t: 'Freezing Arrow' }; };
-  var MSHOT = function (stay) { return { k: 'mshot', stay: stay, col: '#ffb060', t: 'Multi-Shot' }; };
+  var MSHOT = function (stay) { return { k: 'mshot', stay: stay, col: '#ffb060', t: 'Multi-Shot', cast: 4200, chan: true }; };
   var WIND = function (ok) { return { k: 'wind', ok: ok, col: '#cfe6ff', t: 'Howling Wind' }; };
   var BIRD = function () { return { k: 'bird', col: '#cfe6ff', t: 'Bird' }; };
   var PK = function (n, col, t, r) { var o = P(n, col, t, r); o.keep = true; return o; };
@@ -59,7 +60,7 @@
      { n: 'Interrupt', t: 'Interrupt every Shriek (it silences casting for 6s). Swap tanks on each Shrouding Bolt.', fx: [[0, 0], [1, 1600]], active: [0, 1] },
      { n: 'Souls', t: 'Marked players lead their souls aside. The raid stuns and kills them. Stun the souls and kill them before they reach her.', fx: [[3, 0], [2, 1700]], active: [3, 2] },
      { n: 'Fear', t: 'Aura of Fear: use Fear Ward or Tremor Totem. Souls reaching her trigger Malady.', fx: [[5, 0], [4, 1600]], active: [5, 4] }] },
-   decay: { specs: [R(40, '#8bc34a', 'Breath of Decay', true, true, ['tank', 'melee'], 'Only melee hit: top up first'), P(2, '#c9a14a', 'Mycosis', 5), P(2, '#c9a14a', 'Spore Explosion', 8), RAID('Putrefaction', '#8a6d3b')],
+   decay: { specs: [CST(R(40, '#8bc34a', 'Breath of Decay', true, true, ['tank', 'melee'], 'Only melee hit: top up first'), 3000), PK(2, '#c9a14a', 'Mycosis', 5), PK(2, '#c9a14a', 'Spore Explosion', 8), RAID('Putrefaction', '#8a6d3b')],
     rings: [ring('r40', 40, '40 yd')],
     steps: [
      { n: 'Breath \u2716', t: 'WRONG: healers and ranged inside 40 yds. Breath of Decay hits them (about 3,749 Nature).', rings: { r40: 1 }, fx: [[0, 0]], active: [0] },
@@ -67,7 +68,7 @@
      { n: 'Fungus', t: 'Dispel Mycosis at the edge of clean ground. Step away from fungi and Spore Explosion.', m: 's', fx: [[1, 0], [2, 1700]], active: [1, 2] },
      { n: 'Putrefaction', t: 'Move to clean ground. Save cooldowns for the last third.', fx: [[3, 0]], active: [3] }] },
 
-   battalion: { specs: [M(1, 0, 'Fel Kindling: dispel', G), M(1, 0, 'Chaos Brand: run aside', ORG), C(30, 'Boulder Toss', '#b08d5a'), P(2, PUR, 'Arcane Bloom', 10), TXT('Break the shield', GOLD), L(2, 'Time-Lost Arrow', GOLD), A(4, '🪖', 'Troops')],
+   battalion: { specs: [M(1, 0, 'Fel Kindling: dispel', G), M(1, 0, 'Chaos Brand: run aside', ORG), CST(C(30, 'Boulder Toss', '#b08d5a'), 2000), PK(2, PUR, 'Arcane Bloom', 10), TXT('Break the shield', GOLD), L(2, 'Time-Lost Arrow', GOLD), A(4, '🪖', 'Troops')],
     steps: [
      { n: 'Vaelorian', t: 'First commander (hands over around 45%). Dispel Fel Kindling. Carry Chaos Brand fire aside.', fx: [[6, 0], [0, 1500], [1, 2600]], active: [6, 0, 1] },
      { n: 'Boulder \u2716', t: 'WRONG: raid in front of Basaltus. Boulder Toss can one-shot whoever it hits.', m: 'f', fx: [[2, 0]], active: [2] },
@@ -75,7 +76,7 @@
      { n: 'Astraea', t: 'Run out of Arcane Bloom. Break Prismatic Aegis.', m: 's', fx: [[3, 0], [4, 1700]], active: [3, 4] },
      { n: 'Vaelorian back', t: 'Taunt Vaelorian when he returns. Watch Time-Lost Arrow targets.', fx: [[5, 0]], active: [5] }] },
 
-   sylvestris: { specs: [TXT("Elune's Grace: -99%", WHT), T('Charged Shot', GOLD), L(3, 'Ricochet', GOLD), P(4, PUR, 'Rain of Arrows', 8), R(10, ICE, 'Storm Leap')],
+   sylvestris: { specs: [TXT("Elune's Grace: -99%", WHT), CST(T('Charged Shot', GOLD), 2500), L(3, 'Ricochet', GOLD), PK(4, PUR, 'Rain of Arrows', 8), R(10, ICE, 'Storm Leap')],
     steps: [
      { n: 'Elune\'s Grace', t: "Hit whichever of the two is NOT shielded (-99%). They share one health pool.", fx: [[0, 0]], active: [0] },
      { n: 'Charged Shot', t: 'Tank cooldown on Charged Shot. Spread for Ricochet.', fx: [[1, 0], [2, 1600]], active: [1, 2] },
@@ -205,7 +206,7 @@
      { n: 'Bird', t: 'A bird spawns and shoves everyone back. Stay off the edge.', gm: 'b1', pud: true, fx: [[8, 0]], active: [], dur: 5000 },
      { n: 'Barb', t: 'Serrated Barb bleeds random players. Swap tanks on Pierce Armor.', gm: 'b1', pud: true, fx: [[4, 0], [3, 1800], [5, 3200]], active: [4, 3, 5] }] },
 
-   council: { specs: [TXT('+15% damage (druids close)', WHT), TXT('-5% damage taken (close)', G), P(2, ICE, 'Hurricane', 10), TXT('INTERRUPT Tranquility', GOLD), TXT('Switch off Barkskin', G), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), RAID('Bloom: cure it', G)],
+   council: { specs: [TXT('+15% damage (druids close)', WHT), TXT('-5% damage taken (close)', G), PK(2, ICE, 'Hurricane', 10), TXT('INTERRUPT Tranquility', GOLD), TXT('Switch off Barkskin', G), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), RAID('Bloom: cure it', G)],
     rings: [ring('r20', 20, '20 yd')],
     mobs: [{ id: 'm1', e: '🌲', col: G, size: 15 }, { id: 'm2', e: '🌲', col: G, size: 15 }, { id: 'm3', e: '🌲', col: G, size: 15 }],
     steps: [
