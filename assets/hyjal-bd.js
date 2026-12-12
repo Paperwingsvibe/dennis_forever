@@ -19,87 +19,107 @@
   var CST = function (sp, ms, chan) { sp.cast = ms; sp.chan = chan; return sp; };
   var FOC = function (who, at, t, col) { return { k: 'focus', who: who, at: at, t: t, col: col || GOLD }; };
   var KITE = function () { return { k: 'kite', col: ORG, t: 'Druid of the Claw' }; };
-  var TRAP = function () { return { k: 'trap', n: 3, col: '#7ee0ff', t: 'Freezing Arrow' }; };
+  var TRAP = function () { return { k: 'trap', n: 3, col: '#7ee0ff', t: 'Freezing Arrow', cast: 1000 }; };
   var MSHOT = function (stay) { return { k: 'mshot', stay: stay, col: '#ffb060', t: 'Multi-Shot', cast: 4200, chan: true }; };
-  var WIND = function (ok) { return { k: 'wind', ok: ok, col: '#cfe6ff', t: 'Howling Wind' }; };
+  var WIND = function (ok) { return { k: 'wind', ok: ok, col: '#cfe6ff', t: 'Howling Wind', cast: 3000 }; };
   var BIRD = function () { return { k: 'bird', col: '#cfe6ff', t: 'Bird' }; };
   var PK = function (n, col, t, r) { var o = P(n, col, t, r); o.keep = true; return o; };
   var SDOWN = function () { return { k: 'sdown', col: '#8fd3ff', t: 'Shield down' }; };
   var PULL = function (r, t, col) { return { k: 'pull', r: r, t: t, col: col }; };
   var L = function (n, t, col) { return { k: 'line', n: n, t: t, col: col || PUR }; };
   var FEAR = function (t) { return { k: 'fear', t: t, col: RED }; };
+  var W = function (sp, sy) { sp.sy = sy; return sp; };
+  var RUN = function (o) { o.k = 'runout'; o.col = o.col || GOLD; return o; };
   var TXT = function (t, col) { return { k: 'txt', t: t, col: col || GOLD }; };
   function ring(id, yd, label, col) { return { id: id, r: yd * 6, col: col || 'rgba(255,255,255,.75)', fill: 'rgba(255,255,255,.12)', hot: ORG, hotFill: 'rgba(240,138,60,.22)', label: label }; }
   var AR = {
-   bandalar: { specs: [A(5, '🌳', 'Treants', 'ability_druid_forceofnature'), M(2, 0, 'Rooted', G), R(6, G, 'Thorns Aura'), C(26, 'Wild Slash'), M(3, 10, "Heaven's Wrath", GOLD)],
+   bandalar: { specs: [A(5, '🌳', 'Treants', 'ability_druid_forceofnature'), CST(M(2, 0, 'Rooted', G), 3000), R(6, G, 'Thorns Aura'), CST(C(15, 'Wild Slash'), 1000), RUN({ n: 3, r: 10, col: GOLD, t: "Heaven's Wrath", t2: 'Explodes alone at the edge' }), W(M(3, 10, "Heaven's Wrath", GOLD), [['mark', "Wrath on me! Oops, stacked", 100]])],
     rings: [ring('r10', 10, '10 yd')],
     steps: [
-     { n: 'Treants', t: 'Main tank holds Bandalar away from the raid. Off-tank grabs each Treant wave. Kill them fast.', fx: [[0, 0]], active: [0] },
-     { n: 'Slash \u2716', t: 'WRONG: the raid stands in front of him. Wild Slash hits everyone.', m: 'f', fx: [[3, 0]], active: [3] },
-     { n: 'Slash \u2714', t: 'RIGHT: tank faces him away. Everyone else stays behind or beside him. Only the tank is hit.', fx: [[3, 0]], active: [3] },
-     { n: 'Roots', t: 'Roots land on players. Dispel them before they run for the edge. Melee: Thorns hurts, so heal up.', fx: [[1, 0], [2, 1500]], active: [1, 2] },
-     { n: 'Wrath \u2716', t: "WRONG: stacked up. Three marked players explode within 10 yds and hit everyone nearby.", rings: { r10: 1 }, fx: [[4, 0]], active: [4] },
-     { n: 'Wrath \u2714', t: "RIGHT: marked players run clear of the raid. Spread so nobody else is within 10 yds.", m: 's', rings: { r10: 1 }, fx: [[4, 0]], active: [4] }] },
+     { n: 'Treants', t: 'Treants wake around the platform edge. The off-tank drags each one onto Bandalar so the cleave hits both.', fx: [[0, 0]], active: [0] },
+     { n: 'Slash ✖', t: 'WRONG: the raid stands in front of him. Wild Slash (1s cast, 15 yd cone) hits everyone.', m: 'f', fx: [[3, 0]], active: [3] },
+     { n: 'Slash ✔', t: 'RIGHT: the tank turns him away. The raid stacks next to him, a little behind. Only the tank is hit.', fx: [[3, 0]], active: [3] },
+     { n: 'Roots', t: 'Entangling Roots (3s cast) roots players. Dispel them fast. Melee: Thorns hurts, so keep them healed.', fx: [[1, 0], [2, 1500]], active: [1, 2] },
+     { n: 'Wrath ✖', t: 'WRONG: stacked up. Three marked players explode within 10 yds and hit everyone nearby.', rings: { r10: 1 }, fx: [[5, 0]], active: [4] },
+     { n: 'Wrath ✔', t: 'RIGHT: marked players run to the platform edge at once, explode alone, then walk back.', fx: [[4, 0]], active: [4] }] },
 
-   gloomlurker: { specs: [R(8, '#9fc5a8', 'Renewing Fog +10%/s'), R(30, RED, 'Gruesome Wail', false, true, ['tank', 'melee'], 'Only melee hit'), T('Mournful Blow'), RAID('Unnerving Mist', '#9fc5a8'), A(3, '👻', 'Horrors'), RAID('Writhing Agony', G)],
+   gloomlurker: { specs: [R(8, '#9fc5a8', 'Renewing Fog +10%/s'), R(30, RED, 'Gruesome Wail', false, true, ['tank', 'melee'], 'Only melee hit'), { k: 'knock', col: '#9fc5a8', t: 'Mournful Blow' }, RAID('Unnerving Mist', '#9fc5a8'), CST(TXT('Horror up: ping it', PUR), 3000), RAID('Writhing Agony', G)],
     rings: [ring('r30', 30, '30 yd')],
+    gmodes: { far: { melee: [-90, 50], heal: [160, 212], range: [18, 212] } },
+    mobs: [{ id: 'fog', e: '🐊', col: '#9fc5a8', size: 17 }, { id: 'horror', e: '👻', col: PUR, size: 14 }],
     steps: [
-     { n: 'Wail \u2716', t: 'WRONG: healers and ranged inside 30 yds. Gruesome Wail hits them for about 1,874.', rings: { r30: 1 }, fx: [[1, 0]], active: [1] },
-     { n: 'Wail \u2714', t: 'RIGHT: healers and ranged stay 30+ yds out. Only melee and the tank take it. Stay in the water.', m: 'x', rings: { r30: 1 }, fx: [[1, 0], [2, 1800]], active: [1, 2] },
-     { n: 'Adds', t: 'Off-tank holds the Foglurker add away. Kill the Mist-Forgotten Horrors fast.', fx: [[4, 0], [3, 1500]], active: [4, 3] },
-     { n: 'Fog', t: 'If his health climbs, the tank drags him out of the fog.', fx: [[0, 0], [5, 1500]], active: [0, 5] }] },
+     { n: 'Wail ✖', t: 'WRONG: healers and ranged inside 30 yds. Gruesome Wail hits them for about 1,874.', rings: { r30: 1 }, fx: [[1, 0]], active: [1] },
+     { n: 'Wail ✔', t: 'RIGHT: melee stack behind him. Ranged and healers just over 30 yds out. Nobody leaves the water.', m: 'x', rings: { r30: 1 }, fx: [[1, 0]], active: [1] },
+     { n: 'Knockback', t: 'Tank faces him away. Mournful Blow throws the tank back: off-tank taunts at once, tank runs back and taunts again.', m: 'x', fx: [[2, 0]], active: [2] },
+     { n: 'Foglurker', t: 'Off-tank holds the Foglurker far from him. Renewing Fog heals anything close to him. Nobody kills it.', m: 'x', mobs: { fog: [520, 270] }, tk: [null, [492, 248]], fx: [[0, 0]], active: [0] },
+     { n: 'Horror', t: 'A Horror spawned next to him: the tank pulls him away. Whoever sees it pings it. Ranged kill it fast.', m: 'x', bx: 230, by: 105, bmove: 'Pull him off the Horror', mobs: { fog: [520, 270], horror: [350, 185] }, tk: [null, [492, 248]], fx: [[4, 0], [5, 1500]], active: [4, 5] }] },
 
-   gharalis: { specs: [T('Vicious Bite', RED, true), P(3, G, 'Miasma', 5), PK(2, '#8bc34a', 'Rotting Spit', 5), RAID('Boiling Scream', ORG), TXT('+20% damage taken: BURN', ORG), TXT('PURGE the shield', GOLD), TXT('Pearls to pedestals', GOLD)],
+   gharalis: { specs: [T('Vicious Bite', RED, true), RUN({ n: 2, r: 5, D: 235, col: G, t: 'Reeking Miasma', t2: 'Wash it off in the water' }), CST({ k: 'pool', n: 2, col: '#8bc34a', t: 'Rotting Spit', r: 5, keep: true, front: true }, 3000), CST(RAID('Boiling Scream', ORG), 2000), TXT('+20% damage taken: BURN', ORG), TXT('PURGE the shield', GOLD), TXT('Pearls to pedestals', GOLD)],
+    gmodes: { g1: { melee: [90, 50], heal: [55, 112], range: [125, 135] }, g2: { melee: [30, 50], heal: [-5, 112], range: [65, 135] }, g3: { melee: [-30, 50], heal: [-65, 112], range: [5, 135] } },
+    mobs: [{ id: 'ghost', e: '👻', col: PUR, size: 16 }],
     steps: [
-     { n: 'Body phase', t: 'Swap tanks on Vicious Bite (20s bleed). Step out of Rotting Spit pools.', fx: [[0, 0], [2, 1800]], active: [0, 2] },
-     { n: 'Miasma', t: 'Jump in the water to wash off Reeking Miasma. Heal through Boiling Scream.', fx: [[1, 0], [3, 1700]], active: [1, 3] },
-     { n: 'Burn', t: 'Unstable Possession: she takes 20% more damage. Cooldowns now.', fx: [[4, 0]], active: [4] },
-     { n: 'Ghost phase', t: 'Body falls: Kathris\'s ghost rises. Off-tank picks her up. Body returns, then ghost again. Ends at 40% when she escapes.', fx: [], active: [] }] },
-   kathris: { specs: [TXT('INTERRUPT Shriek', GOLD), T('Shrouding Bolt', PUR, true), M(1, 0, 'Soul Rip', PUR), A(4, '👻', 'Souls'), RAID('Malady', PUR), FEAR('Fear')],
+     { n: 'Pull', t: 'Tank picks him up at the far end and turns him away. Rotting Spit (3s cast) lands in front of him. Everyone else spreads behind.', gm: 'g1', bx: 300, by: 62, tk: [[300, 24], [338, 40]], fx: [[2, 0]], active: [2] },
+     { n: 'Circle', t: 'Acid stays, so the tank walks him slowly around the platform. Old pools end up behind. Melee move with him.', gm: 'g2', bx: 224, by: 106, bmove: 'Tank walks him in a slow circle', tk: [[191, 87], [215, 66]], fx: [[2, 600]], active: [2] },
+     { n: 'Bite', t: 'Two tanks swap after every Vicious Bite (20s bleed). Heal through Boiling Scream (2s cast).', gm: 'g2', bx: 224, by: 106, tk: [[191, 87], [215, 66]], fx: [[0, 0], [3, 1700]], active: [0, 3] },
+     { n: 'Miasma', t: 'Keep circling. Reeking Miasma: run into the water beside the platform to wash it off, then come back.', gm: 'g3', bx: 224, by: 194, bmove: 'Keep circling', tk: [[191, 213], [212, 236]], fx: [[1, 0]], active: [1] },
+     { n: 'Ghost', t: 'Body down: Kathris rises for about 30s. Off-tank grabs her. Then the body gets up again with almost full health.', gm: 'g3', bx: 224, by: 194, tk: [[191, 213], [372, 132]], mobs: { ghost: [360, 112] }, fx: [], active: [] },
+     { n: 'Burn', t: 'Body is back: Unstable Possession, he takes 20% more damage. Potions and cooldowns now.', gm: 'g3', bx: 224, by: 194, tk: [[191, 213], [212, 236]], fx: [[4, 0]], active: [4] }] },
+   kathris: { specs: [CST(TXT('INTERRUPT Shriek', GOLD), 2000), CST(T('Shrouding Bolt', PUR, true), 1500), RUN({ n: 4, r: 4, dir: 150, fan: 9, D: 190, keep: true, keepR: 20, col: PUR, t: 'Soul Rip', t2: 'Souls spawn here' }), { k: 'adds', n: 4, e: '👻', t: 'Souls', col: GOLD, dir: 150, D: 185 }, RAID('Malady', PUR), FEAR('Fear')],
+    gmodes: { kb: { melee: [90, 48], heal: [70, 118], range: [110, 135] } },
     steps: [
-     { n: 'Interrupt', t: 'Interrupt every Shriek (it silences casting for 6s). Swap tanks on each Shrouding Bolt.', fx: [[0, 0], [1, 1600]], active: [0, 1] },
-     { n: 'Souls', t: 'Marked players lead their souls aside. The raid stuns and kills them. Stun the souls and kill them before they reach her.', fx: [[3, 0], [2, 1700]], active: [3, 2] },
-     { n: 'Fear', t: 'Aura of Fear: use Fear Ward or Tremor Totem. Souls reaching her trigger Malady.', fx: [[5, 0], [4, 1600]], active: [5, 4] }] },
-   decay: { specs: [CST(R(40, '#8bc34a', 'Breath of Decay', true, true, ['tank', 'melee'], 'Only melee hit: top up first'), 3000), PK(2, '#c9a14a', 'Mycosis', 5), PK(2, '#c9a14a', 'Spore Explosion', 8), RAID('Putrefaction', '#8a6d3b')],
+     { n: 'Interrupt', t: 'Tank holds her on the top ring. Raid loosely behind her. Interrupt every Shriek (2s cast). Swap tanks on every Shrouding Bolt.', gm: 'kb', bx: 300, by: 40, tk: [[300, 2], [340, 12]], fx: [[0, 0], [1, 2300]], active: [0, 1] },
+     { n: 'Soul Rip', t: 'Marked players run out together the same way, not onto one spot. Step out of the puddle you leave behind.', gm: 'kb', bx: 300, by: 40, tk: [[300, 2], [340, 12]], fx: [[2, 0]], active: [2] },
+     { n: 'Souls', t: 'Souls walk back toward her through the raid. Slow, stun and kill them before they reach her.', gm: 'kb', bx: 300, by: 40, tk: [[300, 2], [340, 12]], fx: [[3, 0], [4, 2600]], active: [3, 4] },
+     { n: 'Fear', t: 'Aura of Fear: Fear Ward or Tremor Totem. Every soul that reaches her stacks Malady on the raid.', gm: 'kb', bx: 300, by: 40, tk: [[300, 2], [340, 12]], fx: [[5, 0]], active: [5, 4] }] },
+   decay: { specs: [CST(R(40, '#8bc34a', 'Breath of Decay', true, true, ['tank', 'melee'], 'Only melee hit: top up first'), 3000), RUN({ n: 2, r: 5, dir: 180, fan: 16, D: 200, keep: true, keepR: 26, disp: true, col: '#c9a14a', t: 'Mycosis', t2: 'Dispel here: fungus grows' }), CST(PK(2, '#c9a14a', 'Spore Explosion', 8), 5000), CST(RAID('Putrefaction', '#8a6d3b'), 3000)],
     rings: [ring('r40', 40, '40 yd')],
     steps: [
-     { n: 'Breath \u2716', t: 'WRONG: healers and ranged inside 40 yds. Breath of Decay hits them (about 3,749 Nature).', rings: { r40: 1 }, fx: [[0, 0]], active: [0] },
-     { n: 'Breath \u2714', t: 'RIGHT: ranged and healers stay outside 40 yds. Melee top up before the 3s cast ends. Swap tanks after each Breath.', m: 'x', rings: { r40: 1 }, fx: [[0, 0]], active: [0] },
-     { n: 'Fungus', t: 'Dispel Mycosis at the edge of clean ground. Step away from fungi and Spore Explosion.', m: 's', fx: [[1, 0], [2, 1700]], active: [1, 2] },
-     { n: 'Putrefaction', t: 'Move to clean ground. Save cooldowns for the last third.', fx: [[3, 0]], active: [3] }] },
+     { n: 'Breath ✖', t: 'WRONG: healers and ranged inside 40 yds. Breath of Decay hits them (about 3,749 Nature).', rings: { r40: 1 }, fx: [[0, 0]], active: [0] },
+     { n: 'Breath ✔', t: 'RIGHT: his back to the raid, ranged and healers outside 40 yds. Melee top up before the 3s cast ends. Swap tanks after it.', m: 'x', rings: { r40: 1 }, fx: [[0, 0]], active: [0] },
+     { n: 'Mycosis', t: 'Mycosis: walk the agreed way, away from melee, to the edge of clean ground. The dispel leaves fungus where you stand.', fx: [[1, 0]], active: [1] },
+     { n: 'Spores', t: 'Floor fungus casts Spore Explosion (5s). Walk away from it. The clean ground keeps shrinking.', m: 's', fx: [[2, 0]], active: [2] },
+     { n: 'Putrefaction', t: 'Putrefaction (3s cast, 8s channel): everyone, boss included, moves together to clean ground. Burn hard in the last third.', bx: 430, by: 130, bmove: 'Whole raid moves to clean ground', fx: [[3, 300]], active: [3] }] },
 
-   battalion: { specs: [M(1, 0, 'Fel Kindling: dispel', G), M(1, 0, 'Chaos Brand: run aside', ORG), CST(C(30, 'Boulder Toss', '#b08d5a'), 2000), PK(2, PUR, 'Arcane Bloom', 10), TXT('Break the shield', GOLD), L(2, 'Time-Lost Arrow', GOLD), A(4, '🪖', 'Troops')],
+   battalion: { specs: [CST(M(1, 0, 'Fel Kindling: dispel', G), 1500), RUN({ n: 1, r: 5, dir: 0, D: 185, keep: true, keepR: 30, col: ORG, t: 'Chaos Brand', t2: 'Fel Fire stays here' }), CST(C(30, 'Boulder Toss', '#b08d5a'), 2000), RUN({ n: 2, r: 10, D: 205, disp: true, col: PUR, t: 'Arcane Bloom', t2: 'Dispel once clear' }), TXT('Break the shield', GOLD), L(2, 'Time-Lost Arrow', GOLD), A(4, '🪖', 'Troops'), W(CST(RAID('Avalanche Wave', '#b08d5a'), 4000), [['heal', 'Topping everyone off!', 4300]])],
+    pudStyle: { fill: 'rgba(240,138,60,.32)', stroke: ORG },
     steps: [
-     { n: 'Vaelorian', t: 'First commander (hands over around 45%). Dispel Fel Kindling. Carry Chaos Brand fire aside.', fx: [[6, 0], [0, 1500], [1, 2600]], active: [6, 0, 1] },
-     { n: 'Boulder \u2716', t: 'WRONG: raid in front of Basaltus. Boulder Toss can one-shot whoever it hits.', m: 'f', fx: [[2, 0]], active: [2] },
-     { n: 'Boulder \u2714', t: 'RIGHT: tank turns Basaltus away. Nobody stands in front. Only the tank takes it (about 40% handover).', fx: [[2, 0]], active: [2] },
-     { n: 'Astraea', t: 'Run out of Arcane Bloom. Break Prismatic Aegis.', m: 's', fx: [[3, 0], [4, 1700]], active: [3, 4] },
-     { n: 'Vaelorian back', t: 'Taunt Vaelorian when he returns. Watch Time-Lost Arrow targets.', fx: [[5, 0]], active: [5] }] },
+     { n: 'Vaelorian', t: 'Spread about 10 yds for his missiles. Off-tank drags each soldier wave into the raid. Dispel Fel Kindling.', m: 's', fx: [[6, 0], [0, 1500]], active: [6, 0] },
+     { n: 'Chaos Brand', t: 'Chaos Brand: walk the fire out to the side. Fel Fire stays. Fire under him? The tank walks Vaelorian out of it.', m: 's', pud: [[300, 150, 36]], bx: 215, by: 150, bmove: 'Out of the Fel Fire', fx: [[1, 300]], active: [1] },
+     { n: 'Boulder ✖', t: 'WRONG: raid in front of Basaltus. Boulder Toss (2s cast) can one-shot whoever it hits.', m: 'f', fx: [[2, 0]], active: [2] },
+     { n: 'Boulder ✔', t: 'RIGHT: tank turns Basaltus away. Nobody in front. Avalanche Wave (4s): everyone flies, heal up after.', fx: [[2, 0], [7, 1800]], active: [2] },
+     { n: 'Astraea', t: 'Arcane Bloom: run out of the raid, dispel once clear. Switch to Prismatic Aegis. Dodge the slow orbs.', m: 's', fx: [[3, 0], [4, 2600]], active: [3, 4] },
+     { n: 'Return', t: 'He keeps his old threat: taunt the moment he returns. At the end all three come back: kill one at a time.', fx: [[5, 0]], active: [5] }] },
 
-   sylvestris: { specs: [TXT("Elune's Grace: -99%", WHT), CST(T('Charged Shot', GOLD), 4000), L(3, 'Ricochet', GOLD), PK(4, PUR, 'Rain of Arrows', 8), R(10, ICE, 'Storm Leap')],
+   sylvestris: { specs: [TXT("Elune's Grace: -99%", WHT), CST(T('Charged Shot', GOLD), 4000), CST(L(3, 'Ricochet', GOLD), 2000), PK(4, PUR, 'Rain of Arrows', 8), R(10, ICE, 'Storm Leap')],
+    mobs: [{ id: 'bird', e: '🦅', col: ICE, size: 17 }],
     steps: [
-     { n: 'Elune\'s Grace', t: "Hit whichever of the two is NOT shielded (-99%). They share one health pool.", fx: [[0, 0]], active: [0] },
-     { n: 'Charged Shot', t: 'Tank cooldown on Charged Shot. Spread for Ricochet.', fx: [[1, 0], [2, 1600]], active: [1, 2] },
-     { n: 'Arrows and Leap', t: 'Stay out of Rain of Arrows. Spread for Storm Leap (10 yds).', fx: [[3, 0], [4, 1700]], active: [3, 4] }] },
-   anara: { specs: [DROP(2, '#bfe3ff', 'Lunar Mark'), DROP(2, '#b58cf0', 'Umbral Mark'), PUSH('Lunar Cascade'), FALL(false), PULL(35, 'SINGULARITY: RUN', PUR), TXT('Absorbs physical only', WHT), FALL(true)],
-    gmodes: { a1: { melee: [72, 108], heal: [92, 138], range: [58, 152] }, a2: { melee: [4, 108], heal: [24, 138], range: [-10, 152] }, a3: { melee: [-38, 108], heal: [-18, 138], range: [-52, 152] }, a4: { melee: [-106, 108], heal: [-86, 138], range: [-120, 152] } },
+     { n: 'Phase 1', t: 'The Stormwraith circles overhead. Tank holds Sylvestris. Shield the tank on Charged Shot (4s cast).', mobs: { bird: [540, 0] }, fx: [[1, 0]], active: [1] },
+     { n: 'Ricochet', t: 'Ranged spread for Ricochet (2s cast). Walk out of Rain of Arrows at once. Arrows stay a while.', m: 's', mobs: { bird: [60, 10] }, fx: [[2, 0], [3, 2600]], active: [2, 3] },
+     { n: 'Bird lands', t: 'About 75%: the Stormwraith lands. Off-tank holds it right next to her. Elune\'s Grace on her? Hit the bird.', mobs: { bird: [356, 120] }, tk: [null, [392, 104]], fx: [[0, 0]], active: [0] },
+     { n: 'Mounted', t: 'About 50%: she rides the bird. One target now. Group up, cleave and burn. One tank holds, one stands ready.', fx: [[4, 0]], active: [4] }] },
+   anara: { specs: [DROP(2, '#bfe3ff', 'Lunar Mark'), DROP(2, '#b58cf0', 'Umbral Mark'), PUSH('Lunar Cascade'), FALL(false), CST(PULL(35, 'SINGULARITY: RUN', PUR), 2000), TXT('Absorbs physical only', WHT), FALL(true)],
+    gabs: true,
+    gmodes: { a1: { melee: [72, 134], heal: [92, 152], range: [56, 182] }, a2: { melee: [4, 134], heal: [24, 152], range: [-12, 182] }, a3: { melee: [-38, 134], heal: [-18, 152], range: [-54, 182] }, a4: { melee: [-106, 134], heal: [-86, 152], range: [-122, 182] } },
     tl: (function () {
       var W = function (sp, sy) { sp.sy = sy; return sp; }, MS = [['mark', 'Running to the ramp!', 100], ['heal', 'In position. Dispelling! Got you bro!', 2000]];
+      var RG = function (a, o) { var r = a * Math.PI / 180, c = Math.cos(r), n = Math.sin(r), r2 = (a + 38) * Math.PI / 180; o.bx = Math.round(300 + c * 80); o.by = Math.round(150 + n * 80); o.tk = [[Math.round(300 + c * 40), Math.round(150 + n * 40)], [Math.round(300 + Math.cos(r2) * 52), Math.round(150 + Math.sin(r2) * 52)]]; return o; };
       return {
         dur: 92, markers: [
           { n: 'Umbral Mark', at: 0, t: 'Marked: run to the edge, first at the ramp. Dispel only once they are there. Each star goes one spot counter-clockwise.' },
-          { n: 'Starfall', at: 22, t: 'Starfall lands on the spot you were in. Melee stack and ranged stack move together. Stars stay.' },
-          { n: 'Cascade', at: 40, t: 'Lunar Cascade pushes everyone back. After the third push: phase 2.' },
+          { n: 'Starfall', at: 22, t: 'Starfall (2.5s cast) lands where you stand. The tank walks her counter-clockwise on the inner ring; everyone steps with her.' },
+          { n: 'Cascade', at: 38, t: 'She moves to the middle for Lunar Cascade: three pushes. Do not get pushed into a star. Then phase 2.' },
           { n: 'Lunar Mark', at: 50, t: 'Phase 2: Lunar Mark. Same plan. Old stars stay. New stars keep going counter-clockwise.' },
-          { n: 'Singularity', at: 78, t: 'Run the moment it starts. Anyone pulled in dies.' }],
-        phases: [{ from: 0, gm: 'a1' }, { from: 14, gm: 'a2' }, { from: 36, gm: 'a3' }, { from: 74, gm: 'a4' }],
+          { n: 'Singularity', at: 78, t: 'Singularity (2s cast) forms where she stands. Run the moment the cast starts. Anyone pulled in dies.' }],
+        phases: [RG(72, { from: 0, gm: 'a1' }), RG(4, { from: 14, gm: 'a2', bmove: 'Tank walks her counter-clockwise' }), { from: 37, gm: 'a2', bx: 300, by: 150, tk: [[338, 150], [300, 112]], bmove: 'She moves to the middle' }, RG(-38, { from: 48, gm: 'a3', bmove: 'Back on the ring: keep going' }), RG(-106, { from: 72, gm: 'a4', bmove: 'Counter-clockwise again' })],
         events: [
           { t: 3, fx: W(DROP(2, '#b58cf0', 'Umbral Mark'), MS) },
           { t: 12, fx: W(DROP(2, '#b58cf0', 'Umbral Mark'), MS) },
+          { t: 18, fx: W(CST(T('Umbral Fire', PUR, true), 1500), [['tank', 'Fire on me! Walking out!', 300], ['otank', 'Taunted!', 1300]]) },
           { t: 22, fx: W(FALL(false), [['melee', 'Moving together!', 900], ['range', 'Moving together!', 900]]) },
           { t: 40, fx: PUSH('Lunar Cascade') }, { t: 42, fx: PUSH('Lunar Cascade') }, { t: 44, fx: PUSH('Lunar Cascade') },
           { t: 46, say: ['heal', 'Raid heals!'] },
           { t: 51, fx: W(DROP(2, '#bfe3ff', 'Lunar Mark'), MS) },
+          { t: 57, fx: W(CST(T('Lunar Fire', '#bfe3ff', true), 1500), [['tank', 'Fire on me! Walking out!', 300], ['otank', 'Taunted!', 1300]]) },
           { t: 61, fx: W(DROP(2, '#bfe3ff', 'Lunar Mark'), MS) },
           { t: 68, fx: W(FALL(false), [['melee', 'Moving together!', 900], ['range', 'Moving together!', 900]]) },
           { t: 79, fx: W(PULL(35, 'SINGULARITY: RUN', PUR), [['range', 'RUN!', 300], ['melee', 'RUN!', 350], ['heal', 'RUN!', 400]]) }]
@@ -175,7 +195,7 @@
       var W = function (sp, sy) { sp.sy = sy; return sp; };
       return {
         dur: 84, pud: true, markers: [
-          { n: 'Traps', at: 0, t: 'Freezing Arrow drops traps. Touch one and you freeze. Traps stay all fight.' },
+          { n: 'Traps', at: 0, t: 'Freezing Arrow (1s) puts traps under players. Walk off before they arm (3s). Drop them near the sides; keep the middle clear.' },
           { n: 'Shot', at: 9, t: 'Stand close to the boss. Ranged run THROUGH him to leave the Multi-Shot cone.' },
           { n: 'Wind', at: 24, t: 'Howling Wind: run NORTH against it. The big push comes after.' },
           { n: 'Bird', at: 42, t: 'A bird spawns and shoves everyone back. Stay off the edge.' },
@@ -206,33 +226,40 @@
      { n: 'Bird', t: 'A bird spawns and shoves everyone back. Stay off the edge.', gm: 'b1', pud: true, fx: [[8, 0]], active: [], dur: 5000 },
      { n: 'Barb', t: 'Serrated Barb bleeds random players. Swap tanks on Pierce Armor.', gm: 'b1', pud: true, fx: [[4, 0], [3, 1800], [5, 3200]], active: [4, 3, 5] }] },
 
-   council: { specs: [TXT('+15% damage (druids close)', WHT), TXT('-5% damage taken (close)', G), PK(2, ICE, 'Hurricane', 10), TXT('INTERRUPT Tranquility', GOLD), TXT('Switch off Barkskin', G), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), RAID('Bloom: cure it', G)],
-    rings: [ring('r20', 20, '20 yd')],
+   council: { specs: [TXT('+15% damage (druids close)', WHT), TXT('-5% damage taken (close)', G), { k: 'pool', n: 2, col: ICE, t: 'Hurricane', r: 10, keep: true, at: [[168, 100], [112, 212]], cast: 3000 }, TXT('INTERRUPT Tranquility', GOLD), TXT('Switch off Barkskin', G), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), RAID('Bloom: cure it', G)],
+    gabs: true,
+    gmodes: { c1: { melee: [8, 196], heal: [-12, 140], range: [22, 168] } },
+    rings: [ring('r40', 40, '40 yd')],
     mobs: [{ id: 'm1', e: '🌲', col: G, size: 15 }, { id: 'm2', e: '🌲', col: G, size: 15 }, { id: 'm3', e: '🌲', col: G, size: 15 }],
     steps: [
-     { n: 'Spread them', t: 'Four druids, one health pool. Keep them 20+ yds apart so they do not share buffs.', rings: { r20: 1 }, mobs: { m1: [110, 60], m2: [490, 60], m3: [300, 300] }, fx: [[0, 0], [1, 1500]], active: [0, 1] },
-     { n: 'Hurricane', t: 'Run out of Hurricanes. Cleave the Treants.', mobs: { m1: [110, 60], m2: [490, 60], m3: [300, 300] }, fx: [[2, 0], [5, 1700]], active: [2, 5] },
-     { n: 'Interrupts', t: 'Interrupt Tranquility. Switch off Barkskin.', mobs: { m1: [110, 60], m2: [490, 60], m3: [300, 300] }, fx: [[3, 0], [4, 1500]], active: [3, 4] },
-     { n: 'Curses', t: 'Remove Enfeeble within 10s. Cure Bloom on sight. Melee druid\'s tank saves cooldowns for Berserk.', mobs: { m1: [110, 60], m2: [490, 60], m3: [300, 300] }, fx: [[6, 0]], active: [6] }] },
+     { n: 'Split', t: 'Sendariel stays on his side with his tank, a healer and a few ranged. The other three go up the ramp, 20+ yds apart.', gm: 'c1', bx: 130, by: 150, tk: [[94, 150], [420, 22]], rings: { r40: 1 }, mobs: { m1: [420, 52], m2: [548, 168], m3: [420, 285] }, fx: [[0, 0], [1, 1500]], active: [0, 1] },
+     { n: 'Hurricane', t: 'Hurricane (3s cast) only reaches 40 yds from Sendariel. The main raid stays out of that. Anyone inside runs out.', gm: 'c1', bx: 130, by: 150, tk: [[94, 150], [420, 22]], rings: { r40: 1 }, mobs: { m1: [420, 52], m2: [548, 168], m3: [420, 285] }, fx: [[2, 0], [5, 2600]], active: [2, 5] },
+     { n: 'Interrupts', t: 'Kick every Tranquility before the channel starts. Switch off any druid with Barkskin.', gm: 'c1', bx: 130, by: 150, tk: [[94, 150], [420, 22]], mobs: { m1: [420, 52], m2: [548, 168], m3: [420, 285] }, fx: [[3, 0], [4, 1500]], active: [3, 4] },
+     { n: 'Curses', t: 'Remove Enfeeble within 10s. Cure Bloom on sight. The melee druid\'s tank saves cooldowns for Berserk.', gm: 'c1', bx: 130, by: 150, tk: [[94, 150], [420, 22]], mobs: { m1: [420, 52], m2: [548, 168], m3: [420, 285] }, fx: [[6, 0]], active: [6] }] },
    nythus: { specs: [RAID('Unstable Dream +15% dmg taken', '#7be0a0'), RAID('Dream ends', RED), R(10, GOLD, 'STUNNED: BURN'), M(2, 0, 'Brambles', G), L(3, 'Emerald Lightning', '#7be0a0'), RAID('Rootbound Agony', G), T('Breath', '#7be0a0', true)],
+    gabs: true,
+    sprPos: [[372, 46], [480, 100], [480, 214], [372, 264], [242, 110], [256, 124], [228, 98], [242, 190], [256, 176], [228, 202], [394, 34], [352, 56], [498, 86], [468, 118], [498, 228], [468, 196], [394, 276], [352, 254]],
     steps: [
-     { n: 'Breath', t: 'Swap tanks every 2 breath stacks. Spread for Emerald Lightning chains.', fx: [[6, 0], [4, 1700]], active: [6, 4] },
-     { n: 'Brambles', t: 'Kill or stun Crushing Brambles fast. A finished one kills its player.', fx: [[3, 0], [5, 1600]], active: [3, 5] },
-     { n: 'Dream', t: 'Unstable Dream: big mana regen, extra haste, more damage taken. Heal big. Spend mana freely.', fx: [[0, 0], [1, 2200]], active: [0, 1] },
-     { n: 'Waking', t: 'Dreamless Waking stuns him and doubles his damage taken. Every cooldown.', fx: [[2, 0]], active: [2] }] },
-   wildking: { specs: [A(2, '🌟', 'Wild Spirit'), PK(2, PUR, 'Assimilation', 8), RAID('Dreamfall', '#7be0a0'), T('Dire Laceration', RED, true), FEAR('Dreadful Screech'), M(5, 0, 'Silken Tomb', '#ddd'), TXT('Convoke + Assimilation + Dreamfall', GOLD)],
+     { n: 'Pods', t: 'Tank pulls him to the side and points Breath away. Everyone in pods of 2-3, wide gaps. Never stand between pods.', m: 's', bx: 190, by: 150, tk: [[128, 150], [150, 92]], fx: [[6, 0], [4, 1700]], active: [6, 4] },
+     { n: 'Brambles', t: 'Brambles trap players around the room. Kill or stun them before the cast ends. Melee: shortest way back.', m: 's', bx: 190, by: 150, tk: [[128, 150], [150, 92]], fx: [[3, 0], [5, 1600]], active: [3, 5] },
+     { n: 'Dream', t: 'Unstable Dream: big mana regen, extra haste, more damage taken. Heal big. Spend mana freely.', m: 's', bx: 190, by: 150, tk: [[128, 150], [150, 92]], fx: [[0, 0], [1, 2200]], active: [0, 1] },
+     { n: 'Waking', t: 'Dream ends: he is stunned for about 10s and takes double damage. Every cooldown. Free trapped players.', m: 's', bx: 190, by: 150, tk: [[128, 150], [150, 92]], fx: [[2, 0]], active: [2] }] },
+   wildking: { specs: [A(2, '🌟', 'Wild Spirit'), { k: 'pool', n: 2, col: PUR, t: 'Assimilation', r: 8, keep: true, at: [[212, 118], [392, 246]] }, RAID('Dreamfall', '#7be0a0'), T('Dire Laceration', RED, true), FEAR('Dreadful Screech'), M(5, 0, 'Silken Tomb', '#ddd'), TXT('Convoke + Assimilation + Dreamfall', GOLD), { k: 'charge', r: 10, col: ORG, t: 'Thunder Lizard charge' }],
+    gmodes: { wf: { melee: [10, 64], heal: [22, 230], range: [2, 262] } },
     steps: [
-     { n: 'Forms', t: 'Spider (Silken Tombs on about 5 players), Thunder Lizard (charges), raven (fear). Tremor Totem helps.', fx: [[5, 0], [4, 1700]], active: [5, 4] },
-     { n: 'Spirits', t: 'Wild Spirits chase players and explode within about 20 yds if they arrive. Lead them through the boss.', fx: [[0, 0], [0, 2000]], active: [0] },
-     { n: 'Wild Form', t: 'At about 45%. Keep him out of Assimilation pools (they heal him). Tank away from the raid for Chain Lightning.', fx: [[1, 0], [2, 1500]], active: [1, 2] },
-     { n: 'Crown', t: 'Crown of the Heavens keeps it all running. Save mana, fear tools and cooldowns. Swap tanks on Dire Laceration.', fx: [[6, 0], [3, 1700]], active: [6, 3] }] }
+     { n: 'Spider', t: 'Spider: Silken Tombs wrap about 5 players. Raid stacks loosely by him so AoE breaks every tomb at once.', fx: [[5, 0]], active: [5] },
+     { n: 'Lizard', t: 'Thunder Lizard charges a random player and slams where he lands. Spread a little around him.', m: 's', fx: [[7, 0]], active: [] },
+     { n: 'Raven', t: 'Raven fears 4-5 players. Tremor Totems near the raid. Later, keep clear of Wild Spirits in case a fear throws you in.', fx: [[4, 0]], active: [4] },
+     { n: 'Spirits', t: 'A Wild Spirit fixates a player: lead it through the boss so the raid cleaves it. If it reaches you, it blows up 20 yds.', fx: [[0, 0], [0, 2000]], active: [0] },
+     { n: 'Wild Form', t: 'About 45%: Chain Lightning hits the main tank and jumps. Tank him far from the raid. Pools heal him.', gm: 'wf', bx: 205, by: 118, tk: [[145, 92], [175, 66]], fx: [[1, 0], [2, 1800]], active: [1, 2] },
+     { n: 'Pools', t: 'A pool under him heals him: drag him out. Never stand in one. Swap tanks on every Dire Laceration.', gm: 'wf', bx: 230, by: 40, bmove: 'Drag him out of the pool', tk: [[172, 10], [200, -12]], fx: [[3, 600]], active: [3, 1] }] }
   };
 
   /* chat-bubble callouts: [who, text, delay ms]; who = tank, otank, heal, melee, range, mark (the targeted players) */
   var SY = {
    bandalar: { 0: [['otank', 'Grabbing the Treants!', 500], ['melee', 'Killing Treants!', 900]], 1: [['mark', 'Rooted! Dispel me please!', 100], ['heal', 'Got you bro!', 1400]], 2: [['melee', 'Ow, Thorns! Heal me!', 300]], 4: [['mark', "Heaven's Wrath on me!", 100]] },
-   gloomlurker: { 0: [['tank', 'Staying in the water!', 600]], 2: [['otank', 'Taunting after the knockback!', 700]], 4: [['otank', 'Got the Foglurker!', 500], ['range', 'Killing the Horrors!', 900]] },
-   gharalis: { 0: [['heal', 'Got you bro!', 1000]], 1: [['mark', 'Miasma! Jumping in the water!', 100]], 2: [['mark', 'Spit on me! Moving!', 100]], 3: [['heal', 'Raid heals!', 300]], 4: [['melee', 'Cooldowns!', 200], ['range', 'Cooldowns!', 300]] },
+   gloomlurker: { 0: [['otank', 'Foglurker is far away!', 600]], 1: [['tank', 'Staying in the water!', 600]], 4: [['range', 'Horror! Pinging it!', 300], ['tank', 'Pulling him off it!', 900]] },
+   gharalis: { 0: [['heal', 'Got you bro!', 1000]], 1: [['mark', 'Miasma! Jumping in the water!', 100]], 2: [['tank', 'Spit in front! Walking him on', 3400]], 3: [['heal', 'Raid heals!', 300]], 4: [['melee', 'Cooldowns!', 200], ['range', 'Cooldowns!', 300]] },
    kathris: { 0: [['melee', 'Interrupting Shriek!', 200]], 1: [['heal', 'Got you bro!', 1000]], 2: [['mark', 'Soul Rip! Running out!', 100]], 3: [['range', 'Killing the souls!', 500], ['melee', 'Stunning the souls!', 800]], 4: [['heal', 'Raid heals!', 300]], 5: [['heal', 'Fear Ward up!', 200]] },
    decay: { 0: [['heal', 'Topping off the melee!', 100]], 1: [['mark', 'Mycosis! Dispel at the edge', 100], ['heal', 'Got you bro!', 1500]], 2: [['mark', 'Spore! Moving out', 100]], 3: [['melee', 'Moving to clean ground!', 300], ['range', 'Moving to clean ground!', 400]] },
    battalion: { 0: [['mark', 'Fel Kindling! Dispel me!', 100], ['heal', 'Got you bro!', 1400]], 1: [['mark', 'Chaos Brand! Carrying it aside', 100]], 3: [['mark', 'Running out of the Bloom!', 100]], 4: [['range', 'Breaking the shield!', 300], ['melee', 'Breaking the shield!', 400]], 5: [['mark', 'Arrow on me!', 100], ['heal', 'Got you bro!', 1000]], 6: [['otank', 'Taunting the soldiers!', 500]] },
@@ -240,7 +267,7 @@
    anara: { 0: [['mark', 'Lunar Mark! Running to the ramp', 100], ['heal', 'In position. Dispelling! Got you bro!', 2000]], 1: [['mark', 'Umbral Mark! Running to the ramp', 100], ['heal', 'In position. Dispelling! Got you bro!', 2000]], 2: [['heal', 'Raid heals!', 400]], 3: [['melee', 'Moving together!', 900], ['range', 'Moving together!', 900]], 4: [['range', 'RUN!', 300], ['melee', 'RUN!', 350], ['heal', 'RUN!', 400]], 6: [['melee', 'Ow! I stood still!', 2200]] },
    minderel: { 0: [['melee', 'Burn! Cooldowns!', 200], ['range', 'Fire! Cooldowns!', 300]], 1: [['mark', 'Moonfire on me!', 100], ['heal', 'Got you bro!', 1200]], 2: [['heal', "Healing Ala'ro!", 100], ['range', 'Killing the adds!', 900]], 3: [['mark', 'Enfeebled! Remove it please!', 100], ['heal', 'Got you bro!', 1200]], 4: [['mark', 'Dodging Cyclone!', 100]], 5: [['melee', 'Beam! Running out!', 500], ['tank', 'Moving out!', 600]], 6: [['range', 'Running from the huntress!', 400], ['melee', 'Running!', 450], ['heal', 'Running!', 500]], 7: [], 8: [['tank', 'Got the Sentinels!', 300], ['otank', 'Got these ones!', 800]], 9: [['tank', 'Got the first Huntress!', 400], ['otank', 'Got the second!', 800]], 12: [['heal', 'Bear is full!', 100]], 10: [['range', 'Killing the ice mob!', 300]], 11: [['range', 'Distracting Shot! Kiting!', 300], ['melee', 'Stun the bear!', 1500]] },
    stillwind: { 0: [['mark', 'Trap! Walking away!', 100]], 1: [['range', 'Running through the boss!', 900], ['melee', 'Sidestepping!', 1000]], 2: [['range', 'Running against the wind!', 300], ['melee', 'Running north!', 400], ['heal', 'Running north!', 500]], 3: [['heal', 'Got you bro!', 1000]], 4: [['mark', 'Barb! Heal me!', 100], ['heal', 'Got you bro!', 900]], 5: [['heal', 'Raid heals!', 300]], 6: [['range', 'Ow! Multi-Shot!', 3800]], 7: [['range', 'Falling off!', 2600]], 8: [['melee', 'Pushed back!', 1700]] },
-   council: { 0: [['tank', 'Keeping the druids apart!', 300]], 2: [['mark', 'Running out of Hurricane!', 100]], 3: [['melee', 'Interrupted Tranquility!', 300]], 4: [['range', 'Barkskin off!', 300]], 5: [['mark', 'Enfeeble on me! Dispel please', 100], ['heal', 'Got you bro!', 1000]], 6: [['heal', 'Curing Bloom!', 300]] },
+   council: { 0: [['tank', 'Keeping the druids apart!', 300]], 2: [['range', 'Staying 40 yds from Sendariel!', 400]], 3: [['melee', 'Interrupted Tranquility!', 300]], 4: [['range', 'Barkskin off!', 300]], 5: [['mark', 'Enfeeble on me! Dispel please', 100], ['heal', 'Got you bro!', 1000]], 6: [['heal', 'Curing Bloom!', 300]] },
    nythus: { 0: [['heal', 'Healing big!', 200], ['range', 'Burning!', 400]], 1: [['heal', 'Spending mana freely!', 200], ['range', 'Burning!', 300]], 2: [['melee', 'Every cooldown!', 200], ['range', 'Every cooldown!', 300]], 3: [['mark', 'Brambles! Stun it please!', 100], ['melee', 'Killing the bramble!', 1000]], 4: [['mark', 'Lightning on me! Spread!', 100]], 5: [['heal', 'Raid heals!', 300]], 6: [['heal', 'Got you bro!', 1200]] },
    wildking: { 0: [['range', 'Leading the spirit through him!', 600]], 1: [['mark', 'Not standing in the pool!', 100]], 2: [['heal', 'Raid heals!', 300]], 3: [['heal', 'Got you bro!', 1200]], 4: [['melee', 'Tremor Totem down!', 400]], 5: [['mark', 'Webbed! Free me!', 100], ['melee', 'Breaking you out!', 1300]], 6: [['range', 'Cooldowns!', 300], ['heal', 'Cooldowns!', 400]] }
   };
@@ -266,9 +293,10 @@
       kind: '', area: '', meta: id === 'council' ? '4 tanks, 4 healers, 12 damage' : '2 tanks, 4 healers, 14 damage', time: H.wings[h.wing],
       gist: h.gist, overview: [h.gist, 'Wing: ' + H.wings[h.wing] + '.', 'Arena is a generic ring, not the real room. Tips from early guides.'], todo: h.tips,
       cheat: h.abilities.map(function (a) { return [a[0], a[1]]; }),
-      loot: (window.HJL || {})[id], yt: (window.HJY || {})[id], group: true, flat: id === 'bandalar', lead: id === 'bandalar' ? 'Opener. Treants, roots, thorns.' : '', bg: ({ bandalar: 'ring', gloomlurker: 'bog', kathris: 'crypt', gharalis: 'crypt', anara: 'anara', minderel: 'minderel', stillwind: 'stillwind' })[id] || '', gmodes: ar.gmodes, tl: ar.tl, puddles: ar.puddles, pudStyle: ar.pudStyle, abilities: abil, units: UNITS, rings: ar.rings || [], mobs: ar.mobs || [], fxspec: fxspec,
+      loot: (window.HJL || {})[id], yt: (window.HJY || {})[id], group: true, flat: id === 'bandalar', lead: id === 'bandalar' ? 'Opener. Treants, roots, thorns.' : '', bg: ({ bandalar: 'ring', gloomlurker: 'bog', kathris: 'crypt', gharalis: 'crypt', anara: 'anara', minderel: 'minderel', stillwind: 'stillwind' })[id] || '', gmodes: ar.gmodes, gabs: ar.gabs, sprPos: ar.sprPos, tl: ar.tl, puddles: ar.puddles, pudStyle: ar.pudStyle, abilities: abil, units: UNITS, rings: ar.rings || [], mobs: ar.mobs || [], fxspec: fxspec,
       steps: ar.steps.map(function (s) {
-        return { n: s.n, t: s.t, dur: s.dur, rings: s.rings, mobs: s.mobs, lines: 0, prog: s.prog, shield: s.shield, heal: s.heal, ang: s.tk ? function (u, i) { return u.k === 'tank' && s.tk[i] ? Math.atan2(s.tk[i][1] - 150, s.tk[i][0] - 300) * 180 / Math.PI : u.a; } : undefined, rad: s.tk ? function (u, i) { return u.k === 'tank' && s.tk[i] ? Math.hypot(s.tk[i][0] - 300, s.tk[i][1] - 150) : u.r; } : undefined, pud: s.pud, mode: s.gm || ({ f: 'front', s: 'spread', x: 'far' })[s.m], fx: (s.fx || []).map(function (f) { return ['a' + f[0], f[1]]; }), active: (s.active || []).map(function (i) { return 'a' + i; }) };
+        var SBX = s.bx != null ? s.bx : 300, SBY = s.by != null ? s.by : 150;
+        return { n: s.n, t: s.t, dur: s.dur, bx: s.bx, by: s.by, bmove: s.bmove, tank: s.tank, rings: s.rings, mobs: s.mobs, lines: 0, prog: s.prog, shield: s.shield, heal: s.heal, ang: s.tk ? function (u, i) { return u.k === 'tank' && s.tk[i] ? Math.atan2(s.tk[i][1] - SBY, s.tk[i][0] - SBX) * 180 / Math.PI : u.a; } : undefined, rad: s.tk ? function (u, i) { return u.k === 'tank' && s.tk[i] ? Math.hypot(s.tk[i][0] - SBX, s.tk[i][1] - SBY) : u.r; } : undefined, pud: s.pud, mode: s.gm || ({ f: 'front', s: 'spread', x: 'far' })[s.m], fx: (s.fx || []).map(function (f) { return ['a' + f[0], f[1]]; }), active: (s.active || []).map(function (i) { return 'a' + i; }) };
       })
     };
   });

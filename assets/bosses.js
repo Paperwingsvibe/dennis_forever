@@ -48,11 +48,11 @@ window.BD = (function () {
     ],
     puddles: [[300, 150, 50], [262, 190, 28], [340, 186, 22]],
     steps: [
-      { n: 'Spread', t: 'Everyone stands 5+ yards apart. The tank holds him near the edge of the room and takes Rime Slams while the off-tank waits. Healers keep the tank up and the raid full.', rings: { r20: 1 }, lines: 1, fx: [['rime', 0], ['snowlder', 1400], ['stalagmite', 3200]], active: ['rime', 'snowlder', 'stalagmite'] },
+      { n: 'Spread', t: 'Melee together behind him, out of snowball shadows. Ranged 8+ yards apart so an ice spike hits one player. Swap tanks at 8-10 Bitter Cold stacks.', rings: { r20: 1 }, lines: 1, fx: [['rime', 0], ['snowlder', 1400], ['stalagmite', 3200]], active: ['rime', 'snowlder', 'stalagmite'] },
       { n: 'Squall pull', t: 'Frigid Squall begins. Blizzard fills about 35 yards and everyone is dragged toward him for 10 seconds. Use group heals and start running.', rad: function (u, i) { return i < 2 ? 26 : 20 + (i % 3) * 8; }, rings: { r20: 1, r35: 1 }, fx: [['squall', 0], ['blizzard', 0]], active: ['squall', 'blizzard'] },
       { n: 'Run out', t: 'Walk away from him the whole channel. Keep casting if you can. You need to be more than 20 yards out when it ends.', rad: function (u, i) { return 138 + (i % 3) * 20; }, rings: { r20: 1, r35: 1 }, fx: [['blizzard', 0], ['squall', 600]], active: ['squall', 'blizzard'] },
       { n: 'Furious Smash', t: 'He jumps for about 2,500 Frost damage inside the 20 yard ring. A clean raid takes nothing. A Snowdrift puddle is left where he landed.', rad: function (u, i) { return 138 + (i % 3) * 20; }, rings: { r20: 'hot' }, pud: true, fx: [['smash', 200]], active: ['smash', 'snowdrift'] },
-      { n: 'Reposition', t: 'The tank drags him to clean floor along the edge, away from the puddle. Re-spread, heal up, swap tanks if the stacks are high. Then the cycle repeats.', bx: 190, rings: { r20: 1 }, lines: 1, pud: true, fx: [['snowdrift', 300]], active: ['snowdrift'] }
+      { n: 'Reposition', t: 'The tank drags him off the Snowdrift onto clean floor, the way you agreed before the pull. Re-spread, heal up. Repeat.', bx: 190, bmove: 'Drag him off the Snowdrift', rings: { r20: 1 }, lines: 1, pud: true, fx: [['snowdrift', 300]], active: ['snowdrift'] }
     ]
   };
 
@@ -88,21 +88,22 @@ window.BD = (function () {
       { name: 'Totemic Resurgence', tag: 'About 30% health', fx: 'resurge', i: 'ability_shaman_totemrelocation', e: '🗿', d: 'All four totems at once. Save every cooldown for this.' }
     ],
     units: [
-      { k: 'tank', a: 90, r: 40 },
-      { k: 'heal', a: 160, r: 110 }, { k: 'heal', a: 20, r: 110 },
-      { k: 'melee', a: 135, r: 60 }, { k: 'melee', a: 45, r: 60 }, { k: 'melee', a: 90, r: 75 },
-      { k: 'range', a: 195, r: 140 }, { k: 'range', a: -15, r: 140 }, { k: 'range', a: 120, r: 150 }, { k: 'range', a: 60, r: 150 }
+      { k: 'tank', a: 90, r: 72 },
+      { k: 'heal', a: 165, r: 125 }, { k: 'heal', a: 15, r: 125 },
+      { k: 'melee', a: -90, r: 66 }, { k: 'melee', a: -118, r: 82 }, { k: 'melee', a: -62, r: 82 },
+      { k: 'range', a: 200, r: 150 }, { k: 'range', a: -20, r: 150 }, { k: 'range', a: 128, r: 150 }, { k: 'range', a: 52, r: 150 }
     ],
     rings: [],
+    /* totems drop at his feet the way a shaman places them: Fire front-left, Earth front-right, Water back-right, Air back-left (he faces the tank, south) */
     mobs: [
-      { id: 'fire', e: '🔥', col: '#f08a3c', size: 16 }, { id: 'wind', e: '💨', col: '#9fd8e8', size: 16 },
-      { id: 'water', e: '💧', col: '#4f9ef0', size: 16 }, { id: 'earth', e: '🪨', col: '#b08d5a', size: 16 }
+      { id: 'fire', e: '🔥', col: '#f08a3c', size: 15, tag: '1' }, { id: 'wind', e: '💨', col: '#9fd8e8', size: 15, tag: '2' },
+      { id: 'water', e: '💧', col: '#4f9ef0', size: 15, tag: '3' }, { id: 'earth', e: '🪨', col: '#b08d5a', size: 15, tag: '4' }
     ],
     steps: [
-      { n: 'Spread', t: 'Everyone stays 5+ yards apart. Chain Lightning hits a player, so it cannot jump. One tank holds him in place.', fx: [['chain', 0], ['chain', 2300]], active: ['chain'] },
-      { n: 'Fire and Wind', t: 'Two totems land. Kill the Fire Totem first, because Flame Nova grows 20% every pulse. Then the Wind Totem. The tank uses a cooldown while Wind is up.', mobs: { fire: [450, 80], wind: [150, 80] }, fx: [['flame', 300], ['wind', 1900]], active: ['flame', 'wind'] },
-      { n: 'Water and Earth', t: 'The next two totems land. A Crushing Waters bubble traps a player until you kill it: free healers and melee first. The Earth Totem calls weak adds.', mobs: { water: [150, 225], earth: [450, 225] }, fx: [['bubble', 300], ['earth', 1500]], active: ['bubble', 'earth'] },
-      { n: 'All four at 30%', t: 'At about 30% health Totemic Resurgence puts all four up at once. Use every cooldown and burn them down.', mobs: { fire: [450, 80], wind: [150, 80], water: [150, 225], earth: [450, 225] }, fx: [['resurge', 200]], active: ['resurge'] }
+      { n: 'Spread', t: 'One tank holds him facing away. Melee behind him. Ranged and healers 5+ yards apart so Chain Lightning (3s cast) cannot jump.', fx: [['chain', 0]], active: ['chain'] },
+      { n: 'Fire and Wind', t: 'Totems drop at his feet like a shaman\'s: Fire at his front-left foot, Air behind-left. Kill Fire first (Flame Nova grows 20% a pulse), then Wind. Tank cooldown while Wind is up.', mobs: { fire: [335, 185], wind: [335, 115] }, fx: [['flame', 300], ['wind', 1900]], active: ['flame', 'wind'] },
+      { n: 'Water and Earth', t: 'Earth lands at his front-right foot, Water behind-right. Bubble on a healer or melee? Break it before anything. Earth adds run to the tank: ignore them, kill the totem.', mobs: { water: [265, 115], earth: [265, 185] }, fx: [['bubble', 300], ['earth', 1500]], active: ['bubble', 'earth'] },
+      { n: 'All four at 30%', t: 'About 30%: Totemic Resurgence. All four at his feet, old ones back to full. Cooldowns. Same order: Fire, Wind, Water, Earth.', mobs: { fire: [335, 185], wind: [335, 115], water: [265, 115], earth: [265, 185] }, fx: [['resurge', 200]], active: ['resurge'] }
     ]
   };
 
@@ -149,7 +150,7 @@ window.BD = (function () {
       { n: 'Fixate', t: 'Khalith fixates one player. That player keeps moving in a circle around Arrax so cleave hits both spiders. Everyone else stays clear.', mobs: { khalith: [342, 76] },
         ang: function (u, i) { return i === 9 ? -30 : u.a; }, rad: function (u, i) { return i === 9 ? 85 : u.r; }, rings: { kite: 1 }, fx: [['fixate', 0]], active: ['fixate'] },
       { n: 'Ruinous Blight', t: 'Poison lands on the whole raid and keeps ticking. Healers cleanse it. Keep one healer on the tank.', mobs: { khalith: [440, 60] }, fx: [['blight', 0], ['blight', 1800]], active: ['blight'] },
-      { n: 'Webs', t: 'Webs appear under players. Walk around them. If someone is caught, break them out at once.', mobs: { khalith: [440, 60] }, fx: [['webs', 0]], active: ['webs'] }
+      { n: 'Webs', dur: 8000, t: 'Coiled Gallows (3s cast) leaves webs. Walk around them, never through. Break anyone caught out at once.', mobs: { khalith: [440, 60] }, fx: [['webs', 0]], active: ['webs'] }
     ]
   };
 
@@ -193,9 +194,9 @@ window.BD = (function () {
     puddles: [[200, 55, 26], [400, 65, 26], [300, 308, 26]],
     pudStyle: { fill: 'rgba(110,210,90,.38)', stroke: '#8fe07a' },
     steps: [
-      { n: 'Spread', t: 'Everyone spreads out. One tank holds him. Melee stays on him so Violent Swell does not pound the raid.', fx: [['press', 200]], active: ['press', 'swell'] },
+      { n: 'Spread', t: 'He stays in the middle; nobody moves him. Melee spread around him and someone is always in melee, or Violent Swell hits everyone.', fx: [['press', 200]], active: ['press', 'swell'] },
       { n: 'Power Overwhelming', t: 'Three players get Power Overwhelming. Cast freely, but each stack pulses growing Frost damage on you and everyone within 8 yards. Stay clear of each other.', fx: [['power', 0]], active: ['power'] },
-      { n: 'Corrupted Tears', t: 'Tears fall and leave green pools. When healers call it, one player per pool clears their stacks. Kill the Tears apart from each other.', pud: true, fx: [['tears', 0]], active: ['tears'] },
+      { n: 'Corrupted Tears', t: 'Tank taunts the Tears away from the healers. Kill them one at a time in different spots. One player per green pool, when healers call it.', pud: true, fx: [['tears', 0]], active: ['tears'] },
       { n: 'Merciless Flood', t: 'A wave hits the whole raid. Healers top everyone up before it lands, with steady healing on the tank for Hydraulic Press.', fx: [['press', 0], ['flood', 1300]], active: ['flood', 'press'] },
       { n: 'Below 30%', t: 'Stop clearing stacks and burn him. He enrages at 4:00, so use every cooldown.', fx: [['power', 0]], active: ['power'] }
     ]

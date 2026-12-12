@@ -220,3 +220,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;animat
 .cap,.stage .cap{transition:opacity .2s}
 img{image-rendering:auto}
 @media(prefers-reduced-motion:reduce){body{animation:none}.rip{display:none}.tlbar i,.prog b{transition:none}}
+/* step bar: always one row; labels shrink before they wrap */
+.steps{flex-wrap:nowrap;gap:6px}
+.steps li{min-width:0;flex:0 1 auto}
+.steps button{white-space:nowrap;max-width:100%;text-overflow:ellipsis;padding:5px 9px;font-size:.9em}
