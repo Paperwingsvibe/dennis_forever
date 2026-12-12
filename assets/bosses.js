@@ -230,6 +230,7 @@ window.BD = (function () {
       { name: 'Amethyst Expulsion', tag: 'Raid, once a loop', fx: 'expel', i: 'spell_arcane_blast', e: '✨', d: 'Beams fly out and a new Unstable Amethyst crystal appears under the boss. Then move him.' },
       { name: 'Unstable Amethyst', tag: 'Floor hazard', fx: 'unstable', i: 'inv_ability_spellslingermage_splinterspurple', e: '🔮', d: 'A giant crystal that burns anyone near it. Walk away at once. They slowly fill the room.' }
     ],
+    group: true, gmodes: { behind: { melee: [140, 48], heal: [180, 80], range: [-140, 70] } },
     map: { k: 0.4, ox: 510, oy: 545, reg: [20, 20, 1000, 1040], frac: [0.4584, 0.4263], fw: 0.1108, c: [528, 515],
       route: [[352, 920], [693, 798], [853, 515], [693, 233], [366, 233], [203, 515], [366, 798]] },
     units: [
