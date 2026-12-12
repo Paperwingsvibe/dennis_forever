@@ -156,3 +156,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset
 .yt svg{width:28px;height:20px}
 .ytw small{color:var(--mute);font-size:.72rem}
 .side-r{display:flex;flex-direction:column}
+
+.stage{border:2px solid #4f7fb3;box-shadow:0 0 0 1px rgba(79,127,179,.25),0 0 22px rgba(79,127,179,.28),inset 0 0 30px rgba(79,127,179,.12);background:#000}
+
+.abw{position:relative}
+.abw .sp{position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;border:1px solid #34566b;color:#9fd4ff;font:italic 700 .72rem Georgia,serif;display:flex;align-items:center;justify-content:center;text-decoration:none;background:#0a141c;opacity:.75}
+.abw .sp:hover{opacity:1;border-color:#9fd4ff}

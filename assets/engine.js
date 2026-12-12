@@ -46,6 +46,7 @@
     }).join('') + '</div><p class="sm" style="margin:4px 0 0">Drops still being discovered.</p>';
   }
   function ytHTML(b) {
+    return '';
     if (!b.yt) return '';
     return '<div class="ytw"><a class="yt" href="' + b.yt[0] + '" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>Youtube Short</span></a>' + (b.yt[1] ? '<small>' + b.yt[1] + '</small>' : '') + '</div>';
   }
@@ -167,7 +168,8 @@
     }).join('');
     var paneHTML = heads.map(function (h) { return '<div class="pane" id="p-' + h[0] + '" hidden>' + panes[h[0]] + '</div>'; }).join('');
     var abil = b.abilities.map(function (a) {
-      return '<button class="ab" data-fx="' + a.fx + '"><div class="ico" data-i="' + a.i + '" data-e="' + a.e + '"></div><div><b>' + a.name + '</b><small>' + a.tag + '</small><span class="d">' + a.d + '</span></div></button>';
+      var wl = a.sp ? '<a class="sp" href="https://www.wowhead.com/forever/spell=' + a.sp + '" target="_blank" rel="noopener" data-wh-icon-added="true" data-wowhead="spell=' + a.sp + '&domain=forever" title="Wowhead tooltip">i</a>' : '<a class="sp" href="https://www.wowhead.com/forever/search?q=' + encodeURIComponent(a.name) + '" target="_blank" rel="noopener" title="Search Wowhead">?</a>';
+      return '<div class="abw"><button class="ab" data-fx="' + a.fx + '"><div class="ico" data-i="' + a.i + '" data-e="' + a.e + '"></div><div><b>' + a.name + '</b><small>' + a.tag + '</small><span class="d">' + a.d + '</span></div></button>' + wl + '</div>';
     }).join('');
 
     var cm = (b.meta || '').match(/(\d+) tank\D*(\d+) healer\D*(\d+) damage/) || [0, 0, 0, 0];
@@ -199,11 +201,11 @@
       '<aside class="toc" aria-label="Contents"><nav>' + toc + '</nav><div class="panes">' + paneHTML + '</div></aside>' +
       '<main>' + tabs(b.id) +
       '<div class="top"><div class="tl">' + comp + '</div><h1>' + b.name + '</h1><div class="tr">' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div></div>' +
-      '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="20 -60 560 420" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
+      '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="-20 -90 640 480" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
       '<p id="stepText"></p></div>' +
       '<ul class="steps" id="stepBtns"></ul></main>' +
       '<aside class="side-r" aria-label="Abilities"><h2>Abilities</h2><div id="abils">' + abil + '</div>' + lootHTML(b) + ytHTML(b) + '</aside>' + BADGE + '</div>';
-    if (b.loot) loadWowhead();
+    loadWowhead();
     function fitVid() {
       var f = document.getElementById('ytf'), l = $('.bll'); if (!f || !l) return;
       var top = l.getBoundingClientRect().bottom, avail = window.innerHeight - top - 120, w = Math.min(172, Math.floor(avail * 9 / 16));
@@ -396,19 +398,19 @@
     var bubs = [];
     function say(u, text) {
       if (!u) return;
-      var now = Date.now(), w = Math.max(54, text.length * 6.3 + 18), ux = u.tx != null ? u.tx : u.x, uy = u.ty != null ? u.ty : u.y;
-      var x = Math.max(24 + w / 2, Math.min(576 - w / 2, ux)), y = uy - 22;
+      var now = Date.now(), w = Math.max(44, text.length * 5.1 + 14), ux = u.tx != null ? u.tx : u.x, uy = u.ty != null ? u.ty : u.y;
+      var x = Math.max(-10 + w / 2, Math.min(610 - w / 2, ux)), y = uy - 20;
       bubs = bubs.filter(function (q) { return q.t > now; });
       for (var tries = 0; tries < 6; tries++) {
-        var hit = bubs.some(function (q) { return Math.abs(q.x - x) < (q.w + w) / 2 + 4 && Math.abs(q.y - y) < 22; });
-        if (!hit) break; y -= 24;
+        var hit = bubs.some(function (q) { return Math.abs(q.x - x) < (q.w + w) / 2 + 4 && Math.abs(q.y - y) < 17; });
+        if (!hit) break; y -= 18;
       }
       bubs.push({ x: x, y: y, w: w, t: now + 2600 });
       var g = E('g', {}), col = RC[u.k] || '#888', tail = Math.max(x - w / 2 + 10, Math.min(x + w / 2 - 10, ux));
-      mk('polygon', { points: (tail - 5) + ',' + (y - 1) + ' ' + (tail + 5) + ',' + (y - 1) + ' ' + ux + ',' + (uy - 15), fill: '#fff', stroke: col, 'stroke-width': 1.5 }, g);
-      mk('rect', { x: x - w / 2, y: y - 20, width: w, height: 20, rx: 9, fill: '#fff', stroke: col, 'stroke-width': 2 }, g);
+      mk('polygon', { points: (tail - 4) + ',' + (y - 1) + ' ' + (tail + 4) + ',' + (y - 1) + ' ' + ux + ',' + (uy - 14), fill: '#fff', stroke: col, 'stroke-width': 1.5 }, g);
+      mk('rect', { x: x - w / 2, y: y - 15, width: w, height: 15, rx: 7.5, fill: '#fff', stroke: col, 'stroke-width': 2 }, g);
       mk('polygon', { points: (tail - 4) + ',' + (y - 2) + ' ' + (tail + 4) + ',' + (y - 2) + ' ' + (tail) + ',' + (y + 4), fill: '#fff' }, g);
-      var t = mk('text', { x: x, y: y - 6, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700, fill: '#111' }, g); t.textContent = text;
+      var t = mk('text', { x: x, y: y - 4, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700, fill: '#111' }, g); t.textContent = text;
       go(g, [{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 2600 });
     }
     function roleUnit(role) {
