@@ -19,7 +19,7 @@ window.HJ = {
  bosses: {
   bandalar: { n:1, wing:'R', name:'Bandalar, Summit Guardian', short:'Bandalar', e:'🌳', pos:[0.14,0.5],
    gist:'Opener. Treants, roots, a melee-hurting aura.',
-   tips:['Main tank holds him away from the raid.','Off-tank pulls each Treant wave onto the boss.','Kill Treants fast. Heal the melee group.','Dispel roots on marked players before they run to the edge.','Keep an interrupt for Barkskin or Tranquility.','Health was cut 20% on Dec 10.'],
+   tips:['Main tank holds him away from the raid.','Off-tank pulls each Treant wave onto the boss.','Kill Treants fast. Heal the melee group.','Dispel roots on marked players before they run to the edge.','Health was cut 20% on Dec 10.'],
    abilities:[
     ['Force of Nature','Seeds bloom after about 5s into Treants.','🌱'],
     ['Entangling Roots','Roots players. Free them.','🌿'],
