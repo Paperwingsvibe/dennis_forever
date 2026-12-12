@@ -198,7 +198,9 @@
 
     root.innerHTML =
       '<div class="app hasbl">' + bl(b.id) +
-      '<aside class="toc" aria-label="Contents"><nav>' + toc + '</nav><div class="panes">' + paneHTML + '</div></aside>' +
+      (b.flat
+        ? '<aside class="toc" aria-label="Fight notes"><div class="flat"><p class="lead">' + b.gist + '</p><h3>What to do</h3>' + ul(b.todo) + '</div></aside>'
+        : '<aside class="toc" aria-label="Contents"><nav>' + toc + '</nav><div class="panes">' + paneHTML + '</div></aside>') +
       '<main>' + tabs(b.id) +
       '<div class="top"><div class="tl">' + comp + '</div><h1>' + b.name + '</h1><div class="tr">' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div></div>' +
       '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="-20 -90 640 480" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
@@ -237,7 +239,7 @@
       pns.forEach(function (p) { p.hidden = p.id !== 'p-' + id; });
     }
     bds.forEach(function (x) { x.addEventListener('click', function () { openPane(x.dataset.p); }); });
-    openPane('overview');
+    if (bds.length) openPane('overview');
 
     /* arena state */
     portrait(b, function (src) {

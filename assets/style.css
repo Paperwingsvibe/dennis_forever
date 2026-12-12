@@ -174,3 +174,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset
 .steps li.play{order:-1}
 .steps button[aria-pressed=true]{background:var(--ice);color:#06101a}
 #stepText{top:auto;bottom:0;padding:26px 28px 14px;background:linear-gradient(transparent,rgba(0,0,0,.82) 45%);font:600 clamp(1.05rem,1.55vw,1.4rem)/1.3 Marcellus,Georgia,serif;color:#fff;text-shadow:0 2px 6px #000;letter-spacing:.01em;pointer-events:none}
+
+.flat{background:#0c1822;border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;font-size:.98rem;line-height:1.4}
+.flat small{color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-size:.7rem;font-weight:700}
+.flat .lead{font:1.15rem/1.3 Marcellus,Georgia,serif;color:#fff;margin:4px 0 12px}
+.flat h3{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ice);margin:0 0 6px}
+.flat ul{margin:0;padding-left:1.1em}.flat li{margin:.45em 0}
