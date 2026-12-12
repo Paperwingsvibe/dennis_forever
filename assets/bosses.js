@@ -214,7 +214,7 @@ window.BD = (function () {
       'Amethrax is a crystal giant with one repeating loop: two raid-wide Geode Pulses, a giant crystal, then three Crystal Breaker punches.',
       'Each punch makes the next one hit 50% harder (Jagged Wounds), so two tanks trade after every punch.',
       'It is Arcane damage, so bring Arcane resistance.',
-      'Where: the amethyst crystal cave.'
+      'Start in the south of the room, then walk him counter-clockwise, one spot per cycle.'
     ],
     todo: ['Stay behind him. Only the active tank stands in front.', 'Walk away from every Unstable Amethyst crystal.', 'Kill him before the crystals fill the room.'],
     roles: {
@@ -227,24 +227,28 @@ window.BD = (function () {
     abilities: [
       { name: 'Geode Pulse', tag: 'Raid, twice a loop', fx: 'pulse', i: 'inv_datacrystal07', e: '💠', d: 'Raid-wide Arcane damage and about half of all damage taken. Plan cooldowns.' },
       { name: 'Crystal Breaker', tag: 'Tank, 3 per loop', fx: 'breaker', i: 'inv_weapon_hand_08', e: '👊', d: 'Cone punch, about 7,800 physical, with a knockback. Jagged Wounds makes the next punch hit 50% harder.' },
+      { name: 'Amethyst Expulsion', tag: 'Raid, once a loop', fx: 'expel', i: 'spell_arcane_blast', e: '✨', d: 'Beams fly out and a new Unstable Amethyst crystal appears under the boss. Then move him.' },
       { name: 'Unstable Amethyst', tag: 'Floor hazard', fx: 'unstable', i: 'inv_ability_spellslingermage_splinterspurple', e: '🔮', d: 'A giant crystal that burns anyone near it. Walk away at once. They slowly fill the room.' }
     ],
-    wall: 236,
+    map: { k: 0.4, ox: 510, oy: 545, reg: [20, 20, 1000, 1040], frac: [0.4584, 0.4263], fw: 0.1108, c: [528, 515],
+      route: [[352, 920], [693, 798], [853, 515], [693, 233], [366, 233], [203, 515], [366, 798]] },
     units: [
-      { k: 'tank', a: 180, r: 38 }, { k: 'tank', a: 120, r: 62 },
-      { k: 'heal', a: -35, r: 125 }, { k: 'heal', a: 35, r: 125 },
-      { k: 'melee', a: -20, r: 48 }, { k: 'melee', a: 20, r: 48 }, { k: 'melee', a: 0, r: 58 },
-      { k: 'range', a: -50, r: 150 }, { k: 'range', a: 50, r: 150 }, { k: 'range', a: 0, r: 180 }
+      { k: 'tank', a: 0, r: 33 }, { k: 'tank', a: -108, r: 42 },
+      { k: 'heal', a: -133, r: 84 }, { k: 'heal', a: 133, r: 84 },
+      { k: 'melee', a: -153, r: 31 }, { k: 'melee', a: 152, r: 32 }, { k: 'melee', a: 107, r: 43 },
+      { k: 'range', a: -151, r: 58 }, { k: 'range', a: 180, r: 52 }, { k: 'range', a: 151, r: 59 }
     ],
     rings: [],
-    puddles: [[392, 92, 17]],
-    pudStyle: { fill: 'rgba(190,90,255,.45)', stroke: '#c47bff' },
     steps: [
-      { n: 'Geode Pulses', t: 'Two raid-wide pulses hit in a row. Use raid cooldowns. The raid stays behind him; only the active tank stands in front, with his back to the wall.', fx: [['pulse', 0]], active: ['pulse'] },
-      { n: 'Giant crystal', t: 'A giant Unstable Amethyst crystal appears. It burns anyone near it, so walk away at once.', pud: true, fx: [['unstable', 0]], active: ['unstable'] },
-      { n: 'Crystal Breaker', t: 'Three cone punches. The active tank keeps his back to the wall so the knockback cannot throw him. The other tank taunts after each punch.',
-        ang: function (u, i) { return i === 0 ? 120 : i === 1 ? 180 : u.a; }, rad: function (u, i) { return i === 0 ? 62 : i === 1 ? 38 : u.r; }, fx: [['breaker', 0]], active: ['breaker'] },
-      { n: 'Reposition', t: 'Move him along the wall to free space, away from the crystals. Kill him before the room fills.', by: 70, pud: true, fx: [['pulse', 0]], active: ['pulse'] }
+      { n: 'Route', at: 0, route: true, t: 'Start at 1, in the south. After each cycle, walk him to the next number: counter-clockwise. Everyone stays behind him; only the tank stands in front, with his back to the wall.' },
+      { n: 'Geode Pulses', at: 0, t: 'Two raid-wide pulses. Use raid cooldowns.', fx: [['pulse', 0]], active: ['pulse'] },
+      { n: 'Crystal Breaker', at: 0, t: 'Three punches. Each one throws the tank back, so keep his back to the wall. Each punch makes the next hit 50% harder.', fx: [['breaker', 0]], active: ['breaker'] },
+      { n: 'Tank swap', at: 0, tank: 1, t: 'The other tank taunts and steps into the spot at the wall. The punched tank moves aside. Use a defensive if you are about to take a second punch.',
+        ang: function (u, i) { return i === 0 ? -108 : i === 1 ? 0 : u.a; }, rad: function (u, i) { return i === 0 ? 42 : i === 1 ? 33 : u.r; }, fx: [['taunt', 0]], active: ['breaker'] },
+      { n: 'Expulsion', at: 0, tank: 1, t: 'Amethyst Expulsion drops a new crystal under the boss. Then move him.',
+        ang: function (u, i) { return i === 0 ? -108 : i === 1 ? 0 : u.a; }, rad: function (u, i) { return i === 0 ? 42 : i === 1 ? 33 : u.r; }, fx: [['expel', 0]], active: ['expel', 'unstable'] },
+      { n: 'Next spot', at: 1, tank: 1, crystals: [0], t: 'Walk him to 2. Stay away from the crystal left at 1. Repeat each cycle: 3, 4, 5, 6, 7.',
+        ang: function (u, i) { return i === 0 ? -108 : i === 1 ? 0 : u.a; }, rad: function (u, i) { return i === 0 ? 42 : i === 1 ? 33 : u.r; }, active: ['unstable'] }
     ]
   };
 

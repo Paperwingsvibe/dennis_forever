@@ -28,6 +28,7 @@
     return '<nav class="raidnav" aria-label="Bosses">' + o.join('') + '</nav>';
   }
 
+  var MAPURL = 'https://www.warcrafttavern.com/wp-content/uploads/2026/12/barrow-deeps-satellite-map-wow-forever.webp';
   var BADGE = '<div class="dennis"><span class="lg"><img src="assets/dennis.png" alt=""></span><div class="dn"><span class="nm"><b>&lt;The DENNIS System&gt;</b></span><small><img class="hz" src="https://wow.zamimg.com/images/wow/icons/small/inv_misc_tournaments_symbol_orc.jpg" alt="" onerror="this.remove()">Horde &middot; NA &middot; PvE</small><a class="dc" href="https://discord.gg/YJ79NeX3D" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>Join our Discord</a></div></div>';
   /* drop a file at assets/portraits/<boss id>.png and it is used automatically */
   function portrait(b, cb) {
@@ -146,8 +147,15 @@
     function rc(k, n) { return '<span class="rc"><svg viewBox="-14 -14 28 28"><circle r="12" fill="' + RC[k] + '" stroke="' + GOLD + '" stroke-width="2.5"/><g transform="scale(.85)">' + GL[k] + '</g></svg>&times;' + n + '</span>'; }
     var comp = rc('tank', cm[1]) + rc('heal', cm[2]) + rc('melee', cm[3]);
     var s = '<defs><clipPath id="yc"><circle r="25"/></clipPath></defs>';
+    var MPz = b.map, MV = function (q) { return { x: 300 + (q[0] - MPz.ox) * MPz.k, y: 150 + (q[1] - MPz.oy) * MPz.k }; };
+    if (MPz) {
+      var mW = (MPz.reg[2] - MPz.reg[0]) / MPz.fw, mH = mW * 846 / 1024, tl = MV([MPz.reg[0] - MPz.frac[0] * mW, MPz.reg[1] - MPz.frac[1] * mH]), rg = MV([MPz.reg[0], MPz.reg[1]]);
+      s += '<clipPath id="mapclip"><rect x="' + rg.x + '" y="' + rg.y + '" width="' + (MPz.reg[2] - MPz.reg[0]) * MPz.k + '" height="' + (MPz.reg[3] - MPz.reg[1]) * MPz.k + '"/></clipPath>' +
+        '<image href="' + MAPURL + '" x="' + tl.x + '" y="' + tl.y + '" width="' + mW * MPz.k + '" height="' + mH * MPz.k + '" preserveAspectRatio="none" clip-path="url(#mapclip)"/>' +
+        '<rect x="' + rg.x + '" y="' + rg.y + '" width="' + (MPz.reg[2] - MPz.reg[0]) * MPz.k + '" height="' + (MPz.reg[3] - MPz.reg[1]) * MPz.k + '" fill="none" stroke="' + GOLD + '" stroke-width="2"/>';
+    }
     if (b.wall) s += '<rect x="' + (b.wall - 14) + '" y="-40" width="14" height="400" fill="#26343f"/><line x1="' + b.wall + '" y1="-40" x2="' + b.wall + '" y2="360" stroke="#5b7384" stroke-width="2"/>';
-    s += '<g id="puddles"></g>';
+    s += '<g id="puddles"></g><g id="crys"></g><g id="route"></g>';
     (b.rings || []).forEach(function (r) {
       s += '<circle id="' + r.id + '" cx="300" cy="150" r="' + r.r + '" fill="' + r.fill + '" stroke="' + r.col + '" stroke-width="2.5"' + (r.dash ? ' stroke-dasharray="7 6"' : '') + ' opacity="0"/>';
       if (r.label) s += '<text id="' + r.id + 'l" x="385" y="62" fill="#fff" font-size="15" font-weight="600" stroke="#0a131c" stroke-width="3" paint-order="stroke">' + r.label + '</text>';
@@ -188,7 +196,7 @@
     var svg = $('#arenaSvg'), stage = $('#stage');
     function mk(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; }
     var P = $('#players'), LN = $('#lines'), MB = $('#mobs'), FX = $('#fx'), PUD = $('#puddles'), bossG = $('#boss');
-    var bs = { x: BX, y: BY, tx: BX, ty: BY };
+    var bs = { x: BX, y: BY, tx: BX, ty: BY }, face = 0, activeT = 0, inited = false, ROUTE = $('#route'), CR = $('#crys');
     var units = b.units.map(function (u) {
       var o = {}; for (var k in u) o[k] = u[k];
       o.g = mk('g', {}, P); o.g.innerHTML = '<circle r="13" fill="' + RC[u.k] + '" stroke="' + GOLD + '" stroke-width="3"/>' + GL[u.k];
@@ -255,11 +263,34 @@
       var c = E('circle', { cx: x, cy: y, r: r1, fill: fill || 'none', stroke: col, 'stroke-width': 3 });
       go(c, [{ transform: 'scale(' + (r0 / r1) + ')', opacity: .95 }, { transform: 'scale(1)', opacity: 0 }], { duration: dur || 900 });
     }
-    function tankUnit() { var t = units.filter(function (u) { return u.k === 'tank'; }); return t.sort(function (a, c) { return a.x - c.x; })[0]; }
+    function tankUnit() { if (MPz) return units[activeT]; var t = units.filter(function (u) { return u.k === 'tank'; }); return t.sort(function (a, c) { return a.x - c.x; })[0]; }
     function zig(x1, y1, x2, y2) {
       var n = 7, pts = [x1 + ',' + y1], dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy) || 1;
       for (var i = 1; i < n; i++) { var o = (Math.random() - .5) * 22; pts.push((x1 + dx * i / n - dy / L * o) + ',' + (y1 + dy * i / n + dx / L * o)); }
       pts.push(x2 + ',' + y2); return pts.join(' ');
+    }
+    function crystalSVG(x, y) {
+      var pts = []; for (var i = 0; i < 8; i++) { var an = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? 6 : 17; pts.push((x + Math.cos(an) * rr) + ',' + (y + Math.sin(an) * rr)); }
+      return '<circle cx="' + x + '" cy="' + y + '" r="26" fill="rgba(190,110,255,.25)" stroke="#c78bff" stroke-width="2"/><polygon points="' + pts.join(' ') + '" fill="#a35cff" stroke="#e6ccff" stroke-width="1.5"/>';
+    }
+    function routeSVG() {
+      var R = MPz.route.map(MV), o = '';
+      for (var i = 0; i < R.length - 1; i++) {
+        var a = R[i], c = R[i + 1], dx = c.x - a.x, dy = c.y - a.y, L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
+        var x1 = a.x + ux * 14, y1 = a.y + uy * 14, x2 = c.x - ux * 18, y2 = c.y - uy * 18;
+        o += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + GOLD + '" stroke-width="2.5" stroke-dasharray="7 5"/>' +
+          '<polygon points="' + (x2 + ux * 8) + ',' + (y2 + uy * 8) + ' ' + (x2 - uy * 5) + ',' + (y2 + ux * 5) + ' ' + (x2 + uy * 5) + ',' + (y2 - ux * 5) + '" fill="' + GOLD + '"/>';
+      }
+      R.forEach(function (p, i) { o += '<circle cx="' + p.x + '" cy="' + p.y + '" r="10" fill="#0a131c" stroke="' + GOLD + '" stroke-width="2.5"/><text x="' + p.x + '" y="' + (p.y + 4.5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#ffd36a">' + (i + 1) + '</text>'; });
+      return o;
+    }
+    function castBar(txt, col, ms) {
+      var x = bs.x - 55, y = bs.y - 56, els = [];
+      els.push(tx(bs.x, y - 6, txt, '#fff'));
+      els.push(E('rect', { x: x, y: y, width: 110, height: 9, rx: 2, fill: '#10161e', stroke: '#000' }));
+      var f = E('rect', { x: x, y: y, width: 110, height: 9, rx: 2, fill: col }); f.style.transformOrigin = 'left center'; els.push(f);
+      var a = f.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: reduce ? 1 : ms, fill: 'both' });
+      later(function () { els.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); }, ms + 250);
     }
     var F = {
       /* Chillhowl */
@@ -317,16 +348,36 @@
         }, i * 1200); });
       },
       breaker: function () {
-        var t = tankUnit(), a = Math.atan2(t.y - bs.y, t.x - bs.x), w = 0.6, L = 150;
+        var t = tankUnit(), a = Math.atan2(t.y - bs.y, t.x - bs.x), w = 0.6, L = 80;
+        castBar('CRYSTAL BREAKER', '#e5655a', 1200);
         [0, 1, 2].forEach(function (i) { later(function () {
-          var p = E('polygon', { points: bs.x + ',' + bs.y + ' ' + (bs.x + Math.cos(a - w) * L) + ',' + (bs.y + Math.sin(a - w) * L) + ' ' + (bs.x + Math.cos(a + w) * L) + ',' + (bs.y + Math.sin(a + w) * L), fill: 'rgba(190,120,255,.45)', stroke: '#d2a8ff', 'stroke-width': 2 });
+          var p = E('polygon', { points: bs.x + ',' + bs.y + ' ' + (bs.x + Math.cos(a - w) * L) + ',' + (bs.y + Math.sin(a - w) * L) + ' ' + (bs.x + Math.cos(a + w) * L) + ',' + (bs.y + Math.sin(a + w) * L), fill: 'rgba(229,101,90,.45)', stroke: '#ff9b92', 'stroke-width': 2 });
           go(p, [{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: 750 });
           pulseRing(t.x, t.y, 8, 34, '#fff', 'none', 500);
-          var jw = tx(t.x + 40, t.y - 16 + i * 0, 'Punch ' + (i + 1) + (i ? ': Jagged Wounds +50%' : ''), '#e3c8ff'); rise(jw, 1300);
-        }, i * 1100); });
+          rise(tx(t.x + 42, t.y + 4, 'Punch ' + (i + 1), '#ffd0cb'), 1100);
+          if (i) rise(tx(bs.x + 40, bs.y + 22, 'JAGGED WOUNDS', '#ff9bd0'), 1400);
+        }, 1300 + i * 1100); });
+      },
+      taunt: function () {
+        var t = units[activeT];
+        rise(tx(t.x, t.y - 22, 'TAUNT!', '#ffd36a'), 1800);
+        pulseRing(t.x, t.y, 6, 36, '#ffd36a', 'rgba(255,211,106,.2)', 900);
+        later(function () { rise(tx(bs.x, bs.y - 58, 'Defensive if a 2nd punch is coming', '#ffd0cb'), 2600); }, 700);
+      },
+      expel: function () {
+        castBar('AMETHYST EXPULSION', '#b277ff', 1500);
+        later(function () {
+          for (var i = 0; i < 6; i++) {
+            var an = i * 1.047 + .4, L = 170;
+            go(E('line', { x1: bs.x, y1: bs.y, x2: bs.x + Math.cos(an) * L, y2: bs.y + Math.sin(an) * L, stroke: '#eadcff', 'stroke-width': 2 }), [{ opacity: 0 }, { opacity: .9, offset: .2 }, { opacity: 0 }], { duration: 900 });
+          }
+          var g = E('g', {}); g.innerHTML = crystalSVG(bs.x, bs.y);
+          go(g, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)', offset: .3 }, { opacity: 1 }], { duration: 2000 });
+          rise(tx(bs.x, bs.y - 40, 'New crystal under him', '#e6ccff'), 1800);
+        }, 1550);
       },
       unstable: function () {
-        var x = 392, y = 92;
+        var x = MPz ? bs.x : 392, y = MPz ? bs.y : 92;
         go(E('circle', { cx: x, cy: y, r: 42, fill: 'rgba(190,90,255,.22)', stroke: '#c47bff', 'stroke-width': 2, 'stroke-dasharray': '5 5' }), [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 2800 });
         [[0, 0, 30], [-10, 6, 20], [11, 7, 22]].forEach(function (c) {
           var p = E('polygon', { points: (x + c[0] - 7) + ',' + (y + c[1] + 8) + ' ' + (x + c[0]) + ',' + (y + c[1] - c[2]) + ' ' + (x + c[0] + 7) + ',' + (y + c[1] + 8), fill: '#b277ff', stroke: '#e6ccff' });
@@ -466,8 +517,20 @@
     function show(k) {
       var st = steps[k]; cur = k; fxClear();
       bs.tx = st.bx != null ? st.bx : BX; bs.ty = st.by != null ? st.by : BY;
+      activeT = st.tank || 0;
+      if (MPz && st.at != null) {
+        var q = MV(MPz.route[st.at]), cc = MV(MPz.c); bs.tx = q.x; bs.ty = q.y;
+        face = Math.atan2(q.y - cc.y, q.x - cc.x) * 180 / Math.PI;
+      }
+      if (MPz && !inited) { bs.x = bs.tx; bs.y = bs.ty; units.forEach(function (u) { u.x = bs.tx; u.y = bs.ty; }); }
+      inited = true;
+      if (MPz) {
+        ROUTE.innerHTML = st.route ? routeSVG() : '';
+        CR.innerHTML = (st.crystals || []).map(function (i) { var c = MV(MPz.route[i]); return crystalSVG(c.x, c.y); }).join('');
+      }
+      if (MPz) units.forEach(function (u, i) { if (u.k === 'tank') u.g.style.opacity = i === activeT ? 1 : .55; });
       units.forEach(function (u, i) {
-        var a = (st.ang ? st.ang(u, i) : u.a) * Math.PI / 180, r = st.rad ? st.rad(u, i) : u.r;
+        var a = ((st.ang ? st.ang(u, i) : u.a) + (MPz ? face : 0)) * Math.PI / 180, r = st.rad ? st.rad(u, i) : u.r;
         u.tx = bs.tx + Math.cos(a) * r; u.ty = bs.ty + Math.sin(a) * r; u.l.style.opacity = st.lines ? .8 : 0;
       });
       rings.forEach(function (r) {
