@@ -34,7 +34,7 @@
     (D.locked || []).forEach(function (l) { rows.push('<span class="bli lock"><i class="bp">🔒</i><span>' + l.n + '. ' + l.name + '</span></span>'); });
     rows.sort(function (a, c) { return parseInt(a.replace(/^.*?<span>/, ''), 10) - parseInt(c.replace(/^.*?<span>/, ''), 10); });
     var yb = D.bosses[cur] && D.bosses[cur].yt, ym = yb && yb[0].match(/(?:shorts\/|v=)([\w-]{11})/);
-    var vid = ym ? '<button type="button" class="ytf" id="ytf" aria-label="Play boss guide video"><img src="https://i.ytimg.com/vi/' + ym[1] + '/hqdefault.jpg" alt=""><span class="pl">\u25b6</span></button>' : '';
+    var vid = ym ? '<button type="button" class="ytf" id="ytf" aria-label="Play boss guide video"><img src="https://i.ytimg.com/vi/' + ym[1] + '/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="pl">\u25b6</span></button>' : '';
     return '<aside class="bl" aria-label="Bosses"><div class="bll">' + rows.join('') + '</div>' + vid + '</aside>';
   }
 
@@ -1051,7 +1051,7 @@
     function timelineMode() {
       var TL = b.tl, EV = TL.events.map(function (e, i) { e.i = i; return e; }).sort(function (a, c) { return a.t - c.t; }), MK = TL.markers;
       var clock = 0, evi = 0, tmr = 0, playing = false, phI = -1, healT = 0, kiteI = -2, curMk = -1, gens = {}, kgen = null, ended = false;
-      var bbar = mk('g', {}, PERS); mk('rect', { x: 255, y: 104, width: 90, height: 9, rx: 4, fill: '#0b1620', stroke: '#6bd08a', 'stroke-width': 1.5 }, bbar);
+      var bbar = mk('g', {}, PERS); if (!TL.prog) bbar.style.display = 'none'; mk('rect', { x: 255, y: 104, width: 90, height: 9, rx: 4, fill: '#0b1620', stroke: '#6bd08a', 'stroke-width': 1.5 }, bbar);
       var bfill = mk('rect', { x: 256, y: 105, width: 88, height: 7, rx: 3, fill: '#6bd08a' }, bbar); bfill.style.transformBox = 'fill-box'; bfill.style.transformOrigin = 'left center';
       var bpct = mk('text', { x: 350, y: 112, 'font-size': 9, 'font-weight': 700, fill: '#c9f2d2', stroke: '#000', 'stroke-width': 2.5, 'paint-order': 'stroke' }, bbar);
       var pgEl = $('#prog'), tr = document.createElement('div'); tr.className = 'tlbar';
@@ -1060,9 +1060,9 @@
       var bar = tr.querySelector('i');
       tr.addEventListener('click', function (e) { var r = tr.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * TL.dur); play(); });
       MK.forEach(function (m, k) { var li = document.createElement('li'), bt = document.createElement('button'); bt.textContent = (k + 1) + '. ' + m.n; bt.setAttribute('aria-pressed', 'false'); bt.addEventListener('click', function () { seek(m.at); play(); }); li.appendChild(bt); btns.appendChild(li); });
-      function interp(t) { var P = TL.prog, v = P[0][1]; for (var i = 0; i < P.length - 1; i++) if (t >= P[i][0] && t <= P[i + 1][0]) v = P[i][1] + (P[i + 1][1] - P[i][1]) * (t - P[i][0]) / (P[i + 1][0] - P[i][0]); if (t > P[P.length - 1][0]) v = P[P.length - 1][1]; return Math.round(v); }
+      function interp(t) { var P = TL.prog; if (!P) return 0;  v = P[0][1]; for (var i = 0; i < P.length - 1; i++) if (t >= P[i][0] && t <= P[i + 1][0]) v = P[i][1] + (P[i + 1][1] - P[i][1]) * (t - P[i][0]) / (P[i + 1][0] - P[i][0]); if (t > P[P.length - 1][0]) v = P[P.length - 1][1]; return Math.round(v); }
       function place(ph, instant) {
-        curMode = ph.gm; bs.tx = BX; bs.ty = BY;
+        curMode = ph.gm; bs.tx = BX; bs.ty = BY; if (TL.pud) { var pst = b.pudStyle || {}; PUD.innerHTML = (b.puddles || []).map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" fill="' + pst.fill + '" stroke="' + pst.stroke + '" stroke-dasharray="4 4"/>'; }).join(''); }
         units.forEach(function (u, i) { var aa = u.a, r = u.r; if (ph.tk && u.k === 'tank' && ph.tk[i]) { aa = Math.atan2(ph.tk[i][1] - BY, ph.tk[i][0] - BX) * 180 / Math.PI; r = Math.hypot(ph.tk[i][0] - BX, ph.tk[i][1] - BY); } if (b.group && u.k !== 'tank') { var gp = gpos(u); aa = gp[0]; r = gp[1]; } var a = aa * Math.PI / 180; u.tx = BX + Math.cos(a) * r; u.ty = BY + Math.sin(a) * r; u.l.style.opacity = 0; });
         showGroups();
         if (instant) { units.forEach(function (u) { u.x = u.tx; u.y = u.ty; }); bs.x = BX; bs.y = BY; } else tween();
@@ -1074,17 +1074,17 @@
         var pi = 0; TL.phases.forEach(function (p, i) { if (p.from <= t) pi = i; });
         if (pi !== phI) { phI = pi; place(TL.phases[pi], instant); }
         var chg = false;
-        TL.mobs.forEach(function (d) {
+        (TL.mobs || []).forEach(function (d) {
           var m = mobs[d.id]; if (!m) return; var on = t >= d.from && t < d.to;
           if (on && !m.vis) { m.x = m.tx = d.pos[0]; m.y = m.ty = d.pos[1]; m.vis = 1; m.g.style.opacity = 1; chg = true; if (!instant) pulseRing(d.pos[0], d.pos[1], 4, 26, '#6bd08a', 'none', 800); }
           else if (!on && m.vis) { m.vis = 0; m.g.style.opacity = 0; chg = true; if (!instant) { pulseRing(m.x, m.y, 4, 26, '#ff5a5a', 'rgba(255,90,90,.35)', 900); rise(tx(m.x, m.y - 14, '✖', '#ff5a5a'), 1500); } }
         });
         if (chg || instant) draw();
-        var v = interp(t); pgEl.style.display = 'flex'; pgEl.querySelector('span').textContent = 'Bear'; pgEl.querySelector('em').textContent = v + '%'; pgEl.querySelector('b').style.width = v + '%';
+        var v = interp(t); if (!TL.prog) { pgEl.style.display = 'none'; } else pgEl.style.display = 'flex'; pgEl.querySelector('span').textContent = 'Bear'; pgEl.querySelector('em').textContent = v + '%'; pgEl.querySelector('b').style.width = v + '%';
         bfill.style.transform = 'scaleX(' + Math.max(.03, v / 100) + ')'; bpct.textContent = v + '%';
         var sh = t < TL.shieldEnd; SH.style.opacity = sh ? 1 : 0; SHT.style.opacity = sh ? 1 : 0;
         if (playing && t < TL.healEnd) startHeal(); else stopHeal();
-        var ki = -1; TL.kite.forEach(function (w, i) { if (t >= w[0] && t < w[1]) ki = i; });
+        var ki = -1; (TL.kite || []).forEach(function (w, i) { if (t >= w[0] && t < w[1]) ki = i; });
         if (ki !== kiteI) { stopKite(); kiteI = ki; if (ki >= 0 && playing) { if (!kgen) kgen = gen(TL.kiteSpec); kgen(); } }
         var mi = 0; MK.forEach(function (m, i) { if (m.at <= t) mi = i; });
         if (mi !== curMk) { curMk = mi; txt.textContent = MK[mi].t; $$('#stepBtns li:not(.play) button').forEach(function (x, j) { x.setAttribute('aria-pressed', j === mi); }); }
@@ -1124,4 +1124,14 @@
   }
 
   if (body.dataset.page === 'splash') splash(); else bossPage(D.bosses[body.dataset.boss]);
+})();
+
+(function () {
+  /* press ripple on buttons: tiny tactile feedback */
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target.closest && e.target.closest('.tab,.bd:not(.lock),.steps button'); if (!t) return;
+    var r = t.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, el = document.createElement('span');
+    el.className = 'rip'; el.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+    t.appendChild(el); setTimeout(function () { el.remove(); }, 520);
+  }, { passive: true });
 })();

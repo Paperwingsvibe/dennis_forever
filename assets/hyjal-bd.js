@@ -82,6 +82,28 @@
      { n: 'Arrows and Leap', t: 'Stay out of Rain of Arrows. Spread for Storm Leap (10 yds).', fx: [[3, 0], [4, 1700]], active: [3, 4] }] },
    anara: { specs: [DROP(2, '#bfe3ff', 'Lunar Mark'), DROP(2, '#b58cf0', 'Umbral Mark'), PUSH('Lunar Cascade'), FALL(false), PULL(35, 'SINGULARITY: RUN', PUR), TXT('Absorbs physical only', WHT), FALL(true)],
     gmodes: { a1: { melee: [72, 108], heal: [92, 138], range: [58, 152] }, a2: { melee: [4, 108], heal: [24, 138], range: [-10, 152] }, a3: { melee: [-38, 108], heal: [-18, 138], range: [-52, 152] }, a4: { melee: [-106, 108], heal: [-86, 138], range: [-120, 152] } },
+    tl: (function () {
+      var W = function (sp, sy) { sp.sy = sy; return sp; }, MS = [['mark', 'Running to the ramp!', 100], ['heal', 'In position. Dispelling! Got you bro!', 2000]];
+      return {
+        dur: 92, markers: [
+          { n: 'Umbral Mark', at: 0, t: 'Marked: run to the edge, first at the ramp. Dispel only once they are there. Each star goes one spot counter-clockwise.' },
+          { n: 'Starfall', at: 22, t: 'Starfall lands on the spot you were in. Melee stack and ranged stack move together. Stars stay.' },
+          { n: 'Cascade', at: 40, t: 'Lunar Cascade pushes everyone back. After the third push: phase 2.' },
+          { n: 'Lunar Mark', at: 50, t: 'Phase 2: Lunar Mark. Same plan. Old stars stay. New stars keep going counter-clockwise.' },
+          { n: 'Singularity', at: 78, t: 'Run the moment it starts. Anyone pulled in dies.' }],
+        phases: [{ from: 0, gm: 'a1' }, { from: 14, gm: 'a2' }, { from: 36, gm: 'a3' }, { from: 74, gm: 'a4' }],
+        events: [
+          { t: 3, fx: W(DROP(2, '#b58cf0', 'Umbral Mark'), MS) },
+          { t: 12, fx: W(DROP(2, '#b58cf0', 'Umbral Mark'), MS) },
+          { t: 22, fx: W(FALL(false), [['melee', 'Moving together!', 900], ['range', 'Moving together!', 900]]) },
+          { t: 40, fx: PUSH('Lunar Cascade') }, { t: 42, fx: PUSH('Lunar Cascade') }, { t: 44, fx: PUSH('Lunar Cascade') },
+          { t: 46, say: ['heal', 'Raid heals!'] },
+          { t: 51, fx: W(DROP(2, '#bfe3ff', 'Lunar Mark'), MS) },
+          { t: 61, fx: W(DROP(2, '#bfe3ff', 'Lunar Mark'), MS) },
+          { t: 68, fx: W(FALL(false), [['melee', 'Moving together!', 900], ['range', 'Moving together!', 900]]) },
+          { t: 79, fx: W(PULL(35, 'SINGULARITY: RUN', PUR), [['range', 'RUN!', 300], ['melee', 'RUN!', 350], ['heal', 'RUN!', 400]]) }]
+      };
+    })(),
     steps: [
      { n: 'Umbral Mark', t: 'Marked: run to the edge, first at the ramp. Dispel only once they are there. Each star goes one spot counter-clockwise.', gm: 'a1', fx: [[1, 0]], active: [1], dur: 9000 },
      { n: 'Starfall \u2716', t: 'WRONG: standing still. Starfall lands on the spot you were in. Stars stay.', gm: 'a2', fx: [[6, 0]], active: [3], dur: 5000 },
@@ -148,6 +170,32 @@
     gmodes: { b1: { melee: [90, 55], heal: [110, 120], range: [70, 85] }, bx: { melee: [90, 55], heal: [110, 125], range: [75, 190] }, wn: { melee: [-90, 60], heal: [-90, 105], range: [-75, 80] } },
     puddles: [[210, 100, 22], [390, 90, 22], [250, 225, 22], [350, 235, 22], [170, 165, 22], [440, 175, 22], [300, 300, 22], [240, 45, 22], [380, 310, 22], [480, 120, 22], [140, 230, 22], [470, 260, 22]],
     pudStyle: { fill: 'rgba(126,224,255,.22)', stroke: '#7ee0ff' },
+    tl: (function () {
+      var W = function (sp, sy) { sp.sy = sy; return sp; };
+      return {
+        dur: 84, pud: true, markers: [
+          { n: 'Traps', at: 0, t: 'Freezing Arrow drops traps. Touch one and you freeze. Traps stay all fight.' },
+          { n: 'Shot', at: 9, t: 'Stand close to the boss. Ranged run THROUGH him to leave the Multi-Shot cone.' },
+          { n: 'Wind', at: 24, t: 'Howling Wind: run NORTH against it. The big push comes after.' },
+          { n: 'Bird', at: 42, t: 'A bird spawns and shoves everyone back. Stay off the edge.' },
+          { n: 'Barb', at: 66, t: 'Serrated Barb bleeds random players. Swap tanks on Pierce Armor.' }],
+        phases: [{ from: 0, gm: 'b1', pud: true }, { from: 24, gm: 'wn' }, { from: 34, gm: 'b1' }, { from: 58, gm: 'wn' }, { from: 68, gm: 'b1' }],
+        events: [
+          { t: 2, fx: W(TRAP(), [['mark', 'Trap! Walking away!', 100]]) },
+          { t: 10, fx: W(MSHOT(false), [['range', 'Running through the boss!', 900], ['melee', 'Sidestepping!', 1000]]) },
+          { t: 17, fx: T('Pierce Armor -75%', RED, true) },
+          { t: 20, fx: W(M(2, 0, 'Serrated Barb', RED), [['mark', 'Barb! Heal me!', 100], ['heal', 'Got you bro!', 900]]) },
+          { t: 25, fx: W(WIND(true), [['range', 'Running against the wind!', 300], ['melee', 'Running north!', 400], ['heal', 'Running north!', 500]]) },
+          { t: 35, fx: W(TRAP(), [['mark', 'Trap! Walking away!', 100]]) },
+          { t: 42, fx: BIRD() },
+          { t: 49, fx: W(MSHOT(false), [['range', 'Running through the boss!', 900], ['melee', 'Sidestepping!', 1000]]) },
+          { t: 53, fx: W(RAID('Biting Chill', ICE), [['heal', 'Raid heals!', 300]]) },
+          { t: 59, fx: W(WIND(true), [['range', 'Running against the wind!', 300], ['melee', 'Running north!', 400], ['heal', 'Running north!', 500]]) },
+          { t: 68, fx: W(M(2, 0, 'Serrated Barb', RED), [['mark', 'Barb! Heal me!', 100], ['heal', 'Got you bro!', 900]]) },
+          { t: 72, fx: T('Pierce Armor -75%', RED, true) },
+          { t: 76, fx: W(TRAP(), [['mark', 'Trap! Walking away!', 100]]) }]
+      };
+    })(),
     steps: [
      { n: 'Traps', t: 'Freezing Arrow drops traps. Touch one and you freeze. Traps stay all fight.', gm: 'b1', pud: true, fx: [[0, 0]], active: [0], dur: 6500 },
      { n: 'Shot \u2716', t: 'WRONG: standing in the Multi-Shot cone. It is wide at range.', gm: 'bx', pud: true, fx: [[6, 0]], active: [1], dur: 6500 },
