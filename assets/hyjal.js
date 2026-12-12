@@ -97,7 +97,7 @@ window.HJ = {
     ['Astral Bulwark','Absorbs only physical damage.','🛡️']]},
   minderel: { n:9, wing:'S', name:'Elder Minderel', short:'Minderel', e:'🧙', pos:[0.38,0.88],
    gist:'Heal the bear. Beat the adds. Then burn him.',
-   tips:["Healers heal the entangled bear (Ala'ro) to progress. Minderel is immune until it is full.",'One Huntress spawns left of Minderel, one right. Tank each one apart.','Lunar Beam: melee and tanks run out. Lunar Rage: everyone runs from the huntress.','Cleave Sentinels. Ranged kill the mob that spawns on the ice, left or right.','Druid of the Claw cannot be tanked. Hunter kites it through the huntresses (Distracting Shot). Stun it.','Cyclone goes where he faces. Swap tanks on Faerie Fire. Remove Enfeeble in 10s.'],
+   tips:["Healers heal the bear (Ala'ro). Minderel is immune until it is full.",'Huntresses spawn left and right of Minderel. Tank each apart.','Lunar Beam: melee and tanks run out. Lunar Rage: all run from the huntress.','Cleave Sentinels. Ranged kill the mob that spawns on the ice, left or right.','Druid of the Claw is untankable. Hunter kites it through the huntresses. Stun it.','Cyclone goes where he faces. Swap tanks on Faerie Fire. Remove Enfeeble in 10s.'],
    abilities:[
     ['Crystallize','Frozen 10s, takes +25% Fire. Burn.','🧊'],
     ['Moonfire','Arcane. Hits the raid all fight. Just heal it.','🌙'],
