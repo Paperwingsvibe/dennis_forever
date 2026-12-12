@@ -9,6 +9,9 @@
   var P = function (n, col, t, r, chk) { return { k: 'pool', n: n, col: col, t: t, r: r, chk: chk, ok: [], okt: 'Clean: spread' }; };
   var C = function (L, t, col) { return { k: 'cone', L: L, t: t, col: col || ORG, okt: 'Only the tank hit' }; };
   var A = function (n, e, t, ic) { return { k: 'adds', n: n, e: e, t: t, col: GOLD, ic: ic }; };
+  var DROP = function (n, col, t) { return { k: 'drop', n: n, col: col, t: t }; };
+  var FALL = function (stay) { return { k: 'fall', stay: stay, col: '#fff', t: 'Starfall' }; };
+  var PUSH = function (t) { return { k: 'push', col: WHT, t: t }; };
   var PULL = function (r, t, col) { return { k: 'pull', r: r, t: t, col: col }; };
   var L = function (n, t, col) { return { k: 'line', n: n, t: t, col: col || PUR }; };
   var FEAR = function (t) { return { k: 'fear', t: t, col: RED }; };
@@ -65,12 +68,15 @@
      { n: 'Elune\'s Grace', t: "Hit whichever of the two is NOT shielded (-99%). They share one health pool.", fx: [[0, 0]], active: [0] },
      { n: 'Charged Shot', t: 'Tank cooldown on Charged Shot. Spread for Ricochet.', fx: [[1, 0], [2, 1600]], active: [1, 2] },
      { n: 'Arrows and Leap', t: 'Stay out of Rain of Arrows. Spread for Storm Leap (10 yds).', fx: [[3, 0], [4, 1700]], active: [3, 4] }] },
-   anara: { specs: [M(3, 0, 'Lunar Mark', WHT), M(3, 0, 'Umbral Mark', PUR), RAID('Lunar Cascade', WHT), P(5, WHT, 'Starfall', 3, true), PULL(35, 'SINGULARITY: RUN', PUR), TXT('Absorbs physical only', WHT)],
+   anara: { specs: [DROP(2, '#bfe3ff', 'Lunar Mark'), DROP(2, '#b58cf0', 'Umbral Mark'), PUSH('Lunar Cascade'), FALL(false), PULL(35, 'SINGULARITY: RUN', PUR), TXT('Absorbs physical only', WHT), FALL(true)],
+    gmodes: { a1: { melee: [72, 108], heal: [92, 138], range: [58, 152] } },
     steps: [
-     { n: 'Marks', t: 'Marked players walk to the room edge BEFORE the mark is removed. Lunar leaves a slowing star, Umbral a black hole.', m: 's', fx: [[0, 0], [1, 1400]], active: [0, 1] },
-     { n: 'Starfall \u2716', t: 'WRONG: clumped. Each Starfall (3 yds) hits everyone standing in it.', fx: [[3, 0]], active: [3] },
-     { n: 'Starfall \u2714', t: 'RIGHT: spread 3+ yds apart. Heal the Lunar Cascade knockback. Circle the room one way.', m: 's', fx: [[3, 0], [2, 1500]], active: [3, 2] },
-     { n: 'Singularity', t: 'Run the moment it starts. Anyone pulled in dies. Kill her before this.', fx: [[4, 0]], active: [4] }] },
+     { n: 'Umbral Mark', t: 'Marked: run to the ramp corner. Healers dispel only once they are there. Stars hurt. Raid slides counter-clockwise.', gm: 'a1', fx: [[1, 0]], active: [1], dur: 9000 },
+     { n: 'Starfall \u2716', t: 'WRONG: standing still. Starfall lands on the spot you were in.', gm: 'a1', fx: [[6, 0]], active: [3], dur: 5000 },
+     { n: 'Starfall \u2714', t: 'RIGHT: melee stack and ranged stack move together. Starfall hits empty ground.', gm: 'a1', fx: [[3, 0]], active: [3], dur: 5000 },
+     { n: 'Cascade', t: 'Lunar Cascade pushes everyone back. After the third push: phase 2.', gm: 'a1', fx: [[2, 0], [2, 2000], [2, 4000]], active: [2], dur: 7000 },
+     { n: 'Lunar Mark', t: 'Phase 2: Lunar Mark. Same plan. Drop at the ramp corner, dispel there, raid slides counter-clockwise.', gm: 'a1', fx: [[0, 0]], active: [0], dur: 9000 },
+     { n: 'Singularity', t: 'Run the moment it starts. Anyone pulled in dies.', gm: 'a1', fx: [[4, 0]], active: [4] }] },
 
    minderel: { specs: [R(8, '#7ee0ff', 'Frozen +25% Fire'), M(2, 0, 'Moonfire', WHT), R(6, G, 'Thorns -99%'), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), P(1, ICE, 'Cyclone', 8), L(1, 'Lucent Beam', GOLD)],
     steps: [
@@ -117,7 +123,7 @@
    decay: { 0: [['heal', 'Topping off the melee!', 100]], 1: [['mark', 'Mycosis! Dispel at the edge', 100], ['heal', 'Got you bro!', 1500]], 2: [['mark', 'Spore! Moving out', 100]], 3: [['melee', 'Moving to clean ground!', 300], ['range', 'Moving to clean ground!', 400]] },
    battalion: { 0: [['mark', 'Fel Kindling! Dispel me!', 100], ['heal', 'Got you bro!', 1400]], 1: [['mark', 'Chaos Brand! Carrying it aside', 100]], 3: [['mark', 'Running out of the Bloom!', 100]], 4: [['range', 'Breaking the shield!', 300], ['melee', 'Breaking the shield!', 400]], 5: [['mark', 'Arrow on me!', 100], ['heal', 'Got you bro!', 1000]], 6: [['otank', 'Taunting the soldiers!', 500]] },
    sylvestris: { 0: [['range', 'Switching targets!', 200], ['melee', 'Switching targets!', 300]], 1: [['tank', 'Defensive up!', 100], ['heal', 'Got you bro!', 900]], 2: [['mark', 'Ricochet! Staying spread', 100]], 3: [['mark', 'Moving out of the arrows!', 100]], 4: [['range', 'Spreading out!', 300]] },
-   anara: { 0: [['mark', 'Lunar Mark! Walking to the edge', 100], ['heal', 'Dispelling at the edge. Got you bro!', 1700]], 1: [['mark', 'Umbral Mark! Edge, then dispel', 100], ['heal', 'Got you bro!', 1700]], 2: [['heal', 'Raid heals!', 400]], 3: [['mark', 'Starfall! Moving', 100]], 4: [['range', 'RUN!', 300], ['melee', 'RUN!', 350], ['heal', 'RUN!', 400]] },
+   anara: { 0: [['mark', 'Lunar Mark! Running to the ramp', 100], ['heal', 'In position. Dispelling! Got you bro!', 2000]], 1: [['mark', 'Umbral Mark! Running to the ramp', 100], ['heal', 'In position. Dispelling! Got you bro!', 2000]], 2: [['heal', 'Raid heals!', 400]], 3: [['melee', 'Moving together!', 900], ['range', 'Moving together!', 900]], 4: [['range', 'RUN!', 300], ['melee', 'RUN!', 350], ['heal', 'RUN!', 400]], 6: [['melee', 'Ow! I stood still!', 2200]] },
    minderel: { 0: [['melee', 'Burn! Cooldowns!', 200], ['range', 'Fire! Cooldowns!', 300]], 1: [['mark', 'Moonfire on me!', 100], ['heal', 'Got you bro!', 1200]], 2: [['heal', "Healing Ala'ro!", 100]], 3: [['mark', 'Enfeebled! Remove it please!', 100], ['heal', 'Got you bro!', 1200]], 4: [['mark', 'Dodging Cyclone!', 100]], 5: [['heal', 'Got you bro!', 900]] },
    stillwind: { 0: [['mark', 'Walking away from my trap!', 100]], 2: [['range', 'Regrouping in the middle!', 300], ['melee', 'Regrouping in the middle!', 400], ['heal', 'Regrouping in the middle!', 500]], 3: [['heal', 'Got you bro!', 1000]], 4: [['tank', 'Defensive up!', 100], ['heal', 'Got you bro!', 900]], 5: [['heal', 'Raid heals!', 300]] },
    council: { 0: [['tank', 'Keeping the druids apart!', 300]], 2: [['mark', 'Running out of Hurricane!', 100]], 3: [['melee', 'Interrupted Tranquility!', 300]], 4: [['range', 'Barkskin off!', 300]], 5: [['mark', 'Enfeeble on me! Dispel please', 100], ['heal', 'Got you bro!', 1000]], 6: [['heal', 'Curing Bloom!', 300]] },
@@ -136,7 +142,8 @@
   var ICN = {"Force of Nature":"spell_nature_naturesblessing","Entangling Roots":"spell_nature_stranglevines","Thorns Aura":"spell_nature_thorns","Wild Slash":"inv_sword_1h_nature_d_01","Heaven's Wrath":"ability_vehicle_electrocharge","Renewing Fog":"ability_monk_renewingmists","Beseech the Mists":"ability_vanish","Writhing Agony":"spell_warlock_soulburn","Gruesome Wail":"spell_shadow_deathscream","Mournful Blow":"ability_kick","Vicious Bite":"ability_racial_cannibalize","Reeking Miasma":"ability_creature_poison_01","Rotting Spit":"spell_yorsahj_bloodboil_purple","Boiling Scream":"ability_ironmaidens_corruptedblood","Unstable Possession":"ui_darkshore_warfront_horde_banshee","Shriek":"spell_shadow_psychicscream","Soul Tether":"inv_shadowflame_orb","Malady":"ability_rogue_envelopingshadows","Aura of Fear":"spell_shadow_possession","Soul Rip":"spell_shadow_soulleech_3","Shrouding Bolt":"spell_shadow_shadowbolt","Breath of Decay":"spell_deathknight_necroticplague","Mycosis":"inv_mushroom_09","Spore Explosion":"inv_helm_armor_fungarian_d_01_red","Putrefaction":"ability_smash","Fel Kindling":"spell_fire_felimmolation","Chaos Brand":"ability_demonhunter_fierybrand","Boulder Toss":"inv_stone_14","Arcane Bloom":"spell_arcane_invocation","Prismatic Aegis":"spell_arcane_arcanetorrent","Time-Lost Arrow":"trade_engineering","Summon Troops":"achievement_character_nightelf_female","Elune's Grace":"spell_holy_elunesgrace","Storm Leap":"ability_mount_warhippogryph","Lunar Mark":"spell_nature_moonglow","Umbral Mark":"artifactability_balancedruid_newmoon","Lunar Cascade":"spell_arcane_starfire","Starfall":"ability_druid_starfall","Singularity":"ability_priest_cascade_shadow","Astral Bulwark":"spell_arcane_arcaneresilience","Enfeeble":"spell_shadow_lifedrain02","Tranquility":"spell_nature_tranquility","Barkskin":"spell_nature_stoneclawtotem","Unstable Dream":"spell_fire_burnoutgreen","Dreamless Waking":"inv_legion_faction_dreamweavers","Heavenly Collapse":"spell_nature_wispsplode","Convoke the Spirits":"spell_nature_wispsplode","Assimilation":"spell_fire_moltenbloodgreen","Dreadful Screech":"spell_nzinsanity_fearofdeath","Dire Laceration":"ability_ironmaidens_corruptedblood","Dreamfall":"spell_druid_sunfall","Crown of the Heavens":"ability_druid_manatree"}, SPL = {"Force of Nature":1250316,"Entangling Roots":1250381,"Heaven's Wrath":1250387,"Wild Slash":1250494,"Thorns Aura":1250462,"Tranquility":1250468,"Barkskin":1250467,"Breath of Decay":1258572,"Mycosis":1258971,"Time-Lost Arrow":1294122,"Summon Troops":1291629,"Elune's Grace":1272794,"Renewing Fog":1289927,"Rotting Spit":1263733,"Unstable Possession":1287664,"Soul Tether":1270498,"Aura of Fear":1294620,"Lunar Mark":1271351,"Umbral Mark":1271352,"Starfall":1286114,"Lunar Cascade":1288388,"Singularity":1293989,"Crystallize":1293889,"Unstable Dream":1270643,"Dreamless Waking":1270648,"Convoke the Spirits":1269047,"Assimilation":1269532,"Dreadful Screech":1269585,"Dire Laceration":1269603};
   H.order.forEach(function (id) {
     var h = H.bosses[id], ar = AR[id], names = [];
-    var fxspec = {}, abil = h.abilities.map(function (a, i) {
+    var fxspec = {}; (ar.specs || []).forEach(function (q, i) { fxspec['a' + i] = q; });
+    var abil = h.abilities.map(function (a, i) {
       fxspec['a' + i] = ar.specs[i] || TXT(a[0]);
       return { name: a[0], tag: '', fx: 'a' + i, i: ICN[a[0]] || '', sp: SPL[a[0]], e: a[2], d: a[1] };
     });
@@ -145,9 +152,9 @@
       kind: '', area: '', meta: id === 'council' ? '4 tanks, 4 healers, 12 damage' : '2 tanks, 4 healers, 14 damage', time: H.wings[h.wing],
       gist: h.gist, overview: [h.gist, 'Wing: ' + H.wings[h.wing] + '.', 'Arena is a generic ring, not the real room. Tips from early guides.'], todo: h.tips,
       cheat: h.abilities.map(function (a) { return [a[0], a[1]]; }),
-      loot: (window.HJL || {})[id], yt: (window.HJY || {})[id], group: true, flat: id === 'bandalar', lead: id === 'bandalar' ? 'Opener. Treants, roots, thorns.' : '', bg: ({ bandalar: 'ring', gloomlurker: 'bog', kathris: 'crypt' })[id] || '', abilities: abil, units: UNITS, rings: ar.rings || [], mobs: ar.mobs || [], fxspec: fxspec,
+      loot: (window.HJL || {})[id], yt: (window.HJY || {})[id], group: true, flat: id === 'bandalar', lead: id === 'bandalar' ? 'Opener. Treants, roots, thorns.' : '', bg: ({ bandalar: 'ring', gloomlurker: 'bog', kathris: 'crypt', gharalis: 'crypt', anara: 'anara' })[id] || '', gmodes: ar.gmodes, abilities: abil, units: UNITS, rings: ar.rings || [], mobs: ar.mobs || [], fxspec: fxspec,
       steps: ar.steps.map(function (s) {
-        return { n: s.n, t: s.t, rings: s.rings, mobs: s.mobs, lines: 0, mode: ({ f: 'front', s: 'spread', x: 'far' })[s.m], fx: (s.fx || []).map(function (f) { return ['a' + f[0], f[1]]; }), active: (s.active || []).map(function (i) { return 'a' + i; }) };
+        return { n: s.n, t: s.t, dur: s.dur, rings: s.rings, mobs: s.mobs, lines: 0, mode: s.gm || ({ f: 'front', s: 'spread', x: 'far' })[s.m], fx: (s.fx || []).map(function (f) { return ['a' + f[0], f[1]]; }), active: (s.active || []).map(function (i) { return 'a' + i; }) };
       })
     };
   });

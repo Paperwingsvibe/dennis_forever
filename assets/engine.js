@@ -220,6 +220,21 @@
       o += '<rect x="-20" y="-90" width="640" height="480" fill="#0b1a14" opacity=".12"/>';
       return o;
     }
+    function anaraArena() {
+      var o = '<defs><radialGradient id="an" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e3cf9e"/><stop offset=".7" stop-color="#cdb482"/><stop offset="1" stop-color="#a98d5f"/></radialGradient>' +
+        '<radialGradient id="ag" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#6a4a98"/><stop offset="1" stop-color="#3a2a63"/></radialGradient>' +
+        '<pattern id="fl2" width="30" height="20" patternUnits="userSpaceOnUse"><rect width="30" height="20" fill="#8c7a58"/><rect x="1" y="1" width="13" height="8" rx="2" fill="#a2916b"/><rect x="16" y="1" width="13" height="8" rx="2" fill="#9a8962"/><rect x="8" y="11" width="13" height="8" rx="2" fill="#a2916b"/></pattern></defs>';
+      o += '<rect x="-20" y="-90" width="640" height="480" fill="#241c33"/>';
+      for (var k = 0; k < 40; k++) o += '<circle cx="' + ((k * 97) % 640 - 20) + '" cy="' + ((k * 61) % 480 - 90) + '" r="' + (1 + (k % 3) * .6) + '" fill="#cdbcff" opacity="' + (.25 + (k % 4) * .12) + '"/>';
+      o += '<g transform="translate(300 150) rotate(140)"><rect x="196" y="-34" width="104" height="68" fill="url(#fl2)" stroke="#5b4d36" stroke-width="3"/><path d="M226 -34 V34 M258 -34 V34 M196 0 H300" stroke="#6d5d42" stroke-width="1.5" opacity=".7"/></g>';
+      o += '<circle cx="300" cy="150" r="232" fill="#8a7248"/><circle cx="300" cy="150" r="226" fill="url(#an)"/><circle cx="300" cy="150" r="226" fill="none" stroke="#6a5733" stroke-width="3"/><circle cx="300" cy="150" r="212" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 9" opacity=".45"/>';
+      for (var j = 0; j < 40; j++) { var a = j * 2.7, r = 100 + (j * 37 % 110); o += '<path d="M' + (300 + Math.cos(a) * r).toFixed(0) + ' ' + (150 + Math.sin(a) * r).toFixed(0) + ' h14" stroke="#b8a070" stroke-width="1.5" opacity=".5"/>'; }
+      o += '<circle cx="300" cy="150" r="92" fill="#7c6a46"/><circle cx="300" cy="150" r="88" fill="#a08c60" stroke="#4d4129" stroke-width="2"/><circle cx="300" cy="150" r="79" fill="none" stroke="#5f9e86" stroke-width="7" opacity=".85"/><circle cx="300" cy="150" r="79" fill="none" stroke="#c5ead8" stroke-width="1.5" stroke-dasharray="4 8"/>';
+      o += '<circle cx="300" cy="150" r="70" fill="url(#ag)" stroke="#2a1f4a" stroke-width="2"/><circle cx="300" cy="150" r="42" fill="none" stroke="#9d86d8" stroke-width="1.2" opacity=".5"/>';
+      o += '<g transform="translate(300 150) rotate(140)"><text x="244" y="5" text-anchor="middle" font-size="12" font-weight="700" fill="#f3e6c0" stroke="#3a2f1c" stroke-width="3" paint-order="stroke" letter-spacing="2">RAMP</text></g>';
+      o += '<circle cx="' + (300 + Math.cos(2.443) * 196).toFixed(0) + '" cy="' + (150 + Math.sin(2.443) * 196).toFixed(0) + '" r="38" fill="none" stroke="#ffe08a" stroke-width="2" stroke-dasharray="5 6" opacity=".75"/>';
+      return o;
+    }
     function hyjalRing() {
       var o = '<defs><pattern id="cob" width="34" height="22" patternUnits="userSpaceOnUse"><rect width="34" height="22" fill="#6b5a40"/>' +
         '<rect x="1" y="1" width="15" height="9" rx="3" fill="#85734f"/><rect x="18" y="1" width="15" height="9" rx="3" fill="#7a6847"/>' +
@@ -245,7 +260,7 @@
         '<image href="' + MAPURL + '" x="' + tl.x + '" y="' + tl.y + '" width="' + mW * MPz.k + '" height="' + mH * MPz.k + '" preserveAspectRatio="none" clip-path="url(#mapclip)"/>' +
         '<rect x="' + rg.x + '" y="' + rg.y + '" width="' + (MPz.reg[2] - MPz.reg[0]) * MPz.k + '" height="' + (MPz.reg[3] - MPz.reg[1]) * MPz.k + '" fill="none" stroke="' + GOLD + '" stroke-width="2"/>';
     }
-    if (b.bg) s += (b.bg === 'bog' ? bogArena() : b.bg === 'crypt' ? cryptArena() : hyjalRing());
+    if (b.bg) s += (b.bg === 'anara' ? anaraArena() : b.bg === 'bog' ? bogArena() : b.bg === 'crypt' ? cryptArena() : hyjalRing());
     if (b.wall) s += '<rect x="' + (b.wall - 14) + '" y="-40" width="14" height="400" fill="#26343f"/><line x1="' + b.wall + '" y1="-40" x2="' + b.wall + '" y2="360" stroke="#5b7384" stroke-width="2"/>';
     s += '<g id="puddles"></g><g id="crys"></g><g id="route"></g>';
     (b.rings || []).forEach(function (r) {
@@ -405,10 +420,16 @@
       var a = el.animate(kf, o); a.onfinish = function () { if (el.parentNode) el.parentNode.removeChild(el); }; return a;
     }
     function later(fn, ms) { timers.push(setTimeout(fn, reduce ? 0 : ms)); }
-    function fxClear() { timers.forEach(clearTimeout); timers = []; FX.innerHTML = ''; }
+    var starN = 0, pushN = 0;
+    function fxClear() { timers.forEach(clearTimeout); timers = []; FX.innerHTML = ''; starN = 0; pushN = 0; }
     function nonTank() { return units.filter(function (u) { return u.k !== 'tank'; }); }
     function tgt() { var a = nonTank(); return a[Math.floor(Math.random() * a.length)]; }
     function pickN(n) { var a = nonTank().slice(), o = []; while (n-- && a.length) o.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return o; }
+    function rotRaid(deg) {
+      var a = deg * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+      units.forEach(function (u) { if (u.k === 'tank') return; var dx = u.x - bs.x, dy = u.y - bs.y; u.tx = bs.x + dx * c - dy * sn; u.ty = bs.y + dx * sn + dy * c; });
+      tween();
+    }
     function mp(id) { var m = mobs[id]; return m && m.vis ? m : bs; }
     function tx(x, y, str, col) {
       var t = E('text', { x: x, y: y, fill: col || '#fff', 'font-size': 14, 'font-weight': 700, 'text-anchor': 'middle', stroke: '#000', 'stroke-width': 3, 'paint-order': 'stroke' });
@@ -773,8 +794,49 @@
         else if (k === 'pull') { for (var j = 0; j < 3; j++) (function (j) { later(function () { go(E('circle', { cx: bs.x, cy: bs.y, r: R6, fill: 'none', stroke: col, 'stroke-width': 3 }), [{ transform: 'scale(1)', opacity: .8 }, { transform: 'scale(.12)', opacity: 0 }], { duration: 1500 }); }, j * 450); })(j); lbl(bs.x, bs.y - 40, s.t); }
         else if (k === 'line') { var lp = pickN(s.n || 1); fire(lp); lp.forEach(function (u, i) { later(function () { var pl = E('polyline', { points: zig(bs.x, bs.y, u.x, u.y), fill: 'none', stroke: col, 'stroke-width': 3 }); go(pl, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 }); pulseRing(u.x, u.y, 4, 26, col, 'none', 600); }, i * 350); }); lbl(bs.x, bs.y - 40, s.t); }
         else if (k === 'fear') { nonTank().forEach(function (u) { pulseRing(u.x, u.y, 4, 24, col, 'none', 800); }); lbl(bs.x, bs.y - 40, s.t); }
+        else if (k === 'drop') {
+          var dpk = pickN(s.n || 2); fire(dpk);
+          dpk.forEach(function (u, i) {
+            var si = starN++, sa = [152, 128, 172, 108][si % 4] * Math.PI / 180, sx = bs.x + Math.cos(sa) * 196, sy2 = bs.y + Math.sin(sa) * 196, t0 = i * 3100;
+            later(function () {
+              pulseRing(u.x, u.y, 4, 30, col, 'none', 800); lbl(u.x, u.y - 24, s.t);
+              var tok = E('circle', { cx: u.x, cy: u.y, r: 16, fill: col + '55', stroke: col, 'stroke-width': 3 });
+              tok.animate([{ transform: 'translate(0px,0px)' }, { transform: 'translate(' + (sx - u.x) + 'px,' + (sy2 - u.y) + 'px)' }], { duration: reduce ? 1 : 1300, delay: reduce ? 0 : 300, fill: 'both', easing: 'ease-in-out' });
+              later(function () {
+                var hl = units.filter(function (q) { return q.k === 'heal'; })[0];
+                if (hl) { var bm = E('line', { x1: hl.x, y1: hl.y, x2: sx, y2: sy2, stroke: '#8fd3ff', 'stroke-width': 3 }); go(bm, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 }); }
+                if (tok.parentNode) tok.parentNode.removeChild(tok);
+                var st = E('g', {}); mk('circle', { cx: sx, cy: sy2, r: 46, fill: col + '30', stroke: col, 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }, st);
+                var tt = mk('text', { x: sx, y: sy2 + 9, 'text-anchor': 'middle', 'font-size': 28, fill: col, stroke: '#000', 'stroke-width': 1 }, st); tt.textContent = '\u2605';
+                st.animate([{ transform: 'scale(.92)' }, { transform: 'scale(1.08)' }, { transform: 'scale(.92)' }], { duration: 1300, iterations: Infinity });
+                lbl(sx, sy2 - 52, 'STAR: stay away');
+              }, 1800);
+              later(function () { rotRaid(-34); lbl(bs.x, bs.y - 64, 'Raid slides counter-clockwise'); }, 2600);
+            }, t0);
+          });
+        }
+        else if (k === 'fall') {
+          var cen = function (a) { if (!a.length) return [bs.x, bs.y + 100]; var sx2 = 0, sy3 = 0; a.forEach(function (q) { sx2 += q.x; sy3 += q.y; }); return [sx2 / a.length, sy3 / a.length]; };
+          var cs = [cen(units.filter(function (q) { return q.k === 'melee'; })), cen(units.filter(function (q) { return q.k === 'range' || q.k === 'heal'; }))];
+          cs.forEach(function (c) { go(E('circle', { cx: c[0], cy: c[1], r: 44, fill: 'rgba(255,255,255,.08)', stroke: '#fff', 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }), [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 2700 }); lbl(c[0], c[1] - 50, 'Starfall lands here'); });
+          fire();
+          if (!s.stay) later(function () { rotRaid(-42); lbl(bs.x, bs.y - 64, 'Both stacks move together'); }, 900);
+          later(function () {
+            cs.forEach(function (c) { flash(c[0], c[1], 44, '#fff', 900); pulseRing(c[0], c[1], 6, 48, '#fff', 'rgba(255,255,255,.3)', 800); });
+            if (s.stay) { nonTank().forEach(function (q) { cs.forEach(function (c) { if (Math.hypot(q.x - c[0], q.y - c[1]) < 48) pulseRing(q.x, q.y, 4, 28, RED2, 'rgba(255,90,90,.35)', 1300); }); }); rise(tx(bs.x, bs.y - 84, 'FAIL: stood still', RED2), 2600); }
+            else rise(tx(bs.x, bs.y - 84, 'Clean: empty ground', GRN), 2600);
+          }, 2100);
+        }
+        else if (k === 'push') {
+          var pn = ++pushN, o0 = units.map(function (q) { return [q.x, q.y]; });
+          pulseRing(bs.x, bs.y, 20, 250, col, 'none', 900); lbl(bs.x, bs.y - 50, 'Push ' + pn + '/3');
+          units.forEach(function (q) { if (q.k === 'tank') return; var d = Math.hypot(q.x - bs.x, q.y - bs.y) || 1; q.tx = q.x + (q.x - bs.x) / d * 55; q.ty = q.y + (q.y - bs.y) / d * 55; });
+          tween();
+          later(function () { units.forEach(function (q, i) { if (q.k !== 'tank') { q.tx = o0[i][0]; q.ty = o0[i][1]; } }); tween(); }, 1200);
+          fire();
+        }
         else { pulseRing(bs.x, bs.y, 10, 60, col, 'none', 800); lbl(bs.x, bs.y - 40, s.t); }
-        if (['marks', 'pool', 'line'].indexOf(k) < 0) fire();
+        if (['marks', 'pool', 'line', 'drop', 'fall', 'push'].indexOf(k) < 0) fire();
       };
     }
     if (b.fxspec) for (var fk in b.fxspec) F[fk] = gen(b.fxspec[fk]);
