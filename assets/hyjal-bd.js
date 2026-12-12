@@ -10,6 +10,7 @@
   var C = function (L, t, col) { return { k: 'cone', L: L, t: t, col: col || ORG, okt: 'Only the tank hit' }; };
   var A = function (n, e, t, ic) { return { k: 'adds', n: n, e: e, t: t, col: GOLD, ic: ic }; };
   var DROP = function (n, col, t) { return { k: 'drop', n: n, col: col, t: t }; };
+  var VDROP = function (n, col, t) { return { k: 'drop', n: n, col: col, t: t, vd: true }; };
   var FALL = function (stay) { return { k: 'fall', stay: stay, col: '#fff', t: 'Starfall' }; };
   var PUSH = function (t) { return { k: 'push', col: WHT, t: t }; };
   var BEAR = function () { return { k: 'bear', col: '#6bd08a', t: "Heal Ala'ro" }; };
@@ -97,40 +98,40 @@
      { n: 'Ricochet', t: 'Ranged spread for Ricochet (2s cast). Walk out of Rain of Arrows at once. Arrows stay a while.', m: 's', mobs: { bird: [60, 10] }, fx: [[2, 0], [3, 2600]], active: [2, 3] },
      { n: 'Bird lands', t: 'About 75%: the Stormwraith lands. Off-tank holds it right next to her. Elune\'s Grace on her? Hit the bird.', mobs: { bird: [356, 120] }, tk: [null, [392, 104]], fx: [[0, 0]], active: [0] },
      { n: 'Mounted', t: 'About 50%: she rides the bird. One target now. Group up, cleave and burn. One tank holds, one stands ready.', fx: [[4, 0]], active: [4] }] },
-   anara: { specs: [DROP(2, '#bfe3ff', 'Lunar Mark'), DROP(2, '#b58cf0', 'Umbral Mark'), PUSH('Lunar Cascade'), FALL(false), CST(PULL(35, 'SINGULARITY: RUN', PUR), 2000), TXT('Absorbs physical only', WHT), FALL(true)],
+   anara: { specs: [DROP(2, '#bfe3ff', 'Lunar Mark'), VDROP(2, '#b58cf0', 'Umbral Mark'), PUSH('Lunar Cascade'), FALL(false), CST(PULL(35, 'SINGULARITY: RUN', PUR), 2000), TXT('Absorbs physical only', WHT), FALL(true)],
     gabs: true,
-    gmodes: { a1: { melee: [72, 134], heal: [92, 152], range: [56, 182] }, a2: { melee: [4, 134], heal: [24, 152], range: [-12, 182] }, a3: { melee: [-38, 134], heal: [-18, 152], range: [-54, 182] }, a4: { melee: [-106, 134], heal: [-86, 152], range: [-122, 182] } },
+    gmodes: (function () { var o = {}; [['a1', 72], ['a2', 4], ['a2b', -20], ['a3', -38], ['a4', -106], ['a5', -130]].forEach(function (q) { o[q[0]] = { melee: [q[1], 134], heal: [q[1] + 20, 152], range: [q[1] - 16, 182] }; }); return o; })(),
     tl: (function () {
-      var W = function (sp, sy) { sp.sy = sy; return sp; }, MS = [['mark', 'Running to the ramp!', 100], ['heal', 'In position. Dispelling! Got you bro!', 2000]];
+      var W = function (sp, sy) { sp.sy = sy; return sp; }, MS = [['mark', 'Lunar Mark! Running to the ramp', 100], ['heal', 'In position. Dispelling! Got you bro!', 2000]], MV = [['mark', 'Umbral Mark! Running 20 yds out', 100], ['heal', 'In position. Dispelling! Got you bro!', 2000]];
       var RG = function (a, o) { var r = a * Math.PI / 180, c = Math.cos(r), n = Math.sin(r), r2 = (a + 38) * Math.PI / 180; o.bx = Math.round(300 + c * 80); o.by = Math.round(150 + n * 80); o.tk = [[Math.round(300 + c * 40), Math.round(150 + n * 40)], [Math.round(300 + Math.cos(r2) * 52), Math.round(150 + Math.sin(r2) * 52)]]; return o; };
       return {
         dur: 92, markers: [
-          { n: 'Umbral Mark', at: 0, t: 'Marked: run to the edge, first at the ramp. Dispel only once they are there. Each star goes one spot counter-clockwise.' },
+          { n: 'Lunar Mark', at: 0, t: 'Lunar Mark: run to the edge, first at the ramp. Dispel only once they are there. Each star goes one spot counter-clockwise.' },
           { n: 'Starfall', at: 22, t: 'Starfall (2.5s cast) lands where you stand. The tank walks her counter-clockwise on the inner ring; everyone steps with her.' },
           { n: 'Cascade', at: 38, t: 'She moves to the middle for Lunar Cascade: three pushes. Do not get pushed into a star. Then phase 2.' },
-          { n: 'Lunar Mark', at: 50, t: 'Phase 2: Lunar Mark. Same plan. Old stars stay. New stars keep going counter-clockwise.' },
+          { n: 'Umbral Mark', at: 50, t: 'Phase 2: Umbral Mark. Run 20 yds from everyone, dispel at the edge. The void pulls you in: never walk back through one.' },
           { n: 'Singularity', at: 78, t: 'Singularity (2s cast) forms where she stands. Run the moment the cast starts. Anyone pulled in dies.' }],
-        phases: [RG(72, { from: 0, gm: 'a1' }), RG(4, { from: 14, gm: 'a2', bmove: 'Tank walks her counter-clockwise' }), { from: 37, gm: 'a2', bx: 300, by: 150, tk: [[338, 150], [300, 112]], bmove: 'She moves to the middle' }, RG(-38, { from: 48, gm: 'a3', bmove: 'Back on the ring: keep going' }), RG(-106, { from: 72, gm: 'a4', bmove: 'Counter-clockwise again' })],
+        phases: [RG(72, { from: 0, gm: 'a1' }), RG(4, { from: 11, gm: 'a2', bmove: 'Tank walks her counter-clockwise' }), RG(-20, { from: 23, gm: 'a2b', bmove: 'Starfall: everyone steps on' }), { from: 37, gm: 'a2b', bx: 300, by: 150, tk: [[338, 150], [300, 112]], bmove: 'She moves to the middle' }, RG(-38, { from: 48, gm: 'a3', bmove: 'Back on the ring: keep going' }), RG(-106, { from: 59, gm: 'a4', bmove: 'Counter-clockwise again' }), RG(-130, { from: 69, gm: 'a5', bmove: 'Starfall: step on' })],
         events: [
-          { t: 3, fx: W(DROP(2, '#b58cf0', 'Umbral Mark'), MS) },
-          { t: 12, fx: W(DROP(2, '#b58cf0', 'Umbral Mark'), MS) },
-          { t: 18, fx: W(CST(T('Umbral Fire', PUR, true), 1500), [['tank', 'Fire on me! Walking out!', 300], ['otank', 'Taunted!', 1300]]) },
+          { t: 3, fx: W(DROP(2, '#bfe3ff', 'Lunar Mark'), MS) },
+          { t: 12, fx: W(DROP(2, '#bfe3ff', 'Lunar Mark'), MS) },
+          { t: 18, fx: W(CST(T('Lunar Fire', '#bfe3ff', true), 1500), [['tank', 'Fire on me! Walking out!', 300], ['otank', 'Taunted!', 1300]]) },
           { t: 22, fx: W(FALL(false), [['melee', 'Moving together!', 900], ['range', 'Moving together!', 900]]) },
           { t: 40, fx: PUSH('Lunar Cascade') }, { t: 42, fx: PUSH('Lunar Cascade') }, { t: 44, fx: PUSH('Lunar Cascade') },
           { t: 46, say: ['heal', 'Raid heals!'] },
-          { t: 51, fx: W(DROP(2, '#bfe3ff', 'Lunar Mark'), MS) },
-          { t: 57, fx: W(CST(T('Lunar Fire', '#bfe3ff', true), 1500), [['tank', 'Fire on me! Walking out!', 300], ['otank', 'Taunted!', 1300]]) },
-          { t: 61, fx: W(DROP(2, '#bfe3ff', 'Lunar Mark'), MS) },
+          { t: 51, fx: W(VDROP(2, '#b58cf0', 'Umbral Mark'), MV) },
+          { t: 57, fx: W(CST(T('Umbral Fire', PUR, true), 1500), [['tank', 'Fire on me! Walking out!', 300], ['otank', 'Taunted!', 1300]]) },
+          { t: 61, fx: W(VDROP(2, '#b58cf0', 'Umbral Mark'), MV) },
           { t: 68, fx: W(FALL(false), [['melee', 'Moving together!', 900], ['range', 'Moving together!', 900]]) },
           { t: 79, fx: W(PULL(35, 'SINGULARITY: RUN', PUR), [['range', 'RUN!', 300], ['melee', 'RUN!', 350], ['heal', 'RUN!', 400]]) }]
       };
     })(),
     steps: [
-     { n: 'Umbral Mark', t: 'Marked: run to the edge, first at the ramp. Dispel only once they are there. Each star goes one spot counter-clockwise.', gm: 'a1', fx: [[1, 0]], active: [1], dur: 9000 },
+     { n: 'Lunar Mark', t: 'Lunar Mark: run to the edge, first at the ramp. Dispel only once they are there. Each star goes one spot counter-clockwise.', gm: 'a1', fx: [[0, 0]], active: [0], dur: 9000 },
      { n: 'Starfall \u2716', t: 'WRONG: standing still. Starfall lands on the spot you were in. Stars stay.', gm: 'a2', fx: [[6, 0]], active: [3], dur: 5000 },
      { n: 'Starfall \u2714', t: 'RIGHT: melee stack and ranged stack move together. Starfall hits empty ground.', gm: 'a2', fx: [[3, 0]], active: [3], dur: 5000 },
      { n: 'Cascade', t: 'Lunar Cascade pushes everyone back. After the third push: phase 2.', gm: 'a3', fx: [[2, 0], [2, 2000], [2, 4000]], active: [2], dur: 7000 },
-     { n: 'Lunar Mark', t: 'Phase 2: Lunar Mark. Same plan. Old stars stay. New stars keep going counter-clockwise.', gm: 'a3', fx: [[0, 0]], active: [0], dur: 9000 },
+     { n: 'Umbral Mark', t: 'Phase 2: Umbral Mark. Run 20 yds out, dispel at the edge. The void pulls you in.', gm: 'a3', fx: [[1, 0]], active: [1], dur: 9000 },
      { n: 'Singularity', t: 'Run the moment it starts. Anyone pulled in dies.', gm: 'a4', fx: [[4, 0]], active: [4] }] },
 
    minderel: { specs: [R(8, '#7ee0ff', 'Frozen +25% Fire'), M(2, 0, 'Moonfire', WHT), BEAR(), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), CYC(), BEAM([200, 142]), RAGE([400, 142]), T('Faerie Fire', ORG, true),

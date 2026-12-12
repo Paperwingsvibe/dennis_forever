@@ -485,7 +485,9 @@
     function pickN(n) { var a = nonTank().slice(), o = []; while (n-- && a.length) o.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return o; }
     function rotRaid(deg) {
       var a = deg * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
-      units.forEach(function (u) { if (u.k === 'tank') return; var dx = u.x - bs.x, dy = u.y - bs.y; u.tx = bs.x + dx * c - dy * sn; u.ty = bs.y + dx * sn + dy * c; });
+      var cx = b.gabs ? BX : bs.x, cy = b.gabs ? BY : bs.y;
+      units.forEach(function (u) { if (u.k === 'tank' && !b.gabs) return; var dx = u.x - cx, dy = u.y - cy; u.tx = cx + dx * c - dy * sn; u.ty = cy + dx * sn + dy * c; });
+      if (b.gabs && Math.hypot(bs.x - cx, bs.y - cy) > 10) { var bx0 = bs.x - cx, by0 = bs.y - cy; bs.tx = cx + bx0 * c - by0 * sn; bs.ty = cy + bx0 * sn + by0 * c; }
       tween();
     }
     function flee(x0, y0, d, hold, pred) {
@@ -922,11 +924,12 @@
                 if (hl) { var bm = E('line', { x1: hl.x, y1: hl.y, x2: sx, y2: sy2, stroke: '#8fd3ff', 'stroke-width': 3 }); go(bm, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 }); }
                 if (tok.parentNode) tok.parentNode.removeChild(tok);
                 var st = keepEl(mk('g', {}, PERS), 'star'); mk('circle', { cx: sx, cy: sy2, r: 46, fill: col + '30', stroke: col, 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }, st);
-                var tt = mk('text', { x: sx, y: sy2 + 9, 'text-anchor': 'middle', 'font-size': 28, fill: col, stroke: '#000', 'stroke-width': 1 }, st); tt.textContent = '\u2605';
+                if (s.vd) { mk('circle', { cx: sx, cy: sy2, r: 15, fill: '#120a24', stroke: col, 'stroke-width': 3 }, st); mk('circle', { cx: sx, cy: sy2, r: 7, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, st); }
+                else { var tt = mk('text', { x: sx, y: sy2 + 9, 'text-anchor': 'middle', 'font-size': 28, fill: col, stroke: '#000', 'stroke-width': 1 }, st); tt.textContent = '\u2605'; }
                 st.style.transformBox = 'fill-box'; st.style.transformOrigin = 'center'; st.animate([{ transform: 'scale(.92)' }, { transform: 'scale(1.08)' }, { transform: 'scale(.92)' }], { duration: 1300, iterations: Infinity });
-                lbl(sx, sy2 - 52, 'STAR: stay away');
+                lbl(sx, sy2 - 52, s.vd ? 'VOID: pulls you in' : 'STAR: stay away');
               }, 1800);
-              later(function () { rotRaid(-34); lbl(bs.x, bs.y - 64, 'Raid slides counter-clockwise'); }, 2600);
+              if (!b.tl) later(function () { rotRaid(-34); lbl(bs.x, bs.y - 64, 'Raid slides counter-clockwise'); }, 2600);
             }, t0);
           });
         }
@@ -935,7 +938,7 @@
           var cs = [cen(units.filter(function (q) { return q.k === 'melee'; })), cen(units.filter(function (q) { return q.k === 'range' || q.k === 'heal'; }))];
           cs.forEach(function (c) { go(E('circle', { cx: c[0], cy: c[1], r: 44, fill: 'rgba(255,255,255,.08)', stroke: '#fff', 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }), [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 2700 }); lbl(c[0], c[1] - 50, 'Starfall lands here'); });
           fire();
-          if (!s.stay) later(function () { rotRaid(-42); lbl(bs.x, bs.y - 64, 'Both stacks move together'); }, 900);
+          if (!s.stay && !b.tl) later(function () { rotRaid(-42); lbl(bs.x, bs.y - 64, 'Both stacks move together'); }, 900);
           later(function () {
             cs.forEach(function (c) { flash(c[0], c[1], 44, '#fff', 900); pulseRing(c[0], c[1], 6, 48, '#fff', 'rgba(255,255,255,.3)', 800); });
             if (s.stay) { nonTank().forEach(function (q) { cs.forEach(function (c) { if (Math.hypot(q.x - c[0], q.y - c[1]) < 48) pulseRing(q.x, q.y, 4, 28, RED2, 'rgba(255,90,90,.35)', 1300); }); }); rise(tx(bs.x, bs.y - 84, 'FAIL: stood still', RED2), 2600); }
