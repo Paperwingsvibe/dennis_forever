@@ -5,7 +5,7 @@
   var ICON = 'https://wow.zamimg.com/images/wow/icons/large/';
   var RI = 'https://www.warcrafttavern.com/wp-content/uploads/2026/03/';
   var root = document.getElementById('root'), body = document.body;
-  Object.keys(D.bosses || {}).forEach(function (id) { var bb = D.bosses[id]; if (!bb.loot && window.HJL) bb.loot = window.HJL[id]; if (!bb.yt && window.HJY) bb.yt = window.HJY[id]; });
+  Object.keys(D.bosses || {}).forEach(function (id) { var bb = D.bosses[id]; if (!bb.loot && window.HJL) bb.loot = window.HJL[id]; if (!bb.yt && window.HJY) bb.yt = window.HJY[id]; if (!bb.cons && window.CONS) bb.cons = window.CONS[id]; });
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var GOLD = '#e0b64a';
 
@@ -44,6 +44,11 @@
     return '<h2 style="margin-top:8px">Loot</h2><div class="loot">' + b.loot.map(function (i) {
       return '<div class="lr"><a class="lt" href="https://www.wowhead.com/forever/item=' + i[1] + '" target="_blank" rel="noopener" data-wowhead="item=' + i[1] + '&amp;domain=forever">' + i[0] + '</a><span class="ls">' + i[2] + (i[3] > 65 ? ' · ilvl ' + i[3] : '') + '</span></div>';
     }).join('') + '</div><p class="sm" style="margin:4px 0 0">Drops still being discovered.</p>';
+  }
+  function consHTML(b) {
+    if (!b.cons || !b.cons.length) return '';
+    return '<h3 style="margin-top:14px">Situational consumables</h3><div class="loot cons">' + b.cons.map(function (i) {
+      return '<div class="lr"><a class="lt" href="https://www.wowhead.com/forever/item=' + i[1] + '" target="_blank" rel="noopener" data-wowhead="item=' + i[1] + '&amp;domain=forever">' + i[0] + '</a><span class="ls">' + i[2] + '</span></div>'; }).join('') + '</div>';
   }
   function ytHTML(b) {
     return '';
@@ -150,12 +155,14 @@
       melee: '<line x1="-6" y1="6" x2="7" y2="-7" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="-7" y1="-1" x2="-1" y2="5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',
       range: '<path d="M-3,-8Q8,0 -3,8" stroke="#fff" stroke-width="2.2" fill="none"/><line x1="-3" y1="-8" x2="-3" y2="8" stroke="#fff" stroke-width="1.2"/><line x1="-7" y1="0" x2="7" y2="0" stroke="#fff" stroke-width="1.5"/>'
     };
-    var heads = [['overview', 'Overview'], ['todo', 'What to do'], ['tank', 'Tank'], ['healer', 'Healer'], ['melee', 'Melee DPS'], ['ranged', 'Ranged DPS'], ['cheat', 'Cheat sheet']];
+    var heads = [['overview', 'Overview'], ['todo', 'What to do'], ['tank', 'Tank'], ['healer', 'Healer'], ['melee', 'Melee DPS'], ['ranged', 'Ranged DPS'], ['cons', 'Consumables'], ['cheat', 'Cheat sheet']];
+    if (!b.cons) heads = heads.filter(function (h) { return h[0] !== 'cons'; });
     if (!b.roles) heads = heads.filter(function (h) { return ['tank', 'healer', 'melee', 'ranged'].indexOf(h[0]) < 0; });
     var roleIcon = { tank: 'tank-role-icon.webp', healer: 'healer-role-icon.webp', melee: 'dps-role-icon.webp', ranged: 'dps-role-icon.webp' };
     var panes = {
       overview: b.overview.map(function (p) { return '<p>' + p + '</p>'; }).join(''),
       todo: b.roles ? '<p>Everyone:</p>' + ul(b.todo) + '<p style="margin-top:.8em">Pick your role above for the rest.</p>' : ul(b.todo),
+      cons: consHTML(b).replace(/<h3[^>]*>.*?<\/h3>/, '<h3>Situational consumables</h3>'),
       cheat: '<dl>' + b.cheat.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>'
     };
     b.roles && ['tank', 'healer', 'melee', 'ranged'].forEach(function (k) {
@@ -199,8 +206,7 @@
     root.innerHTML =
       '<div class="app hasbl">' + bl(b.id) +
       (b.flat
-        ? '<aside class="toc" aria-label="Fight notes"><div class="flat"><h3>Overview</h3><p class="lead">' + (b.lead || b.gist) + '</p><h3>What to do</h3>' + ul(b.todo) + (b.cons ? '<h3 style="margin-top:14px">Consumables</h3><div class="loot cons">' + b.cons.map(function (i) {
-          return '<div class="lr"><a class="lt" href="https://www.wowhead.com/forever/item=' + i[1] + '" target="_blank" rel="noopener" data-wowhead="item=' + i[1] + '&amp;domain=forever">' + i[0] + '</a><span class="ls">' + i[2] + '</span></div>'; }).join('') + '</div>' : '') + '</div></aside>'
+        ? '<aside class="toc" aria-label="Fight notes"><div class="flat"><h3>Overview</h3><p class="lead">' + (b.lead || b.gist) + '</p><h3>What to do</h3>' + ul(b.todo) + consHTML(b) + '</div></aside>'
         : '<aside class="toc" aria-label="Contents"><nav>' + toc + '</nav><div class="panes">' + paneHTML + '</div></aside>') +
       '<main>' + tabs(b.id) +
       '<div class="top"><div class="tl">' + comp + '</div><h1>' + b.name + '</h1><div class="tr">' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div></div>' +
