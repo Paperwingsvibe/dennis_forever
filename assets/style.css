@@ -60,7 +60,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset
 .top{height:34px;margin:0 0 8px;display:flex;gap:6px 16px;align-items:baseline;justify-content:center;overflow:hidden}.top h1{font-size:1.5rem}.top span{color:var(--mute);font-size:.9rem}
 .bd.hl{border-color:var(--gold);color:#fff}
 .side-r .sm{margin:0 0 8px;color:var(--mute);font-size:.82rem}
+.dennis{position:fixed;left:16px;bottom:12px;display:flex;align-items:center;gap:8px;color:var(--mute);text-decoration:none;font:700 .95rem "Source Sans 3",sans-serif;z-index:5}
+.dennis img{height:60px;width:auto}
+.dennis:hover{color:var(--ice)}
 @media(max-width:1100px){
+ .dennis{position:static;margin:14px 0}
  body{overflow:auto}
  .app{height:auto;display:flex;flex-direction:column;padding:0 12px}
  aside,main{height:auto}

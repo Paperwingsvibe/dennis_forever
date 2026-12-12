@@ -10,7 +10,8 @@ window.BD = (function () {
     id: 'chillhowl', n: 1, file: 'chillhowl.html', name: 'Chillhowl', short: 'Chillhowl',
     img: 'assets/yeti.png', e: '❄️', col: '#10202c',
     pos: [0.3125, 0.4734],
-    meta: '10 players: 2 tanks, 2 healers, 6 damage', time: '3 to 5 minutes',
+    kind: 'Beast (yeti)', area: '',
+    meta: '2 tanks, 2 healers, 6 damage', time: '3 to 5 minutes',
     gist: 'Tank swaps on Bitter Cold. Run out of Frigid Squall.',
     desc: 'Chillhowl, Barrow Deeps boss 1: tank swaps on Bitter Cold, spread 5 yards, run out of Frigid Squall.',
     overview: [
@@ -60,7 +61,8 @@ window.BD = (function () {
     id: 'tangleclaw', n: 2, file: 'elder-tangleclaw.html', name: 'Elder Tangleclaw', short: 'Tangleclaw',
     e: '🐻', col: '#2a1c10',
     pos: [0.3897, 0.7633],
-    meta: '10 players: 1 tank, 2 healers, 7 damage', time: '',
+    kind: 'Humanoid (furbolg)', area: '',
+    meta: '1 tank, 2 healers, 7 damage', time: '',
     gist: 'Kill the totems in order: Fire, Wind, Water, Earth.',
     desc: 'Elder Tangleclaw, Barrow Deeps boss 2: kill the totems in order, spread for Chain Lightning, break the bubbles.',
     overview: [
@@ -109,7 +111,8 @@ window.BD = (function () {
     id: 'khalith', n: 3, file: 'khalith.html', name: 'Khalith the Dreadspinner', short: 'Khalith',
     e: '🕷️', col: '#140a1a',
     pos: [0.3241, 0.2241],
-    meta: '10 players: 1 tank, 2 healers, 7 damage', time: '',
+    kind: 'Beast (spider)', area: '',
+    meta: '1 tank, 2 healers, 7 damage', time: '',
     gist: 'Keep Khalith slowed. Cleanse the poison.',
     desc: 'Khalith the Dreadspinner, Barrow Deeps boss 3: tank Arrax, keep Khalith slowed, cleanse Ruinous Blight.',
     overview: [
@@ -155,7 +158,8 @@ window.BD = (function () {
     id: 'well', n: 4, file: 'well-of-sorrow.html', name: 'Well of Sorrow', short: 'Well of Sorrow',
     e: '💧', col: '#0a2236',
     pos: [0.8202, 0.2773],
-    meta: '10 players: 1 tank, 2 healers, 7 damage', time: '4 minute enrage',
+    kind: 'Elemental (water)', area: '',
+    meta: '1 tank, 2 healers, 7 damage', time: '4 minute enrage',
     gist: 'A damage race: kill it before the 4-minute enrage.',
     desc: 'Well of Sorrow, Barrow Deeps boss 4: a 4-minute damage race. Spread, manage Power Overwhelming, clear in pools.',
     overview: [
@@ -202,7 +206,8 @@ window.BD = (function () {
     id: 'amethrax', n: 5, file: 'amethrax.html', name: 'Amethrax', short: 'Amethrax',
     e: '💎', col: '#241236',
     pos: [0.5015, 0.4968],
-    meta: '10 players: 2 tanks, 2 healers, 6 damage', time: '',
+    kind: 'Giant (crystal)', area: '',
+    meta: '2 tanks, 2 healers, 6 damage', time: '',
     gist: 'Tank swaps on Crystal Breaker. Walk away from the crystals.',
     desc: 'Amethrax, Barrow Deeps boss 5: tank swaps on Crystal Breaker, plan cooldowns for Geode Pulse.',
     overview: [

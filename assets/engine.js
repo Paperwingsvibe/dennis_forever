@@ -28,6 +28,13 @@
     return '<nav class="raidnav" aria-label="Bosses">' + o.join('') + '</nav>';
   }
 
+  var BADGE = '<a class="dennis" href="index.html" title="Barrow Deeps home"><img src="assets/dennis.png" alt=""><span>&lt;The DENNIS System&gt;</span></a>';
+  /* drop a file at assets/portraits/<boss id>.png and it is used automatically */
+  function portrait(b, cb) {
+    var src = b.img || 'assets/portraits/' + b.id + '.png', im = new Image();
+    im.onload = function () { cb(src); }; im.src = src;
+  }
+
   /* ================================================================ splash */
   function splash() {
     var all = D.order.map(function (id) { var b = D.bosses[id]; return { id: id, n: b.n, name: b.name, e: b.e, img: b.img, pos: b.pos, file: b.file, gist: b.gist }; })
@@ -51,15 +58,23 @@
       '<div class="app map">' +
       '<aside class="toc" aria-label="Bosses"><nav>' + badges + '</nav><div class="panes" id="pane">' + ovHTML + '</div></aside>' +
       '<main>' + tabs('home') +
-      '<div class="top"><h1>The Barrow Deeps</h1><span>10 players, level 60</span><span>8 bosses</span></div>' +
+      '<div class="top"><h1>The Barrow Deeps</h1><span>Level 60</span><span>8 bosses</span></div>' +
       '<div class="mapstage" id="mapstage" role="group" aria-label="Barrow Deeps map">' + pins + '</div>' +
       '<p class="mapnote">Click a boss. Dashed pins are behind the prison door; their spots are estimates.</p>' +
       '<textarea id="edit" hidden readonly></textarea></main>' +
       '<aside class="side-r" aria-label="Getting in"><h2>Getting in</h2>' +
       '<div class="info">' + D.entrances.map(function (e) { return '<p><b>' + e[0] + '</b><br>' + e[1] + '</p>'; }).join('') + '</div>' +
       '<h2 style="margin-top:6px">The prison door</h2><div class="info"><p>The last three bosses need the Brooch of the Wardens.</p>' +
-      '<ol style="margin:0;padding-left:1.2em">' + D.door.map(function (x) { return '<li style="margin:.35em 0">' + x + '</li>'; }).join('') + '</ol></div></aside></div>';
+      '<ol style="margin:0;padding-left:1.2em">' + D.door.map(function (x) { return '<li style="margin:.35em 0">' + x + '</li>'; }).join('') + '</ol></div></aside>' + BADGE + '</div>';
 
+    all.forEach(function (b) {
+      if (b.img || b.lock) return;
+      portrait(b, function (src) {
+        var pin = $('.pin[data-b="' + b.id + '"]'); if (!pin) return;
+        pin.insertAdjacentHTML('afterbegin', '<img src="' + src + '" alt="" width="32" height="32" style="border-radius:50%">');
+        pin.childNodes[1].nodeType === 3 && pin.removeChild(pin.childNodes[1]);
+      });
+    });
     var pane = $('#pane');
     function hl(id, on) {
       $$('[data-b="' + id + '"]').forEach(function (el) { el.classList.toggle('hl', on); });
@@ -140,19 +155,16 @@
       : '<circle r="27" fill="' + b.col + '" stroke="' + GOLD + '" stroke-width="3.5"/><text y="9" text-anchor="middle" font-size="26">' + b.e + '</text>';
     s += '</g><g id="players"></g><g id="fx"></g>';
 
-    var lg = [['tank', 'Tank (shield)'], ['heal', 'Healer (cross)'], ['melee', 'Melee (sword)'], ['range', 'Ranged (bow)']].map(function (r) {
-      return '<span><svg viewBox="-14 -14 28 28"><circle r="12" fill="' + RC[r[0]] + '" stroke="' + GOLD + '" stroke-width="2.5"/></svg>' + r[1] + '</span>';
-    }).join('');
 
     root.innerHTML =
       '<div class="app">' +
       '<aside class="toc" aria-label="Contents"><nav>' + toc + '</nav><div class="panes">' + paneHTML + '</div></aside>' +
       '<main>' + tabs(b.id) +
-      '<div class="top"><h1>' + b.name + '</h1><span>' + b.meta + '</span>' + (b.time ? '<span>' + b.time + '</span>' : '') + '</div>' +
-      '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="50 -30 500 375" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
-      '<div class="legend">' + lg + '</div><p id="stepText"></p></div>' +
+      '<div class="top"><h1>' + b.name + '</h1><span>' + b.meta + '</span>' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div>' +
+      '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="20 -60 560 420" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
+      '<p id="stepText"></p></div>' +
       '<ul class="steps" id="stepBtns"></ul></main>' +
-      '<aside class="side-r" aria-label="Abilities"><h2>Abilities</h2><p class="sm">Tap one to play it. The steps play theirs automatically.</p><div id="abils">' + abil + '</div></aside></div>';
+      '<aside class="side-r" aria-label="Abilities"><h2>Abilities</h2><p class="sm">Tap one to play it. The steps play theirs automatically.</p><div id="abils">' + abil + '</div></aside>' + BADGE + '</div>';
     loadIcons(root);
 
     /* contents */
@@ -165,6 +177,11 @@
     openPane('overview');
 
     /* arena state */
+    portrait(b, function (src) {
+      if (b.img) return;
+      var g = document.getElementById('boss');
+      g.innerHTML = '<image href="' + src + '" x="-28" y="-28" width="56" height="56" clip-path="url(#yc)"/><circle r="27" fill="none" stroke="' + GOLD + '" stroke-width="3.5"/>';
+    });
     var svg = $('#arenaSvg'), stage = $('#stage');
     function mk(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; }
     var P = $('#players'), LN = $('#lines'), MB = $('#mobs'), FX = $('#fx'), PUD = $('#puddles'), bossG = $('#boss');
