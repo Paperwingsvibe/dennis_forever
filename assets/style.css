@@ -162,3 +162,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset
 .abw{position:relative}
 .abw .sp{position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;border:1px solid #34566b;color:#9fd4ff;font:italic 700 .72rem Georgia,serif;display:flex;align-items:center;justify-content:center;text-decoration:none;background:#0a141c;opacity:.75}
 .abw .sp:hover{opacity:1;border-color:#9fd4ff}
+
+.bd{background:#1c2e3c;color:var(--text)}
+.bd:hover{background:#2c4660}
+.bd.kid{background:#162531}
+.bd.kid:hover{background:#2c4660}
+.bd.cur{background:var(--ice);color:#06101a}
+.dennis .dn{max-width:none}
+.dennis .nm{white-space:nowrap;font-size:1rem}
+.dennis .nm b{white-space:nowrap}
+.steps li.play{order:-1}
+.steps button[aria-pressed=true]{background:var(--ice);color:#06101a}

@@ -758,21 +758,25 @@
       tween();
       (st.fx || []).forEach(function (p) { later(function () { if (F[p[0]]) F[p[0]](); }, p[1] + 950); });
     }
+    var pli = document.createElement('li'), pb = document.createElement('button'), loop = 0;
+    pli.className = 'play'; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); pli.appendChild(pb); btns.appendChild(pli);
+    function stopCycle() { if (loop) clearTimeout(loop); loop = 0; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); }
+    function playCycle() {
+      stopCycle(); pb.textContent = 'Playing'; pb.setAttribute('aria-pressed', 'true'); show(0);
+      var tick = function () { loop = setTimeout(function () {
+        if (cur + 1 >= steps.length) { stopCycle(); return; }   /* plays once, no repeat */
+        show(cur + 1); tick();
+      }, steps[cur].dur || 5600); }; tick();
+    }
     steps.forEach(function (st, k) {
       var li = document.createElement('li'), bt = document.createElement('button');
       bt.textContent = (k + 1) + '. ' + st.n; bt.setAttribute('aria-pressed', 'false');
-      bt.addEventListener('click', function () { show(k); });
+      bt.addEventListener('click', function () { stopCycle(); show(k); });
       li.appendChild(bt); btns.appendChild(li);
     });
-    var pli = document.createElement('li'), pb = document.createElement('button'), loop = 0;
-    pli.className = 'play'; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); pli.appendChild(pb); btns.appendChild(pli);
-    pb.addEventListener('click', function () {
-      if (loop) { clearTimeout(loop); loop = 0; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); return; }
-      pb.textContent = 'Stop'; pb.setAttribute('aria-pressed', 'true'); show((cur + 1) % steps.length);
-      var tick = function () { loop = setTimeout(function () { show((cur + 1) % steps.length); tick(); }, steps[cur].dur || 5600); }; tick();
-    });
-    cards.forEach(function (c) { c.addEventListener('click', function () { fxClear(); mark([c.dataset.fx]); if (F[c.dataset.fx]) F[c.dataset.fx](); }); });
-    show(0);
+    pb.addEventListener('click', function () { if (loop) stopCycle(); else playCycle(); });
+    cards.forEach(function (c) { c.addEventListener('click', function () { stopCycle(); fxClear(); mark([c.dataset.fx]); if (F[c.dataset.fx]) F[c.dataset.fx](); }); });
+    playCycle();
   }
 
   if (body.dataset.page === 'splash') splash(); else bossPage(D.bosses[body.dataset.boss]);
