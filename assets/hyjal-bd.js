@@ -12,6 +12,12 @@
   var DROP = function (n, col, t) { return { k: 'drop', n: n, col: col, t: t }; };
   var FALL = function (stay) { return { k: 'fall', stay: stay, col: '#fff', t: 'Starfall' }; };
   var PUSH = function (t) { return { k: 'push', col: WHT, t: t }; };
+  var BEAR = function () { return { k: 'bear', col: '#6bd08a', t: "Heal Ala'ro" }; };
+  var BEAM = function (at) { return { k: 'beam', at: at, col: '#ffd36a', t: 'Lunar Beam' }; };
+  var RAGE = function (at) { return { k: 'rage', at: at, col: '#ffd36a', t: 'Lunar Rage' }; };
+  var CYC = function () { return { k: 'cyc', col: '#9fd8e8', t: 'Cyclone' }; };
+  var FOC = function (who, at, t, col) { return { k: 'focus', who: who, at: at, t: t, col: col || GOLD }; };
+  var KITE = function () { return { k: 'kite', col: ORG, t: 'Druid of the Claw' }; };
   var PULL = function (r, t, col) { return { k: 'pull', r: r, t: t, col: col }; };
   var L = function (n, t, col) { return { k: 'line', n: n, t: t, col: col || PUR }; };
   var FEAR = function (t) { return { k: 'fear', t: t, col: RED }; };
@@ -78,12 +84,18 @@
      { n: 'Lunar Mark', t: 'Phase 2: Lunar Mark. Same plan. Drop at the ramp corner, dispel there, raid slides counter-clockwise.', gm: 'a1', fx: [[0, 0]], active: [0], dur: 9000 },
      { n: 'Singularity', t: 'Run the moment it starts. Anyone pulled in dies.', gm: 'a1', fx: [[4, 0]], active: [4] }] },
 
-   minderel: { specs: [R(8, '#7ee0ff', 'Frozen +25% Fire'), M(2, 0, 'Moonfire', WHT), R(6, G, 'Thorns -99%'), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), P(1, ICE, 'Cyclone', 8), L(1, 'Lucent Beam', GOLD)],
+   minderel: { specs: [R(8, '#7ee0ff', 'Frozen +25% Fire'), M(2, 0, 'Moonfire', WHT), BEAR(), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), CYC(), BEAM([215, 122]), RAGE([205, 58]), T('Faerie Fire', ORG, true),
+      FOC('melee', [[165, 92], [250, 92], [185, 150]], 'Cleave', G), TXT('2 Huntresses: tank apart', PUR), FOC('range', [[118, 208], [492, 226]], 'Kill it', '#7ee0ff'), KITE()],
+    gmodes: { m0: { melee: [150, 95], heal: [-135, 105], range: [100, 120] }, m1: { melee: [200, 100], heal: [110, 95], range: [75, 140] }, m2: { melee: [100, 60], heal: [90, 115], range: [60, 135] } },
+    mobs: [{ id: 'hunt1', e: '\uD83C\uDFF9', col: PUR, size: 15 }, { id: 'hunt2', e: '\uD83C\uDFF9', col: PUR, size: 15 }, { id: 'sn1', e: '\uD83C\uDF3F', col: G, size: 10 }, { id: 'sn2', e: '\uD83C\uDF3F', col: G, size: 10 }, { id: 'sn3', e: '\uD83C\uDF3F', col: G, size: 10 }, { id: 'ice1', e: '\uD83C\uDFF9', col: '#7ee0ff', size: 13 }, { id: 'ice2', e: '\uD83C\uDFF9', col: '#7ee0ff', size: 13 }],
     steps: [
-     { n: "Heal Ala'ro", t: "Heal Ala'ro to full first. Until then Minderel takes 99% less and reflects damage.", fx: [[2, 0]], active: [2] },
-     { n: 'Adds', t: 'Stun and slow the Druids of the Claw. Remove Enfeeble within 10s. Heal Moonfire targets.', fx: [[1, 0], [3, 1500]], active: [1, 3] },
-     { n: 'Cyclone', t: 'Dodge Cyclone. Watch Lucent Beam.', fx: [[4, 0], [5, 1500]], active: [4, 5] },
-     { n: 'Crystallize', t: 'He freezes for 10s and takes 25% more Fire. Cooldowns, fire mages and warlocks.', fx: [[0, 0]], active: [0] }] },
+     { n: 'Bear', t: "Healers heal the bear. Minderel is immune until it is full. Adds keep coming.", gm: 'm0', fx: [[2, 0]], active: [2], dur: 7500 },
+     { n: 'Huntress', t: 'Two Huntresses spawn left of the bear. Tank each one apart.', gm: 'm1', tk: [[240, 62], [250, 120]], mobs: { hunt1: [205, 58], hunt2: [215, 122] }, fx: [[9, 0]], active: [], dur: 5000 },
+     { n: 'Beam', t: 'Lunar Beam: melee and tanks run out. Lunar Rage: everyone runs from the huntress.', gm: 'm1', tk: [[240, 62], [250, 120]], mobs: { hunt1: [205, 58], hunt2: [215, 122] }, fx: [[5, 0], [6, 3600]], active: [5, 6], dur: 9000 },
+     { n: 'Adds', t: 'Cleave the Sentinels. Ranged kill the mob that spawns on the ice, left or right.', gm: 'm1', tk: [[240, 62], [250, 120]], mobs: { hunt1: [205, 58], hunt2: [215, 122], sn1: [165, 92], sn2: [250, 92], sn3: [185, 150], ice1: [118, 208], ice2: [492, 226] }, fx: [[8, 0], [10, 3000]], active: [], dur: 8500 },
+     { n: 'Druid', t: 'Druid of the Claw cannot be tanked. A hunter kites it. Stun it.', gm: 'm1', fx: [[11, 0]], active: [], dur: 7500 },
+     { n: 'Boss', t: 'Cyclone goes where he faces. Swap tanks on Faerie Fire. Heal Moonfire.', gm: 'm2', fx: [[4, 0], [7, 3400], [1, 3500]], active: [4, 7, 1], dur: 8000 },
+     { n: 'Burn', t: 'Crystallize: he freezes 10s and takes 25% more Fire. Cooldowns now.', gm: 'm2', fx: [[0, 0]], active: [0] }] },
    stillwind: { specs: [P(3, ICE, 'Freezing Trap', 6), C(32, 'Multi-Shot'), RAID('Howling Wind: regroup', ICE), T('Pierce Armor -75%', RED, true), T('Serrated Barb', RED), RAID('Biting Chill', ICE)],
     steps: [
      { n: 'Traps', t: 'Freezing Arrow traps arm after 3s and stun for 6s. Walk away from your own. Stack close.', fx: [[0, 0]], active: [0] },
@@ -124,7 +136,7 @@
    battalion: { 0: [['mark', 'Fel Kindling! Dispel me!', 100], ['heal', 'Got you bro!', 1400]], 1: [['mark', 'Chaos Brand! Carrying it aside', 100]], 3: [['mark', 'Running out of the Bloom!', 100]], 4: [['range', 'Breaking the shield!', 300], ['melee', 'Breaking the shield!', 400]], 5: [['mark', 'Arrow on me!', 100], ['heal', 'Got you bro!', 1000]], 6: [['otank', 'Taunting the soldiers!', 500]] },
    sylvestris: { 0: [['range', 'Switching targets!', 200], ['melee', 'Switching targets!', 300]], 1: [['tank', 'Defensive up!', 100], ['heal', 'Got you bro!', 900]], 2: [['mark', 'Ricochet! Staying spread', 100]], 3: [['mark', 'Moving out of the arrows!', 100]], 4: [['range', 'Spreading out!', 300]] },
    anara: { 0: [['mark', 'Lunar Mark! Running to the ramp', 100], ['heal', 'In position. Dispelling! Got you bro!', 2000]], 1: [['mark', 'Umbral Mark! Running to the ramp', 100], ['heal', 'In position. Dispelling! Got you bro!', 2000]], 2: [['heal', 'Raid heals!', 400]], 3: [['melee', 'Moving together!', 900], ['range', 'Moving together!', 900]], 4: [['range', 'RUN!', 300], ['melee', 'RUN!', 350], ['heal', 'RUN!', 400]], 6: [['melee', 'Ow! I stood still!', 2200]] },
-   minderel: { 0: [['melee', 'Burn! Cooldowns!', 200], ['range', 'Fire! Cooldowns!', 300]], 1: [['mark', 'Moonfire on me!', 100], ['heal', 'Got you bro!', 1200]], 2: [['heal', "Healing Ala'ro!", 100]], 3: [['mark', 'Enfeebled! Remove it please!', 100], ['heal', 'Got you bro!', 1200]], 4: [['mark', 'Dodging Cyclone!', 100]], 5: [['heal', 'Got you bro!', 900]] },
+   minderel: { 0: [['melee', 'Burn! Cooldowns!', 200], ['range', 'Fire! Cooldowns!', 300]], 1: [['mark', 'Moonfire on me!', 100], ['heal', 'Got you bro!', 1200]], 2: [['heal', "Healing Ala'ro!", 100], ['range', 'Killing the adds!', 900]], 3: [['mark', 'Enfeebled! Remove it please!', 100], ['heal', 'Got you bro!', 1200]], 4: [['mark', 'Dodging Cyclone!', 100]], 5: [['melee', 'Beam! Running out!', 500], ['tank', 'Moving out!', 600]], 6: [['range', 'Running from the huntress!', 400], ['melee', 'Running!', 450], ['heal', 'Running!', 500]], 7: [['heal', 'Got you bro!', 900]], 8: [['melee', 'Cleaving Sentinels!', 300]], 9: [['tank', 'Got the first Huntress!', 400], ['otank', 'Got the second!', 800]], 10: [['range', 'Killing the ice mob!', 300]], 11: [['range', 'Distracting Shot! Kiting!', 300], ['melee', 'Stun the bear!', 1500]] },
    stillwind: { 0: [['mark', 'Walking away from my trap!', 100]], 2: [['range', 'Regrouping in the middle!', 300], ['melee', 'Regrouping in the middle!', 400], ['heal', 'Regrouping in the middle!', 500]], 3: [['heal', 'Got you bro!', 1000]], 4: [['tank', 'Defensive up!', 100], ['heal', 'Got you bro!', 900]], 5: [['heal', 'Raid heals!', 300]] },
    council: { 0: [['tank', 'Keeping the druids apart!', 300]], 2: [['mark', 'Running out of Hurricane!', 100]], 3: [['melee', 'Interrupted Tranquility!', 300]], 4: [['range', 'Barkskin off!', 300]], 5: [['mark', 'Enfeeble on me! Dispel please', 100], ['heal', 'Got you bro!', 1000]], 6: [['heal', 'Curing Bloom!', 300]] },
    nythus: { 0: [['heal', 'Healing big!', 200], ['range', 'Burning!', 400]], 1: [['heal', 'Spending mana freely!', 200], ['range', 'Burning!', 300]], 2: [['melee', 'Every cooldown!', 200], ['range', 'Every cooldown!', 300]], 3: [['mark', 'Brambles! Stun it please!', 100], ['melee', 'Killing the bramble!', 1000]], 4: [['mark', 'Lightning on me! Spread!', 100]], 5: [['heal', 'Raid heals!', 300]], 6: [['heal', 'Got you bro!', 1200]] },
@@ -152,9 +164,9 @@
       kind: '', area: '', meta: id === 'council' ? '4 tanks, 4 healers, 12 damage' : '2 tanks, 4 healers, 14 damage', time: H.wings[h.wing],
       gist: h.gist, overview: [h.gist, 'Wing: ' + H.wings[h.wing] + '.', 'Arena is a generic ring, not the real room. Tips from early guides.'], todo: h.tips,
       cheat: h.abilities.map(function (a) { return [a[0], a[1]]; }),
-      loot: (window.HJL || {})[id], yt: (window.HJY || {})[id], group: true, flat: id === 'bandalar', lead: id === 'bandalar' ? 'Opener. Treants, roots, thorns.' : '', bg: ({ bandalar: 'ring', gloomlurker: 'bog', kathris: 'crypt', gharalis: 'crypt', anara: 'anara' })[id] || '', gmodes: ar.gmodes, abilities: abil, units: UNITS, rings: ar.rings || [], mobs: ar.mobs || [], fxspec: fxspec,
+      loot: (window.HJL || {})[id], yt: (window.HJY || {})[id], group: true, flat: id === 'bandalar', lead: id === 'bandalar' ? 'Opener. Treants, roots, thorns.' : '', bg: ({ bandalar: 'ring', gloomlurker: 'bog', kathris: 'crypt', gharalis: 'crypt', anara: 'anara', minderel: 'minderel' })[id] || '', gmodes: ar.gmodes, abilities: abil, units: UNITS, rings: ar.rings || [], mobs: ar.mobs || [], fxspec: fxspec,
       steps: ar.steps.map(function (s) {
-        return { n: s.n, t: s.t, dur: s.dur, rings: s.rings, mobs: s.mobs, lines: 0, mode: s.gm || ({ f: 'front', s: 'spread', x: 'far' })[s.m], fx: (s.fx || []).map(function (f) { return ['a' + f[0], f[1]]; }), active: (s.active || []).map(function (i) { return 'a' + i; }) };
+        return { n: s.n, t: s.t, dur: s.dur, rings: s.rings, mobs: s.mobs, lines: 0, ang: s.tk ? function (u, i) { return u.k === 'tank' && s.tk[i] ? Math.atan2(s.tk[i][1] - 150, s.tk[i][0] - 300) * 180 / Math.PI : u.a; } : undefined, rad: s.tk ? function (u, i) { return u.k === 'tank' && s.tk[i] ? Math.hypot(s.tk[i][0] - 300, s.tk[i][1] - 150) : u.r; } : undefined, mode: s.gm || ({ f: 'front', s: 'spread', x: 'far' })[s.m], fx: (s.fx || []).map(function (f) { return ['a' + f[0], f[1]]; }), active: (s.active || []).map(function (i) { return 'a' + i; }) };
       })
     };
   });
