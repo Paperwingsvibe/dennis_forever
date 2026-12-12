@@ -33,12 +33,12 @@
      { n: 'Adds', t: 'Off-tank holds the Foglurker add away. Kill the Mist-Forgotten Horrors fast.', fx: [[4, 0], [3, 1500]], active: [4, 3] },
      { n: 'Fog', t: 'If his health climbs, the tank drags him out of the fog.', fx: [[0, 0], [5, 1500]], active: [0, 5] }] },
 
-   gharalis: { specs: [T('Vicious Bite', RED, true), P(3, G, 'Miasma', 5), P(2, '#8bc34a', 'Rotting Spit', 5), RAID('Boiling Scream', ORG), TXT('+20% damage taken: BURN', ORG)],
+   gharalis: { specs: [T('Vicious Bite', RED, true), P(3, G, 'Miasma', 5), P(2, '#8bc34a', 'Rotting Spit', 5), RAID('Boiling Scream', ORG), TXT('+20% damage taken: BURN', ORG), TXT('PURGE the shield', GOLD), TXT('Pearls to pedestals', GOLD)],
     steps: [
      { n: 'Body phase', t: 'Swap tanks on Vicious Bite (20s bleed). Step out of Rotting Spit pools.', fx: [[0, 0], [2, 1800]], active: [0, 2] },
      { n: 'Miasma', t: 'Jump in the water to wash off Reeking Miasma. Heal through Boiling Scream.', fx: [[1, 0], [3, 1700]], active: [1, 3] },
      { n: 'Burn', t: 'Unstable Possession: she takes 20% more damage. Cooldowns now.', fx: [[4, 0]], active: [4] },
-     { n: 'Ghost phase', t: 'Carry the 3 pearls to the pedestals, about 1 min each. Phases: body, ghost, body, ghost. Ends near 40% when she escapes.', fx: [], active: [] }] },
+     { n: 'Ghost phase', t: 'Body falls: Kathris\'s ghost rises. Off-tank picks her up. Body returns, then ghost again. Ends at 40% when she escapes.', fx: [], active: [] }] },
    kathris: { specs: [TXT('INTERRUPT Shriek', GOLD), T('Shrouding Bolt', PUR, true), M(1, 0, 'Soul Rip', PUR), A(4, '👻', 'Souls'), RAID('Malady', PUR), FEAR('Fear')],
     steps: [
      { n: 'Interrupt', t: 'Interrupt every Shriek (it silences casting for 6s). Swap tanks on each Shrouding Bolt.', fx: [[0, 0], [1, 1600]], active: [0, 1] },
