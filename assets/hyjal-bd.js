@@ -15,7 +15,7 @@
   var BEAR = function () { return { k: 'bear', col: '#6bd08a', t: "Heal Ala'ro" }; };
   var BEAM = function (at) { return { k: 'beam', at: at, col: '#ffd36a', t: 'Lunar Beam' }; };
   var RAGE = function (at) { return { k: 'rage', at: at, col: '#ffd36a', t: 'Lunar Rage' }; };
-  var CYC = function () { return { k: 'cyc', col: '#9fd8e8', t: 'Cyclone', cast: 1400 }; };
+  var CYC = function () { return { k: 'cyc', col: '#9fd8e8', t: 'Cyclone', cast: 2000 }; };
   var CST = function (sp, ms, chan) { sp.cast = ms; sp.chan = chan; return sp; };
   var FOC = function (who, at, t, col) { return { k: 'focus', who: who, at: at, t: t, col: col || GOLD }; };
   var KITE = function () { return { k: 'kite', col: ORG, t: 'Druid of the Claw' }; };
@@ -76,7 +76,7 @@
      { n: 'Astraea', t: 'Run out of Arcane Bloom. Break Prismatic Aegis.', m: 's', fx: [[3, 0], [4, 1700]], active: [3, 4] },
      { n: 'Vaelorian back', t: 'Taunt Vaelorian when he returns. Watch Time-Lost Arrow targets.', fx: [[5, 0]], active: [5] }] },
 
-   sylvestris: { specs: [TXT("Elune's Grace: -99%", WHT), CST(T('Charged Shot', GOLD), 2500), L(3, 'Ricochet', GOLD), PK(4, PUR, 'Rain of Arrows', 8), R(10, ICE, 'Storm Leap')],
+   sylvestris: { specs: [TXT("Elune's Grace: -99%", WHT), CST(T('Charged Shot', GOLD), 4000), L(3, 'Ricochet', GOLD), PK(4, PUR, 'Rain of Arrows', 8), R(10, ICE, 'Storm Leap')],
     steps: [
      { n: 'Elune\'s Grace', t: "Hit whichever of the two is NOT shielded (-99%). They share one health pool.", fx: [[0, 0]], active: [0] },
      { n: 'Charged Shot', t: 'Tank cooldown on Charged Shot. Spread for Ricochet.', fx: [[1, 0], [2, 1600]], active: [1, 2] },

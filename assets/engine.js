@@ -811,14 +811,15 @@
     });
     /* generic ability fx driven by data (used by Hyjal): spec kinds ring, raid, tank, marks, pool, cone, adds, pull, line, fear, txt */
     function gen(s) {
-      return function () {
+      return function fxrun() {
+        if (s.cast && s.k === 'cyc' && !s.go) { specCast(s.t, s.cast, '#e8c15a', false); later(function () { s.go = 1; fxrun(); s.go = 0; }, s.cast); return; }
         var tg = [];
         function fire(list) { tg = list || tg; (s.sy || []).forEach(function (y) { var who = y[0], ms = y[2] || 0;
           if (who === 'mark') tg.slice(0, 1).forEach(function (u, i) { later(function () { say(u, y[1]); }, ms + i * 150); });
           else if (who === 'mark1') later(function () { say(tg[0] || roleUnit('range'), y[1]); }, ms);
           else sayRole(who, y[1], ms); }); }
         var col = s.col || '#ffd36a', k = s.k, R6 = (s.r || 0) * 6, RED2 = '#ff5a5a', GRN = '#6bd08a';
-        if (s.cast) specCast(s.t, s.cast, s.chan ? '#ffb060' : '#e8c15a', s.chan);
+        if (s.cast && s.k !== 'cyc') specCast(s.t, s.cast, s.chan ? '#ffb060' : '#e8c15a', s.chan);
         function flash(x, y, r, c, ms) { go(E('circle', { cx: x, cy: y, r: r, fill: c, stroke: 'none' }), [{ opacity: .45 }, { opacity: .3, offset: .5 }, { opacity: 0 }], { duration: ms || 1800 }); }
         function lbl(x, y, t) { if (t && !(s.cast && t.indexOf(s.t) === 0)) rise(tx(x, y, t, col), 1900); }
         function verdict(list) {
@@ -1069,7 +1070,7 @@
       var bar = tr.querySelector('i');
       tr.addEventListener('click', function (e) { var r = tr.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * TL.dur); play(); });
       MK.forEach(function (m, k) { var li = document.createElement('li'), bt = document.createElement('button'); bt.textContent = (k + 1) + '. ' + m.n; bt.setAttribute('aria-pressed', 'false'); bt.addEventListener('click', function () { seek(m.at); play(); }); li.appendChild(bt); btns.appendChild(li); });
-      function interp(t) { var P = TL.prog; if (!P) return 0;  v = P[0][1]; for (var i = 0; i < P.length - 1; i++) if (t >= P[i][0] && t <= P[i + 1][0]) v = P[i][1] + (P[i + 1][1] - P[i][1]) * (t - P[i][0]) / (P[i + 1][0] - P[i][0]); if (t > P[P.length - 1][0]) v = P[P.length - 1][1]; return Math.round(v); }
+      function interp(t) { var P = TL.prog, v; if (!P) return 0; v = P[0][1]; for (var i = 0; i < P.length - 1; i++) if (t >= P[i][0] && t <= P[i + 1][0]) v = P[i][1] + (P[i + 1][1] - P[i][1]) * (t - P[i][0]) / (P[i + 1][0] - P[i][0]); if (t > P[P.length - 1][0]) v = P[P.length - 1][1]; return Math.round(v); }
       function place(ph, instant) {
         curMode = ph.gm; bs.tx = BX; bs.ty = BY; if (TL.pud) { var pst = b.pudStyle || {}; PUD.innerHTML = (b.puddles || []).map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" fill="' + pst.fill + '" stroke="' + pst.stroke + '" stroke-dasharray="4 4"/>'; }).join(''); }
         units.forEach(function (u, i) { var aa = u.a, r = u.r; if (ph.tk && u.k === 'tank' && ph.tk[i]) { aa = Math.atan2(ph.tk[i][1] - BY, ph.tk[i][0] - BX) * 180 / Math.PI; r = Math.hypot(ph.tk[i][0] - BX, ph.tk[i][1] - BY); } if (b.group && u.k !== 'tank') { var gp = gpos(u); aa = gp[0]; r = gp[1]; } var a = aa * Math.PI / 180; u.tx = BX + Math.cos(a) * r; u.ty = BY + Math.sin(a) * r; u.l.style.opacity = 0; });
