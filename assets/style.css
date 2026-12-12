@@ -180,3 +180,5 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset
 .flat .lead{font:1.15rem/1.3 Marcellus,Georgia,serif;color:#fff;margin:4px 0 12px}
 .flat h3{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ice);margin:0 0 6px}
 .flat ul{margin:0;padding-left:1.1em}.flat li{margin:.45em 0}
+
+.flat h3:first-child{margin-top:0}.flat .lead{margin-top:2px}.flat .cons .lr{padding:3px 0}

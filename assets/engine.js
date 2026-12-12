@@ -199,7 +199,8 @@
     root.innerHTML =
       '<div class="app hasbl">' + bl(b.id) +
       (b.flat
-        ? '<aside class="toc" aria-label="Fight notes"><div class="flat"><p class="lead">' + b.gist + '</p><h3>What to do</h3>' + ul(b.todo) + '</div></aside>'
+        ? '<aside class="toc" aria-label="Fight notes"><div class="flat"><h3>Overview</h3><p class="lead">' + (b.lead || b.gist) + '</p><h3>What to do</h3>' + ul(b.todo) + (b.cons ? '<h3 style="margin-top:14px">Consumables</h3><div class="loot cons">' + b.cons.map(function (i) {
+          return '<div class="lr"><a class="lt" href="https://www.wowhead.com/forever/item=' + i[1] + '" target="_blank" rel="noopener" data-wowhead="item=' + i[1] + '&amp;domain=forever">' + i[0] + '</a><span class="ls">' + i[2] + '</span></div>'; }).join('') + '</div>' : '') + '</div></aside>'
         : '<aside class="toc" aria-label="Contents"><nav>' + toc + '</nav><div class="panes">' + paneHTML + '</div></aside>') +
       '<main>' + tabs(b.id) +
       '<div class="top"><div class="tl">' + comp + '</div><h1>' + b.name + '</h1><div class="tr">' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div></div>' +
