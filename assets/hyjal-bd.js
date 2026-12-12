@@ -8,14 +8,14 @@
   var M = function (n, burst, t, col) { return { k: 'marks', n: n, r: burst, t: t, col: col || GOLD, chk: !!burst, okt: 'Clean: nobody else hit' }; };
   var P = function (n, col, t, r, chk) { return { k: 'pool', n: n, col: col, t: t, r: r, chk: chk, ok: [], okt: 'Clean: spread' }; };
   var C = function (L, t, col) { return { k: 'cone', L: L, t: t, col: col || ORG, okt: 'Only the tank hit' }; };
-  var A = function (n, e, t) { return { k: 'adds', n: n, e: e, t: t, col: GOLD }; };
+  var A = function (n, e, t, ic) { return { k: 'adds', n: n, e: e, t: t, col: GOLD, ic: ic }; };
   var PULL = function (r, t, col) { return { k: 'pull', r: r, t: t, col: col }; };
   var L = function (n, t, col) { return { k: 'line', n: n, t: t, col: col || PUR }; };
   var FEAR = function (t) { return { k: 'fear', t: t, col: RED }; };
   var TXT = function (t, col) { return { k: 'txt', t: t, col: col || GOLD }; };
   function ring(id, yd, label, col) { return { id: id, r: yd * 6, col: col || 'rgba(255,255,255,.75)', fill: 'rgba(255,255,255,.12)', hot: ORG, hotFill: 'rgba(240,138,60,.22)', label: label }; }
   var AR = {
-   bandalar: { specs: [A(5, '🌳', 'Treants'), M(2, 0, 'Rooted', G), R(6, G, 'Thorns Aura'), C(26, 'Wild Slash'), M(3, 10, "Heaven's Wrath", GOLD)],
+   bandalar: { specs: [A(5, '🌳', 'Treants', 'ability_druid_forceofnature'), M(2, 0, 'Rooted', G), R(6, G, 'Thorns Aura'), C(26, 'Wild Slash'), M(3, 10, "Heaven's Wrath", GOLD)],
     rings: [ring('r10', 10, '10 yd')],
     steps: [
      { n: 'Treants', t: 'Main tank holds Bandalar away from the raid. Off-tank grabs each Treant wave. Kill them fast.', fx: [[0, 0]], active: [0] },
@@ -145,7 +145,7 @@
       kind: '', area: '', meta: id === 'council' ? '4 tanks, 4 healers, 12 damage' : '2 tanks, 4 healers, 14 damage', time: H.wings[h.wing],
       gist: h.gist, overview: [h.gist, 'Wing: ' + H.wings[h.wing] + '.', 'Arena is a generic ring, not the real room. Tips from early guides.'], todo: h.tips,
       cheat: h.abilities.map(function (a) { return [a[0], a[1]]; }),
-      loot: (window.HJL || {})[id], yt: (window.HJY || {})[id], group: true, flat: id === 'bandalar', lead: id === 'bandalar' ? 'Opener. Treants, roots, thorns.' : '', abilities: abil, units: UNITS, rings: ar.rings || [], mobs: ar.mobs || [], fxspec: fxspec,
+      loot: (window.HJL || {})[id], yt: (window.HJY || {})[id], group: true, flat: id === 'bandalar', lead: id === 'bandalar' ? 'Opener. Treants, roots, thorns.' : '', bg: id === 'bandalar' ? 'assets/bandalar-arena.jpg' : '', abilities: abil, units: UNITS, rings: ar.rings || [], mobs: ar.mobs || [], fxspec: fxspec,
       steps: ar.steps.map(function (s) {
         return { n: s.n, t: s.t, rings: s.rings, mobs: s.mobs, lines: 0, mode: ({ f: 'front', s: 'spread', x: 'far' })[s.m], fx: (s.fx || []).map(function (f) { return ['a' + f[0], f[1]]; }), active: (s.active || []).map(function (i) { return 'a' + i; }) };
       })

@@ -196,6 +196,7 @@
         '<image href="' + MAPURL + '" x="' + tl.x + '" y="' + tl.y + '" width="' + mW * MPz.k + '" height="' + mH * MPz.k + '" preserveAspectRatio="none" clip-path="url(#mapclip)"/>' +
         '<rect x="' + rg.x + '" y="' + rg.y + '" width="' + (MPz.reg[2] - MPz.reg[0]) * MPz.k + '" height="' + (MPz.reg[3] - MPz.reg[1]) * MPz.k + '" fill="none" stroke="' + GOLD + '" stroke-width="2"/>';
     }
+    if (b.bg) s += '<image href="' + b.bg + '" x="-20" y="-90" width="640" height="480" preserveAspectRatio="xMidYMid slice"/><rect x="-20" y="-90" width="640" height="480" fill="#000" opacity=".6"/>';
     if (b.wall) s += '<rect x="' + (b.wall - 14) + '" y="-40" width="14" height="400" fill="#26343f"/><line x1="' + b.wall + '" y1="-40" x2="' + b.wall + '" y2="360" stroke="#5b7384" stroke-width="2"/>';
     s += '<g id="puddles"></g><g id="crys"></g><g id="route"></g>';
     (b.rings || []).forEach(function (r) {
@@ -717,7 +718,8 @@
           go(E('polygon', { points: pts, fill: col, 'fill-opacity': .4, stroke: col, 'stroke-width': 2 }), [{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: 1400 }); lbl(bs.x, bs.y - 40, s.t);
           s.chk = true; verdict(units.filter(function (u) { var d = Math.hypot(u.x - bs.x, u.y - bs.y), an = Math.atan2(u.y - bs.y, u.x - bs.x), df = Math.abs(Math.atan2(Math.sin(an - a), Math.cos(an - a))); return d <= L && df <= w; })); }
         else if (k === 'adds') { var n = s.n || 3; for (var i = 0; i < n; i++) (function (i) { var an = (i / n) * 6.28 + .6, x = bs.x + Math.cos(an) * 190, y = bs.y + Math.sin(an) * 130;
-          var e = E('text', { x: x, y: y + 7, 'text-anchor': 'middle', 'font-size': 22 }); e.textContent = s.e || '👾';
+          var e = s.ic ? E('g', {}) : E('text', { x: x, y: y + 7, 'text-anchor': 'middle', 'font-size': 22 });
+          if (s.ic) { mk('circle', { cx: x, cy: y, r: 15, fill: '#16301c', stroke: '#8fd36a', 'stroke-width': 2 }, e); var t0 = mk('text', { x: x, y: y + 7, 'text-anchor': 'middle', 'font-size': 20 }, e); t0.textContent = s.e || '👾'; mk('image', { href: 'https://wow.zamimg.com/images/wow/icons/medium/' + s.ic + '.jpg', x: x - 13, y: y - 13, width: 26, height: 26, onerror: 'this.remove()' }, e); } else e.textContent = s.e || '👾';
           go(e, [{ transform: 'translate(0,0)', opacity: 0 }, { transform: 'translate(0,0)', opacity: 1, offset: .15 }, { transform: 'translate(' + (bs.x - x) * .8 + 'px,' + (bs.y - y) * .8 + 'px)', opacity: 1, offset: .8 }, { transform: 'translate(' + (bs.x - x) * .8 + 'px,' + (bs.y - y) * .8 + 'px)', opacity: 0 }], { duration: 2800, delay: i * 200 }); })(i); lbl(bs.x, bs.y - 40, s.t); }
         else if (k === 'pull') { for (var j = 0; j < 3; j++) (function (j) { later(function () { go(E('circle', { cx: bs.x, cy: bs.y, r: R6, fill: 'none', stroke: col, 'stroke-width': 3 }), [{ transform: 'scale(1)', opacity: .8 }, { transform: 'scale(.12)', opacity: 0 }], { duration: 1500 }); }, j * 450); })(j); lbl(bs.x, bs.y - 40, s.t); }
         else if (k === 'line') { var lp = pickN(s.n || 1); fire(lp); lp.forEach(function (u, i) { later(function () { var pl = E('polyline', { points: zig(bs.x, bs.y, u.x, u.y), fill: 'none', stroke: col, 'stroke-width': 3 }); go(pl, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 }); pulseRing(u.x, u.y, 4, 26, col, 'none', 600); }, i * 350); }); lbl(bs.x, bs.y - 40, s.t); }
