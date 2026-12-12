@@ -189,6 +189,37 @@
     function rc(k, n) { return '<span class="rc"><svg viewBox="-14 -14 28 28"><circle r="12" fill="' + RC[k] + '" stroke="' + GOLD + '" stroke-width="2.5"/><g transform="scale(.85)">' + GL[k] + '</g></svg>&times;' + n + '</span>'; }
     var comp = rc('tank', cm[1]) + rc('heal', cm[2]) + rc('melee', cm[3]);
     var s = '<defs><clipPath id="yc"><circle r="25"/></clipPath></defs>';
+    function cryptArena() {
+      var o = '<defs><pattern id="cs" width="40" height="26" patternUnits="userSpaceOnUse"><rect width="40" height="26" fill="#566052"/><rect x="1" y="1" width="18" height="11" rx="4" fill="#656f5f"/><rect x="21" y="1" width="18" height="11" rx="4" fill="#5d6757"/><rect x="-9" y="14" width="18" height="11" rx="4" fill="#5d6757"/><rect x="11" y="14" width="18" height="11" rx="4" fill="#6a7463"/><rect x="31" y="14" width="18" height="11" rx="4" fill="#5d6757"/></pattern>' +
+        '<radialGradient id="cw" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#14363a"/><stop offset="1" stop-color="#06141a"/></radialGradient>' +
+        '<radialGradient id="co" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#bfe3ee" stop-opacity="0"/></radialGradient>' +
+        '<clipPath id="oc"><polygon id="octp" points=""/></clipPath></defs>';
+      function oct(r) { var a = []; for (var k = 0; k < 8; k++) { var t = (k * 45 + 22.5) * Math.PI / 180; a.push((300 + Math.cos(t) * r).toFixed(1) + ',' + (150 + Math.sin(t) * r).toFixed(1)); } return a.join(' '); }
+      o += '<rect x="-20" y="-90" width="640" height="480" fill="url(#cw)"/>';
+      for (var w = 0; w < 7; w++) o += '<ellipse cx="' + (40 + w * 90) + '" cy="' + (w % 2 ? 380 : -70) + '" rx="60" ry="8" fill="none" stroke="#2b6a70" stroke-width="1" opacity=".35"/>';
+      o += '<polygon points="' + oct(247) + '" fill="#2a2f2a"/><polygon points="' + oct(238) + '" fill="#6b7565"/><polygon points="' + oct(222) + '" fill="url(#cs)"/>';
+      o += '<polygon points="' + oct(222) + '" fill="none" stroke="#2f372f" stroke-width="3"/>';
+      o += '<ellipse cx="170" cy="40" rx="70" ry="28" fill="#6f8a3a" opacity=".18"/><ellipse cx="430" cy="260" rx="80" ry="30" fill="#6f8a3a" opacity=".18"/><ellipse cx="450" cy="40" rx="50" ry="20" fill="#6f8a3a" opacity=".13"/><ellipse cx="150" cy="250" rx="60" ry="24" fill="#6f8a3a" opacity=".15"/>';
+      o += '<circle cx="300" cy="150" r="150" fill="#7d8774" stroke="#4a5247" stroke-width="3"/><circle cx="300" cy="150" r="135" fill="none" stroke="#a1ac98" stroke-width="2"/><circle cx="300" cy="150" r="104" fill="#889280" stroke="#4a5247" stroke-width="2.5"/><circle cx="300" cy="150" r="96" fill="none" stroke="#a1ac98" stroke-width="1.5"/><circle cx="300" cy="150" r="62" fill="#949e8b" stroke="#4a5247" stroke-width="2.5"/><circle cx="300" cy="150" r="30" fill="#a1ab98" stroke="#4a5247" stroke-width="2"/>';
+      for (var k = 0; k < 8; k++) { var t = (k * 45 + 22.5) * Math.PI / 180, x = 300 + Math.cos(t) * 236, y = 150 + Math.sin(t) * 236, br = k === 2 || k === 5;
+        o += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (br ? 11 : 15) + '" fill="#424a40" stroke="#8c967f" stroke-width="2"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (br ? 5 : 8) + '" fill="#59634f"/>'; }
+      o += '<circle cx="300" cy="-60" r="26" fill="url(#co)"/><circle cx="300" cy="-60" r="9" fill="#f3fbff"/>';
+      return o;
+    }
+    function bogArena() {
+      var o = '<defs><radialGradient id="bw" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#1d3a2e"/><stop offset="1" stop-color="#0a1812"/></radialGradient>' +
+        '<radialGradient id="fg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#cfe0d4" stop-opacity=".5"/><stop offset="1" stop-color="#cfe0d4" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="mud" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#4b4a2a"/><stop offset=".8" stop-color="#3a3b22"/><stop offset="1" stop-color="#262a19"/></radialGradient></defs>';
+      o += '<rect x="-20" y="-90" width="640" height="480" fill="url(#bw)"/>';
+      o += '<circle cx="300" cy="150" r="232" fill="#13261c" opacity=".9"/><circle cx="300" cy="150" r="218" fill="url(#mud)" stroke="#6d7d4a" stroke-width="4" stroke-dasharray="14 6 4 6"/>';
+      var pd = [[190, 70, 46, 20], [420, 90, 38, 16], [170, 230, 40, 18], [440, 235, 50, 20], [300, 305, 44, 14], [305, 20, 34, 12]];
+      pd.forEach(function (q) { o += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + q[3] + '" fill="#16372f" stroke="#3a6a52" stroke-width="2" opacity=".9"/><ellipse cx="' + (q[0] - q[2] * .3) + '" cy="' + (q[1] - q[3] * .3) + '" rx="' + q[2] * .35 + '" ry="' + q[3] * .3 + '" fill="#2a5c48" opacity=".6"/>'; });
+      for (var k = 0; k < 26; k++) { var a = k * 2.4, r = 120 + (k * 53 % 90), x = 300 + Math.cos(a) * r, y = 150 + Math.sin(a) * r * .95;
+        o += '<path d="M' + x.toFixed(0) + ' ' + y.toFixed(0) + ' l-3 -16 M' + x.toFixed(0) + ' ' + y.toFixed(0) + ' l1 -20 M' + x.toFixed(0) + ' ' + y.toFixed(0) + ' l5 -14" stroke="#7a8c4a" stroke-width="1.6" fill="none" opacity=".75"/>'; }
+      [[120, 30, 120], [460, 150, 130], [210, 270, 120], [400, 20, 100], [300, 200, 110], [90, 170, 90]].forEach(function (q) { o += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + q[2] * .38 + '" fill="url(#fg)"/>'; });
+      o += '<rect x="-20" y="-90" width="640" height="480" fill="#0b1a14" opacity=".12"/>';
+      return o;
+    }
     function hyjalRing() {
       var o = '<defs><pattern id="cob" width="34" height="22" patternUnits="userSpaceOnUse"><rect width="34" height="22" fill="#6b5a40"/>' +
         '<rect x="1" y="1" width="15" height="9" rx="3" fill="#85734f"/><rect x="18" y="1" width="15" height="9" rx="3" fill="#7a6847"/>' +
@@ -214,7 +245,7 @@
         '<image href="' + MAPURL + '" x="' + tl.x + '" y="' + tl.y + '" width="' + mW * MPz.k + '" height="' + mH * MPz.k + '" preserveAspectRatio="none" clip-path="url(#mapclip)"/>' +
         '<rect x="' + rg.x + '" y="' + rg.y + '" width="' + (MPz.reg[2] - MPz.reg[0]) * MPz.k + '" height="' + (MPz.reg[3] - MPz.reg[1]) * MPz.k + '" fill="none" stroke="' + GOLD + '" stroke-width="2"/>';
     }
-    if (b.bg) s += hyjalRing();
+    if (b.bg) s += (b.bg === 'bog' ? bogArena() : b.bg === 'crypt' ? cryptArena() : hyjalRing());
     if (b.wall) s += '<rect x="' + (b.wall - 14) + '" y="-40" width="14" height="400" fill="#26343f"/><line x1="' + b.wall + '" y1="-40" x2="' + b.wall + '" y2="360" stroke="#5b7384" stroke-width="2"/>';
     s += '<g id="puddles"></g><g id="crys"></g><g id="route"></g>';
     (b.rings || []).forEach(function (r) {
