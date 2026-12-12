@@ -22,12 +22,17 @@
   }
   function tabs(cur) {
     if (D.tabs) return D.tabs(cur);
-    var o = ['<a class="tab" href="index.html">Raids</a>', '<a class="tab' + (cur === 'home' ? ' on' : '') + '" href="barrow-deeps.html">Barrow Deeps</a>'];
-    D.order.forEach(function (id) {
+    return '<nav class="raidnav" aria-label="Raids"><a class="tab" href="index.html">Raids</a><a class="tab' + (cur === 'home' ? ' on' : '') + '" href="barrow-deeps.html">Barrow Deeps</a></nav>';
+  }
+  /* boss list down the far left of boss pages: portrait + name */
+  function bl(cur) {
+    var rows = D.order.map(function (id) {
       var b = D.bosses[id];
-      o.push('<a class="tab' + (cur === id ? ' on' : '') + '" href="' + b.file + '">' + b.short + '</a>');
+      return '<a class="bli' + (cur === id ? ' cur' : '') + '" href="' + b.file + '"><i class="bp"><img src="assets/portraits/' + id + '.png" alt="" onerror="this.parentNode.textContent=\'' + b.e + '\'"></i><span>' + b.n + '. ' + b.short + '</span></a>';
     });
-    return '<nav class="raidnav" aria-label="Bosses">' + o.join('') + '</nav>';
+    (D.locked || []).forEach(function (l) { rows.push('<span class="bli lock"><i class="bp">🔒</i><span>' + l.n + '. ' + l.name + '</span></span>'); });
+    rows.sort(function (a, c) { return parseInt(a.replace(/^.*?<span>/, ''), 10) - parseInt(c.replace(/^.*?<span>/, ''), 10); });
+    return '<aside class="bl" aria-label="Bosses">' + rows.join('') + '</aside>';
   }
 
   var MAPURL = 'https://www.warcrafttavern.com/wp-content/uploads/2026/12/barrow-deeps-satellite-map-wow-forever.webp';
@@ -171,7 +176,7 @@
 
 
     root.innerHTML =
-      '<div class="app">' +
+      '<div class="app hasbl">' + bl(b.id) +
       '<aside class="toc" aria-label="Contents"><nav>' + toc + '</nav><div class="panes">' + paneHTML + '</div></aside>' +
       '<main>' + tabs(b.id) +
       '<div class="top"><div class="tl">' + comp + '</div><h1>' + b.name + '</h1><div class="tr">' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div></div>' +

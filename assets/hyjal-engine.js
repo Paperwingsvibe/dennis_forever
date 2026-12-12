@@ -8,8 +8,7 @@
   var MAP = "url('" + H.map + "')";
   function boss(id) { return H.bosses[id]; }
   function tabs(cur) {
-    var o = ['<a class="tab" href="index.html">Raids</a>', '<a class="tab' + (cur === 'home' ? ' on' : '') + '" href="hyjal.html">Hyjal Summit</a>'];
-    return '<nav class="raidnav" aria-label="Raids">' + o.join('') + '</nav>';
+    return '<nav class="raidnav" aria-label="Raids"><a class="tab" href="index.html">Raids</a><a class="tab' + (cur === 'home' ? ' on' : '') + '" href="hyjal.html">Hyjal Summit</a></nav>';
   }
   function list(cur, link) {
     var out = [], last = '';

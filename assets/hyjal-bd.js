@@ -119,9 +119,7 @@
     };
   });
   D.tabs = function (cur) {
-    var o = ['<a class="tab" href="index.html">Raids</a>', '<a class="tab" href="hyjal.html">Hyjal Summit</a>'];
-    D.order.forEach(function (id) { var b = D.bosses[id]; o.push('<a class="tab' + (cur === id ? ' on' : '') + '" href="' + b.file + '" title="' + b.name + '">' + b.n + '</a>'); });
-    return '<nav class="raidnav" aria-label="Bosses">' + o.join('') + '</nav>';
+    return '<nav class="raidnav" aria-label="Raids"><a class="tab" href="index.html">Raids</a><a class="tab" href="hyjal.html">Hyjal Summit</a></nav>';
   };
   window.BD = D;
 })();
