@@ -42,7 +42,7 @@
    kathris: { specs: [TXT('INTERRUPT Shriek', GOLD), T('Shrouding Bolt', PUR, true), M(1, 0, 'Soul Rip', PUR), A(4, '👻', 'Souls'), RAID('Malady', PUR), FEAR('Fear')],
     steps: [
      { n: 'Interrupt', t: 'Interrupt every Shriek (it silences casting for 6s). Swap tanks on each Shrouding Bolt.', fx: [[0, 0], [1, 1600]], active: [0, 1] },
-     { n: 'Souls', t: 'Marked players lead their souls aside. The raid stuns and kills them. Dispel Soul Rip only when ready for the Phantasm.', fx: [[3, 0], [2, 1700]], active: [3, 2] },
+     { n: 'Souls', t: 'Marked players lead their souls aside. The raid stuns and kills them. Stun the souls and kill them before they reach her.', fx: [[3, 0], [2, 1700]], active: [3, 2] },
      { n: 'Fear', t: 'Aura of Fear: use Fear Ward or Tremor Totem. Souls reaching her trigger Malady.', fx: [[5, 0], [4, 1600]], active: [5, 4] }] },
    decay: { specs: [R(40, '#8bc34a', 'Breath of Decay', true, true, ['tank', 'melee'], 'Only melee hit: top up first'), P(2, '#c9a14a', 'Mycosis', 5), P(2, '#c9a14a', 'Spore Explosion', 8), RAID('Putrefaction', '#8a6d3b')],
     rings: [ring('r40', 40, '40 yd')],
@@ -86,24 +86,24 @@
      { n: 'Howling Wind', t: 'Regroup in the middle. Being blown off the plateau kills you.', fx: [[2, 0], [5, 1500]], active: [2, 5] },
      { n: 'Bleed', t: 'Heal Serrated Barb (about 2,300 then 1,000+ every 3s).', fx: [[4, 0]], active: [4] }] },
 
-   council: { specs: [TXT('+15% damage (druids close)', WHT), TXT('-5% damage taken (close)', G), P(2, ICE, 'Hurricane', 10), TXT('INTERRUPT Tranquility', GOLD), TXT('Switch off Barkskin', G), L(2, 'Starsurge', WHT), RAID('Mass Insect Swarm', G)],
+   council: { specs: [TXT('+15% damage (druids close)', WHT), TXT('-5% damage taken (close)', G), P(2, ICE, 'Hurricane', 10), TXT('INTERRUPT Tranquility', GOLD), TXT('Switch off Barkskin', G), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), RAID('Bloom: cure it', G)],
     rings: [ring('r20', 20, '20 yd')],
     mobs: [{ id: 'm1', e: '🌲', col: G, size: 15 }, { id: 'm2', e: '🌲', col: G, size: 15 }, { id: 'm3', e: '🌲', col: G, size: 15 }],
     steps: [
-     { n: 'Spread them', t: 'Four druids, one health pool. Keep them 20+ yds apart so they do not share buffs. Only tanks within 20 yds of casters.', rings: { r20: 1 }, mobs: { m1: [110, 60], m2: [490, 60], m3: [300, 300] }, fx: [[0, 0], [1, 1500]], active: [0, 1] },
+     { n: 'Spread them', t: 'Four druids, one health pool. Keep them 20+ yds apart so they do not share buffs.', rings: { r20: 1 }, mobs: { m1: [110, 60], m2: [490, 60], m3: [300, 300] }, fx: [[0, 0], [1, 1500]], active: [0, 1] },
      { n: 'Hurricane', t: 'Run out of Hurricanes. Cleave the Treants.', mobs: { m1: [110, 60], m2: [490, 60], m3: [300, 300] }, fx: [[2, 0], [5, 1700]], active: [2, 5] },
      { n: 'Interrupts', t: 'Interrupt Tranquility. Switch off Barkskin.', mobs: { m1: [110, 60], m2: [490, 60], m3: [300, 300] }, fx: [[3, 0], [4, 1500]], active: [3, 4] },
-     { n: 'Swarm', t: 'Mass Insect Swarm: -25% hit chance, 8,855 Nature over 21s. Keep tank cooldowns rolling.', mobs: { m1: [110, 60], m2: [490, 60], m3: [300, 300] }, fx: [[6, 0]], active: [6] }] },
-   nythus: { specs: [RAID('Unstable Dream +15% dmg taken', '#7be0a0'), RAID('COLLAPSE: LEAVE', RED), R(10, GOLD, 'STUNNED: BURN'), M(2, 0, 'Brambles', G), L(3, 'Emerald Lightning', '#7be0a0'), RAID('Rootbound Agony', G), T('Breath', '#7be0a0', true)],
+     { n: 'Curses', t: 'Remove Enfeeble within 10s. Cure Bloom on sight. Melee druid\'s tank saves cooldowns for Berserk.', mobs: { m1: [110, 60], m2: [490, 60], m3: [300, 300] }, fx: [[6, 0]], active: [6] }] },
+   nythus: { specs: [RAID('Unstable Dream +15% dmg taken', '#7be0a0'), RAID('Dream ends', RED), R(10, GOLD, 'STUNNED: BURN'), M(2, 0, 'Brambles', G), L(3, 'Emerald Lightning', '#7be0a0'), RAID('Rootbound Agony', G), T('Breath', '#7be0a0', true)],
     steps: [
      { n: 'Breath', t: 'Swap tanks every 2 breath stacks. Spread for Emerald Lightning chains.', fx: [[6, 0], [4, 1700]], active: [6, 4] },
      { n: 'Brambles', t: 'Kill or stun Crushing Brambles fast. A finished one kills its player.', fx: [[3, 0], [5, 1600]], active: [3, 5] },
-     { n: 'Dream', t: 'Unstable Dream: huge mana regen, +15% haste, +15% damage taken. Heal big. Leave before it collapses.', fx: [[0, 0], [1, 2200]], active: [0, 1] },
+     { n: 'Dream', t: 'Unstable Dream: big mana regen, extra haste, more damage taken. Heal big. Spend mana freely.', fx: [[0, 0], [1, 2200]], active: [0, 1] },
      { n: 'Waking', t: 'Dreamless Waking stuns him and doubles his damage taken. Every cooldown.', fx: [[2, 0]], active: [2] }] },
    wildking: { specs: [A(2, '🌟', 'Wild Spirit'), P(2, PUR, 'Assimilation', 8), RAID('Dreamfall', '#7be0a0'), T('Dire Laceration', RED, true), FEAR('Dreadful Screech'), M(5, 0, 'Silken Tomb', '#ddd'), TXT('Convoke + Assimilation + Dreamfall', GOLD)],
     steps: [
-     { n: 'Forms', t: 'Spider (Silken Tombs on about 5 players), Thunder Lizard (charges), raven (fear). Dispel the fear.', fx: [[5, 0], [4, 1700]], active: [5, 4] },
-     { n: 'Spirits', t: 'A Wild Spirit every 8s. It kills everyone within about 20 yds if it reaches a target. Lead it through the boss.', fx: [[0, 0], [0, 2000]], active: [0] },
+     { n: 'Forms', t: 'Spider (Silken Tombs on about 5 players), Thunder Lizard (charges), raven (fear). Tremor Totem helps.', fx: [[5, 0], [4, 1700]], active: [5, 4] },
+     { n: 'Spirits', t: 'Wild Spirits chase players and explode within about 20 yds if they arrive. Lead them through the boss.', fx: [[0, 0], [0, 2000]], active: [0] },
      { n: 'Wild Form', t: 'At about 45%. Keep him out of Assimilation pools (they heal him). Tank away from the raid for Chain Lightning.', fx: [[1, 0], [2, 1500]], active: [1, 2] },
      { n: 'Crown', t: 'Crown of the Heavens keeps it all running. Save mana, fear tools and cooldowns. Swap tanks on Dire Laceration.', fx: [[6, 0], [3, 1700]], active: [6, 3] }] }
   };
@@ -111,18 +111,18 @@
   /* chat-bubble callouts: [who, text, delay ms]; who = tank, otank, heal, melee, range, mark (the targeted players) */
   var SY = {
    bandalar: { 0: [['otank', 'Grabbing the Treants!', 500], ['melee', 'Killing Treants!', 900]], 1: [['mark', 'Rooted! Dispel me please!', 100], ['heal', 'Got you bro!', 1400]], 2: [['melee', 'Ow, Thorns! Heal me!', 300]], 4: [['mark', "Heaven's Wrath on me!", 100]] },
-   gloomlurker: { 0: [['tank', 'Pulling him out of the fog!', 600]], 2: [['heal', 'Got you bro!', 700]], 4: [['otank', 'Got the Foglurker!', 500], ['range', 'Killing the Horrors!', 900]] },
+   gloomlurker: { 0: [['tank', 'Staying in the water!', 600]], 2: [['otank', 'Taunting after the knockback!', 700]], 4: [['otank', 'Got the Foglurker!', 500], ['range', 'Killing the Horrors!', 900]] },
    gharalis: { 0: [['heal', 'Got you bro!', 1000]], 1: [['mark', 'Miasma! Jumping in the water!', 100]], 2: [['mark', 'Spit on me! Moving!', 100]], 3: [['heal', 'Raid heals!', 300]], 4: [['melee', 'Cooldowns!', 200], ['range', 'Cooldowns!', 300]] },
-   kathris: { 0: [['melee', 'Interrupting Shriek!', 200]], 1: [['heal', 'Got you bro!', 1000]], 2: [['mark', 'Soul Rip! Dispel me when ready', 100], ['heal', 'Dispelling. Got you bro!', 1500]], 3: [['range', 'Killing the souls!', 500], ['melee', 'Stunning the souls!', 800]], 4: [['heal', 'Raid heals!', 300]], 5: [['heal', 'Fear Ward up!', 200]] },
+   kathris: { 0: [['melee', 'Interrupting Shriek!', 200]], 1: [['heal', 'Got you bro!', 1000]], 2: [['mark', 'Soul Rip! Running out!', 100]], 3: [['range', 'Killing the souls!', 500], ['melee', 'Stunning the souls!', 800]], 4: [['heal', 'Raid heals!', 300]], 5: [['heal', 'Fear Ward up!', 200]] },
    decay: { 0: [['heal', 'Topping off the melee!', 100]], 1: [['mark', 'Mycosis! Dispel at the edge', 100], ['heal', 'Got you bro!', 1500]], 2: [['mark', 'Spore! Moving out', 100]], 3: [['melee', 'Moving to clean ground!', 300], ['range', 'Moving to clean ground!', 400]] },
    battalion: { 0: [['mark', 'Fel Kindling! Dispel me!', 100], ['heal', 'Got you bro!', 1400]], 1: [['mark', 'Chaos Brand! Carrying it aside', 100]], 3: [['mark', 'Running out of the Bloom!', 100]], 4: [['range', 'Breaking the shield!', 300], ['melee', 'Breaking the shield!', 400]], 5: [['mark', 'Arrow on me!', 100], ['heal', 'Got you bro!', 1000]], 6: [['otank', 'Taunting the soldiers!', 500]] },
    sylvestris: { 0: [['range', 'Switching targets!', 200], ['melee', 'Switching targets!', 300]], 1: [['tank', 'Defensive up!', 100], ['heal', 'Got you bro!', 900]], 2: [['mark', 'Ricochet! Staying spread', 100]], 3: [['mark', 'Moving out of the arrows!', 100]], 4: [['range', 'Spreading out!', 300]] },
    anara: { 0: [['mark', 'Lunar Mark! Walking to the edge', 100], ['heal', 'Dispelling at the edge. Got you bro!', 1700]], 1: [['mark', 'Umbral Mark! Edge, then dispel', 100], ['heal', 'Got you bro!', 1700]], 2: [['heal', 'Raid heals!', 400]], 3: [['mark', 'Starfall! Moving', 100]], 4: [['range', 'RUN!', 300], ['melee', 'RUN!', 350], ['heal', 'RUN!', 400]] },
    minderel: { 0: [['melee', 'Burn! Cooldowns!', 200], ['range', 'Fire! Cooldowns!', 300]], 1: [['mark', 'Moonfire on me!', 100], ['heal', 'Got you bro!', 1200]], 2: [['heal', "Healing Ala'ro!", 100]], 3: [['mark', 'Enfeebled! Remove it please!', 100], ['heal', 'Got you bro!', 1200]], 4: [['mark', 'Dodging Cyclone!', 100]], 5: [['heal', 'Got you bro!', 900]] },
    stillwind: { 0: [['mark', 'Walking away from my trap!', 100]], 2: [['range', 'Regrouping in the middle!', 300], ['melee', 'Regrouping in the middle!', 400], ['heal', 'Regrouping in the middle!', 500]], 3: [['heal', 'Got you bro!', 1000]], 4: [['tank', 'Defensive up!', 100], ['heal', 'Got you bro!', 900]], 5: [['heal', 'Raid heals!', 300]] },
-   council: { 0: [['tank', 'Keeping the druids apart!', 300]], 2: [['mark', 'Running out of Hurricane!', 100]], 3: [['melee', 'Interrupted Tranquility!', 300]], 4: [['range', 'Barkskin off!', 300]], 5: [['mark', 'Starsurge on me!', 100], ['heal', 'Got you bro!', 1000]], 6: [['heal', 'Cleansing the swarm!', 300]] },
-   nythus: { 0: [['heal', 'Healing big!', 200], ['range', 'Burning!', 400]], 1: [['range', 'Leaving the Dream!', 200], ['melee', 'Leaving the Dream!', 300], ['heal', 'Leaving the Dream!', 400]], 2: [['melee', 'Every cooldown!', 200], ['range', 'Every cooldown!', 300]], 3: [['mark', 'Brambles! Stun it please!', 100], ['melee', 'Killing the bramble!', 1000]], 4: [['mark', 'Lightning on me! Spread!', 100]], 5: [['heal', 'Raid heals!', 300]], 6: [['heal', 'Got you bro!', 1200]] },
-   wildking: { 0: [['range', 'Leading the spirit through him!', 600]], 1: [['mark', 'Not standing in the pool!', 100]], 2: [['heal', 'Raid heals!', 300]], 3: [['heal', 'Got you bro!', 1200]], 4: [['heal', 'Dispelling the fear! Got you bro!', 900]], 5: [['mark', 'Webbed! Free me!', 100], ['melee', 'Breaking you out!', 1300]], 6: [['range', 'Cooldowns!', 300], ['heal', 'Cooldowns!', 400]] }
+   council: { 0: [['tank', 'Keeping the druids apart!', 300]], 2: [['mark', 'Running out of Hurricane!', 100]], 3: [['melee', 'Interrupted Tranquility!', 300]], 4: [['range', 'Barkskin off!', 300]], 5: [['mark', 'Enfeeble on me! Dispel please', 100], ['heal', 'Got you bro!', 1000]], 6: [['heal', 'Curing Bloom!', 300]] },
+   nythus: { 0: [['heal', 'Healing big!', 200], ['range', 'Burning!', 400]], 1: [['heal', 'Spending mana freely!', 200], ['range', 'Burning!', 300]], 2: [['melee', 'Every cooldown!', 200], ['range', 'Every cooldown!', 300]], 3: [['mark', 'Brambles! Stun it please!', 100], ['melee', 'Killing the bramble!', 1000]], 4: [['mark', 'Lightning on me! Spread!', 100]], 5: [['heal', 'Raid heals!', 300]], 6: [['heal', 'Got you bro!', 1200]] },
+   wildking: { 0: [['range', 'Leading the spirit through him!', 600]], 1: [['mark', 'Not standing in the pool!', 100]], 2: [['heal', 'Raid heals!', 300]], 3: [['heal', 'Got you bro!', 1200]], 4: [['melee', 'Tremor Totem down!', 400]], 5: [['mark', 'Webbed! Free me!', 100], ['melee', 'Breaking you out!', 1300]], 6: [['range', 'Cooldowns!', 300], ['heal', 'Cooldowns!', 400]] }
   };
   Object.keys(SY).forEach(function (id) { Object.keys(SY[id]).forEach(function (i) { if (AR[id].specs[i]) AR[id].specs[i].sy = SY[id][i]; }); });
   var UNITS = [
