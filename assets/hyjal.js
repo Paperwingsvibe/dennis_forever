@@ -138,7 +138,7 @@ window.HJ = {
     ['Rootbound Agony','Ticking raid damage.','🩸']]},
   wildking: { n:13, wing:'R', name:'The Wild King', short:'The Wild King', e:'👑', pos:[0.12,0.62],
    gist:'Final boss. About 8 minutes. Animal forms, then Wild Form. Chest token.',
-   tips:['Dire Laceration bleed halves healing. Swap tanks.','Forms first: spider (Silken Tombs on about 5 players), Thunder Lizard (charges), raven (fear).','Convoke: Wild Spirits chase players and explode within about 20 yds if they arrive. Lead them through the boss.','Dispel the poison fast in Wild Form.','At about 45% Wild Form starts. Keep him out of Assimilation pools.','Tank away from the raid for Chain Lightning. Bring Tremor and Grounding Totems.','Save healer mana, fear tools and cooldowns for the last third.'],
+   tips:['Dire Laceration halves healing. Swap tanks.','Forms: spider webs about 5, lizard charges, raven fears.','Convoke: lead Wild Spirits through the boss. They explode within about 20 yds.','Dispel the poison fast in Wild Form.','At about 45% Wild Form. Stay out of Assimilation pools.','Tank away from the raid for Chain Lightning. Bring Tremor and Grounding Totems.'],
    abilities:[
     ['Convoke the Spirits','Spirits fixate a random player and explode within about 20 yds.','🌟'],
     ['Assimilation','1,718 Nature pool. Heals him by the same. Never stand in it.','🟣'],
