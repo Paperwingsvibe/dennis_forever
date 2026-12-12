@@ -46,7 +46,7 @@
         ? '<span class="bd lock" data-b="' + b.id + '" tabindex="0" title="Behind the prison door">🔒 ' + b.n + '. ' + b.name + '</span>'
         : '<a class="bd" data-b="' + b.id + '" href="' + b.file + '">' + b.n + '. ' + b.name + '</a>';
     }).join('');
-    var pins = all.map(function (b) {
+    var pins = all.filter(function (b) { return !b.lock; }).map(function (b) {
       var inner = b.img ? '<img src="' + b.img + '" alt="" width="32" height="32" style="border-radius:50%">' : b.e;
       var lab = '<span class="pl' + (b.pos[1] > 0.5 ? ' up' : '') + '">' + b.name + '</span>';
       var st = 'left:' + (b.pos[0] * 100) + '%;top:' + (b.pos[1] * 100) + '%';
@@ -58,9 +58,9 @@
       '<div class="app map">' +
       '<aside class="toc" aria-label="Bosses"><nav>' + badges + '</nav><div class="panes" id="pane">' + ovHTML + '</div></aside>' +
       '<main>' + tabs('home') +
-      '<div class="top"><h1>The Barrow Deeps</h1><span>Level 60</span><span>8 bosses</span></div>' +
+      '<div class="top"><div class="tl"></div><h1>The Barrow Deeps</h1><div class="tr"><span>Level 60</span><span>8 bosses</span></div></div>' +
       '<div class="mapstage" id="mapstage" role="group" aria-label="Barrow Deeps map">' + pins + '</div>' +
-      '<p class="mapnote">Click a boss. Dashed pins are behind the prison door; their spots are estimates.</p>' +
+      '<p class="mapnote">Click a boss to open its fight.</p>' +
       '<textarea id="edit" hidden readonly></textarea></main>' +
       '<aside class="side-r" aria-label="Getting in"><h2>Getting in</h2>' +
       '<div class="info">' + D.entrances.map(function (e) { return '<p><b>' + e[0] + '</b><br>' + e[1] + '</p>'; }).join('') + '</div>' +
@@ -142,6 +142,9 @@
       return '<button class="ab" data-fx="' + a.fx + '"><div class="ico" data-i="' + a.i + '" data-e="' + a.e + '"></div><div><b>' + a.name + '</b><small>' + a.tag + '</small><span class="d">' + a.d + '</span></div></button>';
     }).join('');
 
+    var cm = (b.meta || '').match(/(\d+) tank\D*(\d+) healer\D*(\d+) damage/) || [0, 0, 0, 0];
+    function rc(k, n) { return '<span class="rc"><svg viewBox="-14 -14 28 28"><circle r="12" fill="' + RC[k] + '" stroke="' + GOLD + '" stroke-width="2.5"/><g transform="scale(.85)">' + GL[k] + '</g></svg>&times;' + n + '</span>'; }
+    var comp = rc('tank', cm[1]) + rc('heal', cm[2]) + rc('melee', cm[3]);
     var s = '<defs><clipPath id="yc"><circle r="25"/></clipPath></defs>';
     if (b.wall) s += '<rect x="' + (b.wall - 14) + '" y="-40" width="14" height="400" fill="#26343f"/><line x1="' + b.wall + '" y1="-40" x2="' + b.wall + '" y2="360" stroke="#5b7384" stroke-width="2"/>';
     s += '<g id="puddles"></g>';
@@ -160,11 +163,11 @@
       '<div class="app">' +
       '<aside class="toc" aria-label="Contents"><nav>' + toc + '</nav><div class="panes">' + paneHTML + '</div></aside>' +
       '<main>' + tabs(b.id) +
-      '<div class="top"><h1>' + b.name + '</h1><span>' + b.meta + '</span>' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div>' +
+      '<div class="top"><div class="tl">' + comp + '</div><h1>' + b.name + '</h1><div class="tr">' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div></div>' +
       '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="20 -60 560 420" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
       '<p id="stepText"></p></div>' +
       '<ul class="steps" id="stepBtns"></ul></main>' +
-      '<aside class="side-r" aria-label="Abilities"><h2>Abilities</h2><p class="sm">Tap one to play it. The steps play theirs automatically.</p><div id="abils">' + abil + '</div></aside>' + BADGE + '</div>';
+      '<aside class="side-r" aria-label="Abilities"><h2>Abilities</h2><div id="abils">' + abil + '</div></aside>' + BADGE + '</div>';
     loadIcons(root);
 
     /* contents */

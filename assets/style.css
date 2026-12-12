@@ -4,8 +4,8 @@
 html,body{height:100%}
 body{margin:0;background:#000;color:var(--text);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow:hidden}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;color:#fff;line-height:1.15;margin:0}
-.app{--sw:min(calc((100vh - 165px)*1.3333),calc(100vw - 640px));height:100vh;display:grid;grid-template-columns:250px var(--sw) 300px;justify-content:center;column-gap:18px}
-.app.map{--sw:min(calc((100vh - 150px)*1.2104),calc(100vw - 640px))}
+.app{--sw:min(calc((100vh - 178px)*1.3333),calc(100vw - 640px));height:100vh;display:grid;grid-template-columns:250px var(--sw) 300px;justify-content:center;column-gap:18px}
+.app.map{--sw:min(calc((100vh - 163px)*1.2104),calc(100vw - 640px))}
 aside,main{min-width:0;height:100vh}
 aside{padding:42px 0 12px;display:flex;flex-direction:column;gap:10px;min-height:0}
 main{padding:8px 0 0}
@@ -57,7 +57,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset
 .pin .pl.up{top:auto;bottom:100%;margin:0 0 3px}
 .mapnote{margin:8px 0 0;text-align:center;color:var(--mute);font-size:.85rem}
 #edit{width:100%;height:90px;background:#06101a;color:var(--text);border:1px solid var(--line);font:12px monospace}
-.top{height:34px;margin:0 0 8px;display:flex;gap:6px 16px;align-items:baseline;justify-content:center;overflow:hidden}.top h1{font-size:1.5rem}.top span{color:var(--mute);font-size:.9rem}
+.top{height:52px;margin:0 0 6px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.top h1{font:700 2.1rem/1 Cinzel,Marcellus,Georgia,serif;letter-spacing:.06em;text-align:center;color:#fff;text-shadow:0 0 18px rgba(150,215,255,.45)}
+.tl{justify-self:start;display:flex;gap:12px;align-items:center}
+.rc{display:flex;align-items:center;gap:3px;font-weight:700;color:var(--ice);font-size:1rem}.rc svg{width:30px;height:30px}
+.tr{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:0;text-align:right}
+.tr span{color:var(--mute);font-size:.9rem;line-height:1.3}
 .bd.hl{border-color:var(--gold);color:#fff}
 .side-r .sm{margin:0 0 8px;color:var(--mute);font-size:.82rem}
 .dennis{position:fixed;left:16px;bottom:12px;display:flex;align-items:center;gap:8px;color:var(--mute);text-decoration:none;font:700 .95rem "Source Sans 3",sans-serif;z-index:5}

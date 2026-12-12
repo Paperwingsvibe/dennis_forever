@@ -157,7 +157,7 @@ window.BD = (function () {
   bosses.well = {
     id: 'well', n: 4, file: 'well-of-sorrow.html', name: 'Well of Sorrow', short: 'Well of Sorrow',
     e: '💧', col: '#0a2236',
-    pos: [0.8202, 0.2773],
+    pos: [0.131, 0.309],
     kind: 'Elemental (water)', area: '',
     meta: '1 tank, 2 healers, 7 damage', time: '4 minute enrage',
     gist: 'A damage race: kill it before the 4-minute enrage.',
