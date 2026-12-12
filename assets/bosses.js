@@ -8,7 +8,7 @@ window.BD = (function () {
   /* ------------------------------------------------------------ Chillhowl */
   bosses.chillhowl = {
     id: 'chillhowl', n: 1, file: 'chillhowl.html', name: 'Chillhowl', short: 'Chillhowl',
-    img: 'assets/yeti.png', e: '❄️', col: '#10202c',
+    img: 'assets/portraits/chillhowl.png', e: '❄️', col: '#10202c',
     pos: [0.3125, 0.4734],
     kind: 'Beast (yeti)', area: '',
     meta: '2 tanks, 2 healers, 6 damage', time: '3 to 5 minutes',
