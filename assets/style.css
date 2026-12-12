@@ -120,12 +120,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset
 .app.hasbl{grid-template-columns:172px 222px var(--sw) 280px;column-gap:14px;--sw:min(calc((100vh - 178px)*1.3333),calc(100vw - 740px))}
 .hasbl .top h1{font-size:clamp(1.2rem,2.1vw,1.9rem);white-space:nowrap}
 .hasbl .tl{gap:6px}.hasbl .rc{font-size:.9rem}.hasbl .rc svg{width:24px;height:24px}
-.bl{padding:42px 0 120px;display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:0}
-.bli{display:flex;align-items:center;gap:9px;padding:4px 8px 4px 5px;background:#1c2e3c;border-radius:8px;color:var(--text);text-decoration:none;font:700 .74rem/1.15 "Source Sans 3",sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 3px 0 rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.15);flex:none}
+.bl{padding:42px 0 120px;display:flex;flex-direction:column;gap:6px;overflow:hidden;min-height:0}
+.bll{display:flex;flex-direction:column;gap:4px}
+.ytf{margin:auto 0 0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#000;flex:none}
+.ytf iframe{width:100%;height:100%;border:0;display:block}
+.bli{display:flex;align-items:center;gap:9px;padding:2px 8px 2px 4px;background:#1c2e3c;border-radius:8px;color:var(--text);text-decoration:none;font:700 .74rem/1.15 "Source Sans 3",sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 3px 0 rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.15);flex:none}
 .bli:hover{background:#2c4660}
 .bli.cur{background:var(--ice);color:#06101a}
 .bli.lock{background:#202a33;color:#7d8c97}
-.bp{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--gold);background:#0a1017;display:grid;place-items:center;overflow:hidden;font-style:normal;font-size:.95rem}
+.bp{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);background:#0a1017;display:grid;place-items:center;overflow:hidden;font-style:normal;font-size:.95rem}
 .bp img{width:100%;height:100%;object-fit:cover;display:block}
 .bli.lock .bp{border-color:#6a7680;filter:grayscale(.7)}
 @media(max-width:1100px){.app.hasbl{display:flex}.bl{flex-direction:row;flex-wrap:wrap;padding:8px 0;order:-1}}

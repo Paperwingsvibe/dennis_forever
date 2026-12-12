@@ -32,7 +32,9 @@
     });
     (D.locked || []).forEach(function (l) { rows.push('<span class="bli lock"><i class="bp">🔒</i><span>' + l.n + '. ' + l.name + '</span></span>'); });
     rows.sort(function (a, c) { return parseInt(a.replace(/^.*?<span>/, ''), 10) - parseInt(c.replace(/^.*?<span>/, ''), 10); });
-    return '<aside class="bl" aria-label="Bosses">' + rows.join('') + '</aside>';
+    var yb = D.bosses[cur] && D.bosses[cur].yt, ym = yb && yb[0].match(/(?:shorts\/|v=)([\w-]{11})/);
+    var vid = ym ? '<div class="ytf" id="ytf"><iframe src="https://www.youtube.com/embed/' + ym[1] + '?rel=0&playsinline=1" title="Boss guide video" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' : '';
+    return '<aside class="bl" aria-label="Bosses"><div class="bll">' + rows.join('') + '</div>' + vid + '</aside>';
   }
 
   /* loot list (Wowhead tooltips) and YouTube short link in the right panel */
@@ -201,6 +203,12 @@
       '<ul class="steps" id="stepBtns"></ul></main>' +
       '<aside class="side-r" aria-label="Abilities"><h2>Abilities</h2><div id="abils">' + abil + '</div>' + lootHTML(b) + ytHTML(b) + '</aside>' + BADGE + '</div>';
     if (b.loot) loadWowhead();
+    function fitVid() {
+      var f = document.getElementById('ytf'), l = $('.bll'); if (!f || !l) return;
+      var top = l.getBoundingClientRect().bottom, avail = window.innerHeight - top - 120, w = Math.min(172, Math.floor(avail * 9 / 16));
+      f.style.display = w < 90 ? 'none' : 'block'; f.style.width = w + 'px'; f.style.height = Math.round(w * 16 / 9) + 'px';
+    }
+    fitVid(); window.addEventListener('resize', fitVid);
     loadIcons(root);
 
     /* contents */
