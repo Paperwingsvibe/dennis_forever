@@ -28,7 +28,7 @@
     return '<nav class="raidnav" aria-label="Bosses">' + o.join('') + '</nav>';
   }
 
-  var BADGE = '<a class="dennis" href="index.html" title="Barrow Deeps home"><img src="assets/dennis.png" alt=""><span>&lt;The DENNIS System&gt;</span></a>';
+  var BADGE = '<a class="dennis" href="index.html" title="Barrow Deeps home"><img src="assets/dennis.png" alt=""><span class="dn"><b>&lt;The DENNIS System&gt;</b><small><img class="hz" src="https://wow.zamimg.com/images/wow/icons/small/inv_misc_tournaments_symbol_orc.jpg" alt="" onerror="this.remove()">Horde &middot; NA &middot; PvE</small></span></a>';
   /* drop a file at assets/portraits/<boss id>.png and it is used automatically */
   function portrait(b, cb) {
     var src = b.img || 'assets/portraits/' + b.id + '.png', im = new Image();
