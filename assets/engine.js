@@ -20,7 +20,7 @@
     });
   }
   function tabs(cur) {
-    var o = ['<a class="tab' + (cur === 'home' ? ' on' : '') + '" href="index.html">Barrow Deeps</a>'];
+    var o = ['<a class="tab" href="index.html">Raids</a>', '<a class="tab' + (cur === 'home' ? ' on' : '') + '" href="barrow-deeps.html">Barrow Deeps</a>'];
     D.order.forEach(function (id) {
       var b = D.bosses[id];
       o.push('<a class="tab' + (cur === id ? ' on' : '') + '" href="' + b.file + '">' + b.short + '</a>');

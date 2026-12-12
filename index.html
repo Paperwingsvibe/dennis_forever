@@ -1,10 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Barrow Deeps - Raid Guide</title><meta name="description" content="Click a boss on the map to see how the fight works.">
-<meta property="og:type" content="website"><meta property="og:title" content="The Barrow Deeps - Raid Guide"><meta property="og:description" content="Click a boss on the map to see how the fight works.">
-<meta property="og:image" content="https://www.warcrafttavern.com/wp-content/uploads/2026/09/wow_forever_announce_raid_barrowdeeps_082.jpg">
+<title>The DENNIS System - Raid Guides</title><meta name="description" content="Pick a raid: Hyjal Summit or The Barrow Deeps.">
+<meta property="og:type" content="website"><meta property="og:title" content="The DENNIS System - Raid Guides"><meta property="og:description" content="Pick a raid: Hyjal Summit or The Barrow Deeps.">
+<meta property="og:image" content="https://www.warcrafttavern.com/wp-content/uploads/2026/09/wow_forever_announce_raid_hyjal_085.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css"></head>
-<body data-page="splash"><div id="root"></div>
-<script src="assets/bosses.js"></script><script src="assets/engine.js"></script></body></html>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.pick{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.pick h1{font:700 2.4rem/1 Cinzel,Marcellus,serif;letter-spacing:.06em;color:#fff;text-shadow:0 0 18px rgba(150,215,255,.45)}
+.cards{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
+.rcard{position:relative;width:min(420px,42vw);aspect-ratio:16/9;border:2px solid var(--line);border-radius:12px;overflow:hidden;display:flex;align-items:flex-end;text-decoration:none;color:#fff;background:#0a1017 center/cover no-repeat;box-shadow:0 4px 0 rgba(0,0,0,.6);transition:transform .1s,border-color .15s}
+.rcard:hover,.rcard:focus-visible{transform:translateY(-3px);border-color:var(--gold)}
+.rcard span{width:100%;padding:28px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88));font:700 1.4rem/1.1 Cinzel,Marcellus,serif;letter-spacing:.05em}
+.rcard small{display:block;margin-top:4px;font:600 .85rem "Source Sans 3",sans-serif;color:var(--mute);letter-spacing:0}
+.rcard em{position:absolute;top:10px;right:10px;font:700 .7rem "Source Sans 3",sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#1a1200;padding:3px 8px;border-radius:5px;font-style:normal}
+@media(max-width:900px){body{overflow:auto}.pick{height:auto;padding:24px 12px}.rcard{width:92vw}}
+</style></head>
+<body data-page="none"><div id="root"><div class="pick"><h1>Pick a raid</h1><div class="cards">
+<a class="rcard" href="hyjal.html" style="background-image:url('https://www.warcrafttavern.com/wp-content/uploads/2026/09/wow_forever_announce_raid_hyjal_085.jpg')"><em>New</em><span>Hyjal Summit<small>20 players · 13 bosses</small></span></a>
+<a class="rcard" href="barrow-deeps.html" style="background-image:url('https://www.warcrafttavern.com/wp-content/uploads/2026/09/wow_forever_announce_raid_barrowdeeps_082.jpg')"><span>The Barrow Deeps<small>10 players · 8 bosses</small></span></a>
+</div></div></div>
+
+</body></html>

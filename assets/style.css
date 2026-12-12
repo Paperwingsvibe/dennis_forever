@@ -99,3 +99,19 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset
 .ab:hover{transform:translateY(-1px);border-color:#34566b}
 .ab.on{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.6),inset 0 3px 7px rgba(0,0,0,.4),0 0 14px rgba(191,230,245,.4),inset 3px 0 0 #3cdc78}
 @media (prefers-reduced-motion:reduce){.steps .play button[aria-pressed=true]{animation:none}}
+
+/* Hyjal Summit */
+.app.hj .mapstage{aspect-ratio:1024/732;background-image:url("https://www.warcrafttavern.com/wp-content/uploads/2026/12/hyjal-summit-satellite-map-wow-forever.webp")}
+.app.hj{--sw:min(calc((100vh - 163px)*1.3989),calc(100vw - 640px))}
+.app.hjb{--sw:min(calc((100vh - 178px)*1.3333),calc(100vw - 700px))}
+.hb{font-size:.7rem;padding:6px 10px;text-align:left}
+.hj .toc nav{gap:4px}
+.hj .toc .panes{margin-top:6px}
+.hj .tl .tag{color:var(--ice);font-size:.9rem}
+.hjstage{background-color:#000}
+.hjpin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;font-size:1.4rem}
+.hjg{position:absolute;left:0;right:0;bottom:0;margin:0;padding:8px 14px;background:rgba(0,0,0,.72);text-align:center}
+.tips{margin:0;padding-left:1.1em}.tips li{margin:.3em 0}
+.ab span.d{display:none}
+.ab.on span.d{display:block}
+.hj .ab{cursor:pointer}
