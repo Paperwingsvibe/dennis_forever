@@ -22,6 +22,7 @@
   var MSHOT = function (stay) { return { k: 'mshot', stay: stay, col: '#ffb060', t: 'Multi-Shot' }; };
   var WIND = function (ok) { return { k: 'wind', ok: ok, col: '#cfe6ff', t: 'Howling Wind' }; };
   var BIRD = function () { return { k: 'bird', col: '#cfe6ff', t: 'Bird' }; };
+  var PK = function (n, col, t, r) { var o = P(n, col, t, r); o.keep = true; return o; };
   var PULL = function (r, t, col) { return { k: 'pull', r: r, t: t, col: col }; };
   var L = function (n, t, col) { return { k: 'line', n: n, t: t, col: col || PUR }; };
   var FEAR = function (t) { return { k: 'fear', t: t, col: RED }; };
@@ -46,7 +47,7 @@
      { n: 'Adds', t: 'Off-tank holds the Foglurker add away. Kill the Mist-Forgotten Horrors fast.', fx: [[4, 0], [3, 1500]], active: [4, 3] },
      { n: 'Fog', t: 'If his health climbs, the tank drags him out of the fog.', fx: [[0, 0], [5, 1500]], active: [0, 5] }] },
 
-   gharalis: { specs: [T('Vicious Bite', RED, true), P(3, G, 'Miasma', 5), P(2, '#8bc34a', 'Rotting Spit', 5), RAID('Boiling Scream', ORG), TXT('+20% damage taken: BURN', ORG), TXT('PURGE the shield', GOLD), TXT('Pearls to pedestals', GOLD)],
+   gharalis: { specs: [T('Vicious Bite', RED, true), P(3, G, 'Miasma', 5), PK(2, '#8bc34a', 'Rotting Spit', 5), RAID('Boiling Scream', ORG), TXT('+20% damage taken: BURN', ORG), TXT('PURGE the shield', GOLD), TXT('Pearls to pedestals', GOLD)],
     steps: [
      { n: 'Body phase', t: 'Swap tanks on Vicious Bite (20s bleed). Step out of Rotting Spit pools.', fx: [[0, 0], [2, 1800]], active: [0, 2] },
      { n: 'Miasma', t: 'Jump in the water to wash off Reeking Miasma. Heal through Boiling Scream.', fx: [[1, 0], [3, 1700]], active: [1, 3] },
@@ -79,14 +80,14 @@
      { n: 'Charged Shot', t: 'Tank cooldown on Charged Shot. Spread for Ricochet.', fx: [[1, 0], [2, 1600]], active: [1, 2] },
      { n: 'Arrows and Leap', t: 'Stay out of Rain of Arrows. Spread for Storm Leap (10 yds).', fx: [[3, 0], [4, 1700]], active: [3, 4] }] },
    anara: { specs: [DROP(2, '#bfe3ff', 'Lunar Mark'), DROP(2, '#b58cf0', 'Umbral Mark'), PUSH('Lunar Cascade'), FALL(false), PULL(35, 'SINGULARITY: RUN', PUR), TXT('Absorbs physical only', WHT), FALL(true)],
-    gmodes: { a1: { melee: [72, 108], heal: [92, 138], range: [58, 152] } },
+    gmodes: { a1: { melee: [72, 108], heal: [92, 138], range: [58, 152] }, a2: { melee: [4, 108], heal: [24, 138], range: [-10, 152] }, a3: { melee: [-38, 108], heal: [-18, 138], range: [-52, 152] }, a4: { melee: [-106, 108], heal: [-86, 138], range: [-120, 152] } },
     steps: [
      { n: 'Umbral Mark', t: 'Marked: run to the ramp corner. Healers dispel only once they are there. Stars hurt. Raid slides counter-clockwise.', gm: 'a1', fx: [[1, 0]], active: [1], dur: 9000 },
-     { n: 'Starfall \u2716', t: 'WRONG: standing still. Starfall lands on the spot you were in.', gm: 'a1', fx: [[6, 0]], active: [3], dur: 5000 },
-     { n: 'Starfall \u2714', t: 'RIGHT: melee stack and ranged stack move together. Starfall hits empty ground.', gm: 'a1', fx: [[3, 0]], active: [3], dur: 5000 },
-     { n: 'Cascade', t: 'Lunar Cascade pushes everyone back. After the third push: phase 2.', gm: 'a1', fx: [[2, 0], [2, 2000], [2, 4000]], active: [2], dur: 7000 },
-     { n: 'Lunar Mark', t: 'Phase 2: Lunar Mark. Same plan. Drop at the ramp corner, dispel there, raid slides counter-clockwise.', gm: 'a1', fx: [[0, 0]], active: [0], dur: 9000 },
-     { n: 'Singularity', t: 'Run the moment it starts. Anyone pulled in dies.', gm: 'a1', fx: [[4, 0]], active: [4] }] },
+     { n: 'Starfall \u2716', t: 'WRONG: standing still. Starfall lands on the spot you were in. Stars stay.', gm: 'a2', fx: [[6, 0]], active: [3], dur: 5000 },
+     { n: 'Starfall \u2714', t: 'RIGHT: melee stack and ranged stack move together. Starfall hits empty ground.', gm: 'a2', fx: [[3, 0]], active: [3], dur: 5000 },
+     { n: 'Cascade', t: 'Lunar Cascade pushes everyone back. After the third push: phase 2.', gm: 'a3', fx: [[2, 0], [2, 2000], [2, 4000]], active: [2], dur: 7000 },
+     { n: 'Lunar Mark', t: 'Phase 2: Lunar Mark. Same plan. Old stars stay, so keep sliding counter-clockwise.', gm: 'a3', fx: [[0, 0]], active: [0], dur: 9000 },
+     { n: 'Singularity', t: 'Run the moment it starts. Anyone pulled in dies.', gm: 'a4', fx: [[4, 0]], active: [4] }] },
 
    minderel: { specs: [R(8, '#7ee0ff', 'Frozen +25% Fire'), M(2, 0, 'Moonfire', WHT), BEAR(), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), CYC(), BEAM([215, 122]), RAGE([205, 58]), T('Faerie Fire', ORG, true),
       FOC('melee', [[165, 92], [250, 92], [185, 150]], 'Cleave', G), TXT('2 Huntresses: tank apart', PUR), FOC('range', [[118, 208], [492, 226]], 'Kill it', '#7ee0ff'), KITE()],
@@ -127,7 +128,7 @@
      { n: 'Brambles', t: 'Kill or stun Crushing Brambles fast. A finished one kills its player.', fx: [[3, 0], [5, 1600]], active: [3, 5] },
      { n: 'Dream', t: 'Unstable Dream: big mana regen, extra haste, more damage taken. Heal big. Spend mana freely.', fx: [[0, 0], [1, 2200]], active: [0, 1] },
      { n: 'Waking', t: 'Dreamless Waking stuns him and doubles his damage taken. Every cooldown.', fx: [[2, 0]], active: [2] }] },
-   wildking: { specs: [A(2, '🌟', 'Wild Spirit'), P(2, PUR, 'Assimilation', 8), RAID('Dreamfall', '#7be0a0'), T('Dire Laceration', RED, true), FEAR('Dreadful Screech'), M(5, 0, 'Silken Tomb', '#ddd'), TXT('Convoke + Assimilation + Dreamfall', GOLD)],
+   wildking: { specs: [A(2, '🌟', 'Wild Spirit'), PK(2, PUR, 'Assimilation', 8), RAID('Dreamfall', '#7be0a0'), T('Dire Laceration', RED, true), FEAR('Dreadful Screech'), M(5, 0, 'Silken Tomb', '#ddd'), TXT('Convoke + Assimilation + Dreamfall', GOLD)],
     steps: [
      { n: 'Forms', t: 'Spider (Silken Tombs on about 5 players), Thunder Lizard (charges), raven (fear). Tremor Totem helps.', fx: [[5, 0], [4, 1700]], active: [5, 4] },
      { n: 'Spirits', t: 'Wild Spirits chase players and explode within about 20 yds if they arrive. Lead them through the boss.', fx: [[0, 0], [0, 2000]], active: [0] },
