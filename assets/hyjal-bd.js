@@ -93,15 +93,56 @@
    minderel: { specs: [R(8, '#7ee0ff', 'Frozen +25% Fire'), M(2, 0, 'Moonfire', WHT), BEAR(), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), CYC(), BEAM([200, 142]), RAGE([400, 142]), T('Faerie Fire', ORG, true),
       FOC('tank', [[170, 178], [420, 110], [385, 180]], 'Tank', G), TXT('2 Huntresses: tank apart', PUR), FOC('range', [[118, 208], [492, 226]], 'Kill it', '#7ee0ff'), KITE(), SDOWN()],
     gmodes: { m0: { melee: [150, 95], heal: [-135, 105], range: [100, 120] }, m1: { melee: [90, 88], heal: [90, 128], range: [90, 152] }, m2: { melee: [100, 60], heal: [90, 115], range: [60, 135] } },
-    mobs: [{ id: 'hunt1', e: '\uD83C\uDFF9', col: PUR, size: 15 }, { id: 'hunt2', e: '\uD83C\uDFF9', col: PUR, size: 15 }, { id: 'sn1', e: '\uD83C\uDF3F', col: G, size: 10 }, { id: 'sn2', e: '\uD83C\uDF3F', col: G, size: 10 }, { id: 'sn3', e: '\uD83C\uDF3F', col: G, size: 10 }, { id: 'ice1', e: '\uD83C\uDFF9', col: '#7ee0ff', size: 13 }, { id: 'ice2', e: '\uD83C\uDFF9', col: '#7ee0ff', size: 13 }],
-    steps: [
-     { n: 'Pull', t: "Healers heal the bear all fight. Minderel is immune until it is full. One huntress each side. Tank each apart.", gm: 'm1', tk: [[238, 138], [362, 138]], mobs: { hunt1: [200, 142], hunt2: [400, 142] }, prog: ['Bear', 10], shield: true, heal: [300, 72], fx: [[9, 0]], active: [2], dur: 6000 },
-     { n: 'Beam', t: 'Lunar Beam: melee and tanks run out. Lunar Rage: everyone runs from the huntress.', gm: 'm1', tk: [[238, 138], [362, 138]], mobs: { hunt1: [200, 142], hunt2: [400, 142] }, prog: ['Bear', 25], shield: true, heal: [300, 72], fx: [[5, 0], [6, 3600]], active: [5, 6], dur: 9000 },
-     { n: 'Sentinels', t: 'Blackthorn Sentinels spawn. The tanks nearest them pick them up.', gm: 'm1', tk: [[185, 168], [372, 160]], mobs: { hunt1: [200, 142], hunt2: [400, 142], sn1: [170, 178], sn2: [420, 110], sn3: [385, 180] }, prog: ['Bear', 40], shield: true, heal: [300, 72], fx: [[8, 0]], active: [], dur: 6000 },
-     { n: 'Ice mob', t: 'A ranged mob spawns on the ice, left or right. Ranged DPS kill it.', gm: 'm1', tk: [[238, 138], [362, 138]], mobs: { hunt1: [200, 142], hunt2: [400, 142], ice1: [118, 208], ice2: [492, 226] }, prog: ['Bear', 55], shield: true, heal: [300, 72], fx: [[10, 0]], active: [], dur: 7000 },
-     { n: 'Druid', t: 'Druid of the Claw cannot be tanked. A hunter kites it through the huntresses. Stun it.', gm: 'm1', tk: [[238, 138], [362, 138]], mobs: { hunt1: [200, 142], hunt2: [400, 142] }, prog: ['Bear', 70], shield: true, heal: [300, 72], fx: [[11, 0]], active: [], dur: 7500 },
-     { n: 'Shield', t: 'Bear full. The shield drops and Minderel is targetable.', gm: 'm2', prog: ['Bear', 100], shield: true, fx: [[12, 0]], active: [2], dur: 4500 },
-     { n: 'Boss', t: 'Cyclone goes where he faces. Swap tanks on Faerie Fire. Heal Moonfire. Then Crystallize: burn.', gm: 'm2', fx: [[4, 0], [7, 3400], [1, 3500], [0, 5600]], active: [4, 7, 1, 0], dur: 9000 }] },
+    mobs: [{ id: 'hunt1', e: '\uD83C\uDFF9', col: PUR, size: 15 }, { id: 'hunt2', e: '\uD83C\uDFF9', col: PUR, size: 15 }].concat([1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return { id: 'sn' + n, e: '\uD83C\uDF3F', col: G, size: 10 }; }), [{ id: 'ice1', e: '\uD83C\uDFF9', col: '#7ee0ff', size: 13 }, { id: 'ice2', e: '\uD83C\uDFF9', col: '#7ee0ff', size: 13 }]),
+    tl: (function () {
+      var W = function (sp, sy) { sp.sy = sy; return sp; };
+      var TK = [[238, 138], [362, 138]];
+      var sentSy = function (a, b2) { return [['tank', a, 300], ['otank', b2, 800]]; };
+      var MKR = [
+       { n: 'Pull', at: 0, t: 'Healers heal the bear all fight. Minderel is immune until it is full. One huntress each side, tanked apart.' },
+       { n: 'Sentinels', at: 6, t: 'Sentinels keep spawning. The tank nearest each wave picks them up.' },
+       { n: 'Beam', at: 9, t: 'Lunar Beam: melee and tanks run out. Lunar Rage: everyone runs from the huntress.' },
+       { n: 'Druid', at: 16, t: 'Druid of the Claw cannot be tanked. A hunter kites it through the huntresses. Stun it. Ranged kill the mob on the ice.' },
+       { n: 'Huntresses down', at: 32, t: 'Huntresses do not respawn. More Sentinels and a second Druid still come while the bear heals.' },
+       { n: 'Shield', at: 60, t: 'Bear full. The shield drops and the adds stop. Minderel is targetable.' },
+       { n: 'Boss', at: 62, t: 'Cyclone goes where he faces. Swap tanks on Faerie Fire. Heal Moonfire. Then Crystallize: burn.' }];
+      return {
+        dur: 88, speed: 1, markers: MKR, shieldEnd: 60, healEnd: 60,
+        prog: [[0, 5], [16, 30], [34, 52], [56, 90], [60, 100]],
+        phases: [{ from: 0, gm: 'm1', tk: TK }, { from: 60, gm: 'm2' }],
+        mobs: [
+          { id: 'hunt1', pos: [200, 142], from: 1.5, to: 32 }, { id: 'hunt2', pos: [400, 142], from: 1.5, to: 36 },
+          { id: 'sn1', pos: [170, 178], from: 6, to: 15 }, { id: 'sn2', pos: [215, 186], from: 6, to: 15 },
+          { id: 'sn3', pos: [420, 110], from: 14, to: 23 }, { id: 'sn4', pos: [385, 180], from: 14, to: 23 },
+          { id: 'sn5', pos: [160, 120], from: 24, to: 33 }, { id: 'sn6', pos: [230, 185], from: 24, to: 33 }, { id: 'sn7', pos: [410, 150], from: 24, to: 33 },
+          { id: 'sn8', pos: [175, 150], from: 36, to: 45 }, { id: 'sn9', pos: [395, 120], from: 36, to: 45 },
+          { id: 'ice1', pos: [118, 208], from: 12, to: 20 }, { id: 'ice2', pos: [492, 226], from: 30, to: 39 }],
+        kite: [[16, 34], [42, 56]],
+        kiteSpec: W(KITE(), [['range', 'Distracting Shot! Kiting!', 300], ['melee', 'Stun the bear!', 1500]]),
+        events: [
+          { t: 2, say: ['tank', 'Got the first Huntress!'] }, { t: 2.8, say: ['otank', 'Got the second!'] }, { t: 4, say: ['heal', "Healing Ala'ro!"] },
+          { t: 6.5, fx: W(FOC('tank', [[170, 178], [215, 186]], 'Tank', G), sentSy('Got the Sentinels!', 'Got these ones!')) },
+          { t: 9, fx: W(BEAM([200, 142]), [['melee', 'Beam! Running out!', 500], ['tank', 'Moving out!', 600]]) },
+          { t: 12.5, fx: W(FOC('range', [[118, 208]], 'Kill it', '#7ee0ff'), [['range', 'Killing the ice mob!', 300]]) },
+          { t: 14.5, fx: W(FOC('tank', [[420, 110], [385, 180]], 'Tank', G), sentSy('More Sentinels!', 'Got these!')) },
+          { t: 18, fx: W(RAGE([400, 142]), [['range', 'Running from the huntress!', 400], ['melee', 'Running!', 450]]) },
+          { t: 22, fx: W(BEAM([400, 142]), [['melee', 'Beam! Running out!', 500], ['tank', 'Moving out!', 600]]) },
+          { t: 24.5, fx: W(FOC('tank', [[160, 120], [230, 185], [410, 150]], 'Tank', G), sentSy('Sentinels again!', 'Got them!')) },
+          { t: 28, fx: W(RAGE([200, 142]), [['range', 'Running from the huntress!', 400], ['melee', 'Running!', 450]]) },
+          { t: 30.5, fx: W(FOC('range', [[492, 226]], 'Kill it', '#7ee0ff'), [['range', 'Ice mob on the right!', 300]]) },
+          { t: 32.2, say: ['melee', 'Huntress down!'] }, { t: 36.4, say: ['tank', 'Huntresses dead!'] },
+          { t: 36.5, fx: W(FOC('tank', [[175, 150], [395, 120]], 'Tank', G), sentSy('Last Sentinels!', 'Got them!')) },
+          { t: 58, say: ['heal', 'Almost there!'] },
+          { t: 60, fx: W(SDOWN(), [['heal', 'Bear is full!', 100]]) },
+          { t: 62.5, fx: W(CYC(), [['mark', 'Dodging Cyclone!', 100]]) },
+          { t: 67, fx: T('Faerie Fire', ORG, true) },
+          { t: 69, fx: W(M(2, 0, 'Moonfire', WHT), [['mark', 'Moonfire on me!', 100], ['heal', 'Got you bro!', 1200]]) },
+          { t: 72.5, fx: W(M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), [['mark', 'Enfeebled! Remove it please!', 100], ['heal', 'Got you bro!', 1200]]) },
+          { t: 76, fx: W(CYC(), [['mark', 'Dodging Cyclone!', 100]]) },
+          { t: 79, fx: W(R(8, '#7ee0ff', 'Frozen +25% Fire'), [['melee', 'Burn! Cooldowns!', 200], ['range', 'Fire! Cooldowns!', 300]]) }]
+      };
+    })(),
+    steps: [{ n: 'Pull', t: '' }] },
 
    stillwind: { specs: [TRAP(), MSHOT(false), WIND(true), T('Pierce Armor -75%', RED, true), M(2, 0, 'Serrated Barb', RED), RAID('Biting Chill', ICE), MSHOT(true), WIND(false), BIRD()],
     gmodes: { b1: { melee: [90, 55], heal: [110, 120], range: [70, 85] }, bx: { melee: [90, 55], heal: [110, 125], range: [75, 190] }, wn: { melee: [-90, 60], heal: [-90, 105], range: [-75, 80] } },
@@ -176,7 +217,7 @@
       kind: '', area: '', meta: id === 'council' ? '4 tanks, 4 healers, 12 damage' : '2 tanks, 4 healers, 14 damage', time: H.wings[h.wing],
       gist: h.gist, overview: [h.gist, 'Wing: ' + H.wings[h.wing] + '.', 'Arena is a generic ring, not the real room. Tips from early guides.'], todo: h.tips,
       cheat: h.abilities.map(function (a) { return [a[0], a[1]]; }),
-      loot: (window.HJL || {})[id], yt: (window.HJY || {})[id], group: true, flat: id === 'bandalar', lead: id === 'bandalar' ? 'Opener. Treants, roots, thorns.' : '', bg: ({ bandalar: 'ring', gloomlurker: 'bog', kathris: 'crypt', gharalis: 'crypt', anara: 'anara', minderel: 'minderel', stillwind: 'stillwind' })[id] || '', gmodes: ar.gmodes, puddles: ar.puddles, pudStyle: ar.pudStyle, abilities: abil, units: UNITS, rings: ar.rings || [], mobs: ar.mobs || [], fxspec: fxspec,
+      loot: (window.HJL || {})[id], yt: (window.HJY || {})[id], group: true, flat: id === 'bandalar', lead: id === 'bandalar' ? 'Opener. Treants, roots, thorns.' : '', bg: ({ bandalar: 'ring', gloomlurker: 'bog', kathris: 'crypt', gharalis: 'crypt', anara: 'anara', minderel: 'minderel', stillwind: 'stillwind' })[id] || '', gmodes: ar.gmodes, tl: ar.tl, puddles: ar.puddles, pudStyle: ar.pudStyle, abilities: abil, units: UNITS, rings: ar.rings || [], mobs: ar.mobs || [], fxspec: fxspec,
       steps: ar.steps.map(function (s) {
         return { n: s.n, t: s.t, dur: s.dur, rings: s.rings, mobs: s.mobs, lines: 0, prog: s.prog, shield: s.shield, heal: s.heal, ang: s.tk ? function (u, i) { return u.k === 'tank' && s.tk[i] ? Math.atan2(s.tk[i][1] - 150, s.tk[i][0] - 300) * 180 / Math.PI : u.a; } : undefined, rad: s.tk ? function (u, i) { return u.k === 'tank' && s.tk[i] ? Math.hypot(s.tk[i][0] - 300, s.tk[i][1] - 150) : u.r; } : undefined, pud: s.pud, mode: s.gm || ({ f: 'front', s: 'spread', x: 'far' })[s.m], fx: (s.fx || []).map(function (f) { return ['a' + f[0], f[1]]; }), active: (s.active || []).map(function (i) { return 'a' + i; }) };
       })

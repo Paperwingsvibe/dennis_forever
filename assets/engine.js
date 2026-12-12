@@ -443,7 +443,8 @@
     }
 
     /* ---------- ability animations ---------- */
-    var timers = [], stacks = 0, cur = 0, persist = [], PERS = $('#pers');
+    var timers = [], stacks = 0, cur = 0, persist = [], PERS = $('#pers'), kiteEls = [];
+    function stopKite() { kiteEls.forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); kiteEls = []; }
     var SH = mk('circle', { cx: 300, cy: 150, r: 36, fill: 'rgba(160,200,255,.12)', stroke: '#8fd3ff', 'stroke-width': 3, 'stroke-dasharray': '6 4', opacity: 0 }, PERS); SH.style.transition = 'opacity .4s';
     var SHT = mk('text', { x: 300, y: 206, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#8fd3ff', stroke: '#000', 'stroke-width': 3, 'paint-order': 'stroke', opacity: 0 }, PERS); SHT.textContent = 'IMMUNE'; SHT.style.transition = 'opacity .4s';
     function keepEl(el, kind) { persist.push({ s: cur, el: el, kind: kind }); return el; }
@@ -915,7 +916,7 @@
           function kf(off) { return path.map(function (q) { return { transform: 'translate(' + (q[0] + off) + 'px,' + q[1] + 'px)' }; }); }
           var dg = E('g', {}); mk('circle', { r: 17, fill: '#3a2410', stroke: '#f08a3c', 'stroke-width': 3 }, dg); var dt = mk('text', { y: 7, 'text-anchor': 'middle', 'font-size': 20 }, dg); dt.textContent = '\uD83D\uDC3B';
           var st2 = mk('text', { y: -24, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#ffe08a', stroke: '#000', 'stroke-width': 2.5, 'paint-order': 'stroke' }, dg); st2.textContent = '\u26A1 STUN'; st2.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 1600, iterations: Infinity });
-          var kg = E('g', {}); mk('circle', { r: 11, fill: '#6bbf59', stroke: '#ffd36a', 'stroke-width': 3 }, kg); var kt = mk('text', { y: -17, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#fff', stroke: '#000', 'stroke-width': 2.5, 'paint-order': 'stroke' }, kg); kt.textContent = 'Hunter kites';
+          var kg = E('g', {}); kiteEls = [dg, kg]; mk('circle', { r: 11, fill: '#6bbf59', stroke: '#ffd36a', 'stroke-width': 3 }, kg); var kt = mk('text', { y: -17, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#fff', stroke: '#000', 'stroke-width': 2.5, 'paint-order': 'stroke' }, kg); kt.textContent = 'Hunter kites';
           dg.style.transformOrigin = '0 0'; kg.style.transformOrigin = '0 0';
           var A1 = { duration: reduce ? 1 : 7000, iterations: Infinity, easing: 'linear' };
           dg.animate(kf(0), A1); kg.animate(kf(0), { duration: A1.duration, iterations: Infinity, easing: 'linear', iterationStart: .14 });
@@ -1047,6 +1048,62 @@
     }
     var pli = document.createElement('li'), pb = document.createElement('button'), loop = 0;
     pli.className = 'play'; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); pli.appendChild(pb); btns.appendChild(pli);
+    function timelineMode() {
+      var TL = b.tl, EV = TL.events.map(function (e, i) { e.i = i; return e; }).sort(function (a, c) { return a.t - c.t; }), MK = TL.markers;
+      var clock = 0, evi = 0, tmr = 0, playing = false, phI = -1, healT = 0, kiteI = -2, curMk = -1, gens = {}, kgen = null, ended = false;
+      var bbar = mk('g', {}, PERS); mk('rect', { x: 255, y: 104, width: 90, height: 9, rx: 4, fill: '#0b1620', stroke: '#6bd08a', 'stroke-width': 1.5 }, bbar);
+      var bfill = mk('rect', { x: 256, y: 105, width: 88, height: 7, rx: 3, fill: '#6bd08a' }, bbar); bfill.style.transformBox = 'fill-box'; bfill.style.transformOrigin = 'left center';
+      var bpct = mk('text', { x: 350, y: 112, 'font-size': 9, 'font-weight': 700, fill: '#c9f2d2', stroke: '#000', 'stroke-width': 2.5, 'paint-order': 'stroke' }, bbar);
+      var pgEl = $('#prog'), tr = document.createElement('div'); tr.className = 'tlbar';
+      tr.innerHTML = '<i></i>' + MK.map(function (m) { return '<u style="left:' + (m.at / TL.dur * 100) + '%"></u>'; }).join('');
+      btns.parentNode.insertBefore(tr, btns);
+      var bar = tr.querySelector('i');
+      tr.addEventListener('click', function (e) { var r = tr.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * TL.dur); play(); });
+      MK.forEach(function (m, k) { var li = document.createElement('li'), bt = document.createElement('button'); bt.textContent = (k + 1) + '. ' + m.n; bt.setAttribute('aria-pressed', 'false'); bt.addEventListener('click', function () { seek(m.at); play(); }); li.appendChild(bt); btns.appendChild(li); });
+      function interp(t) { var P = TL.prog, v = P[0][1]; for (var i = 0; i < P.length - 1; i++) if (t >= P[i][0] && t <= P[i + 1][0]) v = P[i][1] + (P[i + 1][1] - P[i][1]) * (t - P[i][0]) / (P[i + 1][0] - P[i][0]); if (t > P[P.length - 1][0]) v = P[P.length - 1][1]; return Math.round(v); }
+      function place(ph, instant) {
+        curMode = ph.gm; bs.tx = BX; bs.ty = BY;
+        units.forEach(function (u, i) { var aa = u.a, r = u.r; if (ph.tk && u.k === 'tank' && ph.tk[i]) { aa = Math.atan2(ph.tk[i][1] - BY, ph.tk[i][0] - BX) * 180 / Math.PI; r = Math.hypot(ph.tk[i][0] - BX, ph.tk[i][1] - BY); } if (b.group && u.k !== 'tank') { var gp = gpos(u); aa = gp[0]; r = gp[1]; } var a = aa * Math.PI / 180; u.tx = BX + Math.cos(a) * r; u.ty = BY + Math.sin(a) * r; u.l.style.opacity = 0; });
+        showGroups();
+        if (instant) { units.forEach(function (u) { u.x = u.tx; u.y = u.ty; }); bs.x = BX; bs.y = BY; } else tween();
+      }
+      function healTick() { units.filter(function (q) { return q.k === 'heal'; }).forEach(function (q) { var ln = E('line', { x1: q.x, y1: q.y, x2: 300, y2: 90, stroke: '#6bd08a', 'stroke-width': 2.5 }); go(ln, [{ opacity: .85 }, { opacity: 0 }], { duration: 900 }); }); pulseRing(300, 72, 8, 34, '#6bd08a', 'none', 800); }
+      function startHeal() { if (!healT) { healTick(); healT = setInterval(healTick, 1800); } }
+      function stopHeal() { if (healT) clearInterval(healT); healT = 0; }
+      function sync(t, instant) {
+        var pi = 0; TL.phases.forEach(function (p, i) { if (p.from <= t) pi = i; });
+        if (pi !== phI) { phI = pi; place(TL.phases[pi], instant); }
+        var chg = false;
+        TL.mobs.forEach(function (d) {
+          var m = mobs[d.id]; if (!m) return; var on = t >= d.from && t < d.to;
+          if (on && !m.vis) { m.x = m.tx = d.pos[0]; m.y = m.ty = d.pos[1]; m.vis = 1; m.g.style.opacity = 1; chg = true; if (!instant) pulseRing(d.pos[0], d.pos[1], 4, 26, '#6bd08a', 'none', 800); }
+          else if (!on && m.vis) { m.vis = 0; m.g.style.opacity = 0; chg = true; if (!instant) { pulseRing(m.x, m.y, 4, 26, '#ff5a5a', 'rgba(255,90,90,.35)', 900); rise(tx(m.x, m.y - 14, '✖', '#ff5a5a'), 1500); } }
+        });
+        if (chg || instant) draw();
+        var v = interp(t); pgEl.style.display = 'flex'; pgEl.querySelector('span').textContent = 'Bear'; pgEl.querySelector('em').textContent = v + '%'; pgEl.querySelector('b').style.width = v + '%';
+        bfill.style.transform = 'scaleX(' + Math.max(.03, v / 100) + ')'; bpct.textContent = v + '%';
+        var sh = t < TL.shieldEnd; SH.style.opacity = sh ? 1 : 0; SHT.style.opacity = sh ? 1 : 0;
+        if (playing && t < TL.healEnd) startHeal(); else stopHeal();
+        var ki = -1; TL.kite.forEach(function (w, i) { if (t >= w[0] && t < w[1]) ki = i; });
+        if (ki !== kiteI) { stopKite(); kiteI = ki; if (ki >= 0 && playing) { if (!kgen) kgen = gen(TL.kiteSpec); kgen(); } }
+        var mi = 0; MK.forEach(function (m, i) { if (m.at <= t) mi = i; });
+        if (mi !== curMk) { curMk = mi; txt.textContent = MK[mi].t; $$('#stepBtns li:not(.play) button').forEach(function (x, j) { x.setAttribute('aria-pressed', j === mi); }); }
+        bar.style.width = (t / TL.dur * 100) + '%';
+      }
+      function fireEv(ev) { if (ev.fx) { var g = gens[ev.i] || (gens[ev.i] = gen(ev.fx)); g(); } if (ev.say) sayRole(ev.say[0], ev.say[1], 0); }
+      function tick() { clock += .1 * (TL.speed || 1); while (evi < EV.length && EV[evi].t <= clock) fireEv(EV[evi++]); sync(clock, false); if (clock >= TL.dur) { pause(); ended = true; pb.textContent = 'Replay'; } }
+      function play() { if (playing) return; if (ended || clock >= TL.dur - .05) seek(0); playing = true; ended = false; pb.textContent = 'Playing'; pb.setAttribute('aria-pressed', 'true'); kiteI = -2; tmr = setInterval(tick, 100); sync(clock, false); }
+      function pause() { playing = false; clearInterval(tmr); stopHeal(); stopKite(); kiteI = -2; pb.textContent = 'Resume'; pb.setAttribute('aria-pressed', 'false'); }
+      function seek(t) {
+        t = Math.max(0, Math.min(TL.dur, t)); fxClear(); dropPersist(0); stopKite(); stopHeal(); activeT = 0; ended = false;
+        mobs && Object.keys(mobs).forEach(function (id) { mobs[id].vis = 0; mobs[id].g.style.opacity = 0; });
+        clock = t; evi = 0; while (evi < EV.length && EV[evi].t <= t) evi++; phI = -1; kiteI = -2; sync(t, true);
+      }
+      pb.addEventListener('click', function () { if (playing) pause(); else play(); });
+      cards.forEach(function (c) { c.addEventListener('click', function () { if (playing) pause(); fxClear(); mark([c.dataset.fx]); if (F[c.dataset.fx]) F[c.dataset.fx](); }); });
+      seek(0); play();
+    }
+    if (b.tl) { timelineMode(); return; }
     function stopCycle() { if (loop) clearTimeout(loop); loop = 0; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); }
     function playCycle() {
       stopCycle(); pb.textContent = 'Playing'; pb.setAttribute('aria-pressed', 'true'); show(0);
