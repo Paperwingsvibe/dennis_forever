@@ -33,7 +33,7 @@
     (D.locked || []).forEach(function (l) { rows.push('<span class="bli lock"><i class="bp">🔒</i><span>' + l.n + '. ' + l.name + '</span></span>'); });
     rows.sort(function (a, c) { return parseInt(a.replace(/^.*?<span>/, ''), 10) - parseInt(c.replace(/^.*?<span>/, ''), 10); });
     var yb = D.bosses[cur] && D.bosses[cur].yt, ym = yb && yb[0].match(/(?:shorts\/|v=)([\w-]{11})/);
-    var vid = ym ? '<div class="ytf" id="ytf"><iframe src="https://www.youtube.com/embed/' + ym[1] + '?rel=0&playsinline=1" title="Boss guide video" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' : '';
+    var vid = ym ? '<button type="button" class="ytf" id="ytf" aria-label="Play boss guide video"><img src="https://i.ytimg.com/vi/' + ym[1] + '/hqdefault.jpg" alt=""><span class="pl">\u25b6</span></button>' : '';
     return '<aside class="bl" aria-label="Bosses"><div class="bll">' + rows.join('') + '</div>' + vid + '</aside>';
   }
 
@@ -209,6 +209,22 @@
       f.style.display = w < 90 ? 'none' : 'block'; f.style.width = w + 'px'; f.style.height = Math.round(w * 16 / 9) + 'px';
     }
     fitVid(); window.addEventListener('resize', fitVid);
+    function openVid(e) {
+      if (e && (e.ctrlKey || e.metaKey || e.shiftKey)) return;
+      if (e) e.preventDefault();
+      var u = b.yt && b.yt[0], m = u && u.match(/(?:shorts\/|v=)([\w-]{11})/); if (!m) return;
+      var tall = /shorts\//.test(u), ov = document.createElement('div'); ov.className = 'ytm';
+      ov.innerHTML = '<div class="ytb' + (tall ? ' tall' : '') + '"><iframe src="https://www.youtube.com/embed/' + m[1] + '?autoplay=1&rel=0&playsinline=1" title="Boss guide video" allow="autoplay; accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
+        '<div class="ytc"><a href="' + u + '" target="_blank" rel="noopener">Open on YouTube</a><button type="button" aria-label="Close">\u2715 Close</button></div>';
+      document.body.appendChild(ov);
+      function close() { document.removeEventListener('keydown', key); ov.remove(); }
+      function key(k) { if (k.key === 'Escape') close(); }
+      document.addEventListener('keydown', key);
+      ov.addEventListener('click', function (ev) { if (ev.target === ov || ev.target.tagName === 'BUTTON') close(); });
+      $('button', ov).focus();
+    }
+    var yb2 = document.getElementById('ytf'); if (yb2) yb2.addEventListener('click', openVid);
+    var ya = $('.yt'); if (ya) ya.addEventListener('click', openVid);
     loadIcons(root);
 
     /* contents */
