@@ -28,7 +28,7 @@
     return '<nav class="raidnav" aria-label="Bosses">' + o.join('') + '</nav>';
   }
 
-  var BADGE = '<a class="dennis" href="index.html" title="Barrow Deeps home"><img src="assets/dennis.png" alt=""><span class="dn"><b>&lt;The DENNIS System&gt;</b><small><img class="hz" src="https://wow.zamimg.com/images/wow/icons/small/inv_misc_tournaments_symbol_orc.jpg" alt="" onerror="this.remove()">Horde &middot; NA &middot; PvE</small></span></a>';
+  var BADGE = '<div class="dennis"><a href="index.html" title="Barrow Deeps home"><img src="assets/dennis.png" alt=""></a><div class="dn"><a class="nm" href="index.html"><b>&lt;The DENNIS System&gt;</b></a><small><img class="hz" src="https://wow.zamimg.com/images/wow/icons/small/inv_misc_tournaments_symbol_orc.jpg" alt="" onerror="this.remove()">Horde &middot; NA &middot; PvE</small><a class="dc" href="https://discord.gg/YJ79NeX3D" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>Join our Discord</a></div></div>';
   /* drop a file at assets/portraits/<boss id>.png and it is used automatically */
   function portrait(b, cb) {
     var src = b.img || 'assets/portraits/' + b.id + '.png', im = new Image();
