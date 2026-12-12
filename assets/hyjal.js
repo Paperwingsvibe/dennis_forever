@@ -87,10 +87,10 @@ window.HJ = {
     ['Storm Leap','The Stormwraith charges random players and leaves debuffs. Healers dispel.','🌩️']]},
   anara: { n:8, wing:'S', name:'Anara Chillwind', short:'Anara', e:'🌙', pos:[0.5,0.82],
    gist:'Drop marks at the ramp. Dispel there. Raid slides counter-clockwise.',
-   tips:['Marked players run to the ramp corner.','Healers: dispel ONLY once they are in place. The dispel drops a star. Stars hit hard.','After each star drop, the raid slides counter-clockwise.','Starfall hits your old spot. Melee stack and ranged stack move together.','After the 3rd Lunar Cascade push: phase 2, Lunar Mark. Same plan.','Run as soon as Singularity starts. Anyone pulled in dies.'],
+   tips:['Marked players run to the edge. First star at the ramp corner, each next one spot counter-clockwise.','Healers: dispel ONLY once they are in place. The dispel drops a star. Stars hit hard.','After each star drop, the raid slides counter-clockwise.','Starfall hits your old spot. Melee stack and ranged stack move together.','After the 3rd Lunar Cascade push: phase 2, Lunar Mark. Same plan.','Run as soon as Singularity starts. Anyone pulled in dies.'],
    abilities:[
-    ['Lunar Mark','Phase 2 mark. Run to the ramp corner. Dispel there. The dispel drops a damaging star.','🌕'],
-    ['Umbral Mark','Phase 1 mark. Same plan: ramp corner, dispel there, star drops.','🌑'],
+    ['Lunar Mark','Phase 2 mark. Run to the edge. Dispel there. The star lands one spot counter-clockwise from the last.','🌕'],
+    ['Umbral Mark','Phase 1 mark. Same plan: run to the edge, dispel there, star drops.','🌑'],
     ['Lunar Cascade','About 1,700 Arcane and knockback. 3 pushes, then phase 2.','🌊'],
     ['Starfall','4,842 Arcane where you stood. Move together.','⭐'],
     ['Singularity','15s pull. Falling in kills you.','🕳️'],

@@ -836,7 +836,7 @@
         else if (k === 'drop') {
           var dpk = pickN(s.n || 2), sBase = nPersist('star'); fire(dpk);
           dpk.forEach(function (u, i) {
-            var si = sBase + i, sa = [152, 128, 172, 108, 140, 118, 162, 100][si % 8] * Math.PI / 180, sR = si % 8 < 4 ? 196 : 156, sx = bs.x + Math.cos(sa) * sR, sy2 = bs.y + Math.sin(sa) * sR, t0 = i * 3100;
+            var si = sBase + i, sa = [150, 120, 90, 60, 30, 0, -30, -60][si % 8] * Math.PI / 180, sR = 196, sx = bs.x + Math.cos(sa) * sR, sy2 = bs.y + Math.sin(sa) * sR, t0 = i * 3100;
             later(function () {
               pulseRing(u.x, u.y, 4, 30, col, 'none', 800); lbl(u.x, u.y - 24, s.t);
               var tok = E('circle', { cx: u.x, cy: u.y, r: 16, fill: col + '55', stroke: col, 'stroke-width': 3 });

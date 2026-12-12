@@ -244,7 +244,10 @@ window.BD = (function () {
       { n: 'Route', at: 0, route: true, dur: 4000, t: 'Start at 1, in the south. After each cycle, walk him to the next number: counter-clockwise. Everyone stays behind him; only the tank stands in front, with his back to the wall.' },
       { n: 'Geode Pulses', at: 0, t: 'Two raid-wide pulses. Use raid cooldowns.', fx: [['pulse', 0]], active: ['pulse'] },
       { n: 'Crystal Breaker', at: 0, dur: 10200, t: 'Punch, taunt, punch, taunt, punch, taunt. Every punch drops his aggro, so the other tank taunts at once. Back to the wall. The tank pops a defensive before the third punch, which hits 50% harder.', fx: [['breaker', 0]], active: ['breaker'] },
-      { n: 'Expulsion', at: 0, tank: 1, dur: 7000, t: 'Amethyst Expulsion drops a crystal under the boss. Then walk him to the next number and stay away from the crystal.', fx: [['expel', 0]], active: ['expel', 'unstable'] }
+      { n: 'Expulsion', at: 0, tank: 1, dur: 7000, t: 'Amethyst Expulsion drops a crystal under the boss. Then walk him to the next number and stay away from the crystal.', fx: [['expel', 0]], active: ['expel', 'unstable'] },
+      { n: 'Loop 2', at: 1, crystals: [0], tank: 1, dur: 9500, t: 'Same loop from spot 2. Pulses, three punches, Expulsion. The old crystal stays. Move to 3.', fx: [['pulse', 0], ['expel', 3200]], active: ['pulse', 'expel', 'unstable'] },
+      { n: 'Loop 3', at: 2, crystals: [0, 1], tank: 1, dur: 9500, t: 'Spot 3. Two crystals now. Same loop, then move to 4. Stay behind him, away from every crystal.', fx: [['pulse', 0], ['expel', 3200]], active: ['pulse', 'expel', 'unstable'] },
+      { n: 'Room fills', at: 3, crystals: [0, 1, 2], dur: 6000, t: 'Crystals stay all fight and fill the room. Keep walking him counter-clockwise. Kill him before it is full.', active: ['unstable'] }
     ]
   };
 
