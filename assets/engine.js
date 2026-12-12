@@ -28,7 +28,7 @@
     return '<nav class="raidnav" aria-label="Bosses">' + o.join('') + '</nav>';
   }
 
-  var BADGE = '<div class="dennis"><a href="index.html" title="Barrow Deeps home"><img src="assets/dennis.png" alt=""></a><div class="dn"><a class="nm" href="index.html"><b>&lt;The DENNIS System&gt;</b></a><small><img class="hz" src="https://wow.zamimg.com/images/wow/icons/small/inv_misc_tournaments_symbol_orc.jpg" alt="" onerror="this.remove()">Horde &middot; NA &middot; PvE</small><a class="dc" href="https://discord.gg/YJ79NeX3D" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>Join our Discord</a></div></div>';
+  var BADGE = '<div class="dennis"><span class="lg"><img src="assets/dennis.png" alt=""></span><div class="dn"><span class="nm"><b>&lt;The DENNIS System&gt;</b></span><small><img class="hz" src="https://wow.zamimg.com/images/wow/icons/small/inv_misc_tournaments_symbol_orc.jpg" alt="" onerror="this.remove()">Horde &middot; NA &middot; PvE</small><a class="dc" href="https://discord.gg/YJ79NeX3D" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>Join our Discord</a></div></div>';
   /* drop a file at assets/portraits/<boss id>.png and it is used automatically */
   function portrait(b, cb) {
     var src = b.img || 'assets/portraits/' + b.id + '.png', im = new Image();
@@ -496,10 +496,10 @@
       li.appendChild(bt); btns.appendChild(li);
     });
     var pli = document.createElement('li'), pb = document.createElement('button'), loop = 0;
-    pli.className = 'play'; pb.textContent = 'Play cycle'; pli.appendChild(pb); btns.appendChild(pli);
+    pli.className = 'play'; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); pli.appendChild(pb); btns.appendChild(pli);
     pb.addEventListener('click', function () {
-      if (loop) { clearInterval(loop); loop = 0; pb.textContent = 'Play cycle'; return; }
-      pb.textContent = 'Stop'; show((cur + 1) % steps.length);
+      if (loop) { clearInterval(loop); loop = 0; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); return; }
+      pb.textContent = 'Stop'; pb.setAttribute('aria-pressed', 'true'); show((cur + 1) % steps.length);
       loop = setInterval(function () { show((cur + 1) % steps.length); }, 5600);
     });
     cards.forEach(function (c) { c.addEventListener('click', function () { fxClear(); mark([c.dataset.fx]); if (F[c.dataset.fx]) F[c.dataset.fx](); }); });
