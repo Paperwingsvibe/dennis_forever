@@ -86,8 +86,8 @@ window.HJ = {
     ['Rain of Arrows','Ground damage. Move.','🌧️'],
     ['Storm Leap','The Stormwraith charges random players and leaves debuffs. Healers dispel.','🌩️']]},
   anara: { n:8, wing:'S', name:'Anara Chillwind', short:'Anara', e:'🌙', pos:[0.5,0.82],
-   gist:'Drop marks at the ramp. Dispel there. Raid slides counter-clockwise.',
-   tips:['Marked: run to the edge, first at the ramp. Each star one spot counter-clockwise.','Healers: dispel ONLY once they are in place. The dispel drops a star. Stars hit hard.','After each star drop, the raid slides counter-clockwise.','Starfall hits your old spot. Melee stack and ranged stack move together.','After the 3rd Lunar Cascade push: phase 2, Lunar Mark. Same plan.','Run as soon as Singularity starts. Anyone pulled in dies.'],
+   gist:'Drop marks at the edge. Dispel there. Raid moves counter-clockwise.',
+   tips:['Marked: run to the edge, first at the ramp. Each star goes counter-clockwise.','Healers dispel ONLY once they are in place. The star hits hard.','Raid slides counter-clockwise after each star.','Starfall hits your old spot. Melee and ranged stacks move together.','After the 3rd Cascade push: phase 2, Lunar Mark. Same plan.','Run when Singularity starts. Pulled in = dead.'],
    abilities:[
     ['Lunar Mark','Phase 2 mark. Run to the edge. Dispel there. The star lands one spot counter-clockwise from the last.','🌕'],
     ['Umbral Mark','Phase 1 mark. Same plan: run to the edge, dispel there, star drops.','🌑'],
