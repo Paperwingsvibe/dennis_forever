@@ -530,11 +530,12 @@
       var now = Date.now(), w = Math.max(44, text.length * 5.1 + 14), ux = u.tx != null ? u.tx : u.x, uy = u.ty != null ? u.ty : u.y;
       var x = Math.max(-10 + w / 2, Math.min(610 - w / 2, ux)), y = uy - 20;
       bubs = bubs.filter(function (q) { return q.t > now; });
+      if (bubs.some(function (q) { return q.txt === text; })) return;
       for (var tries = 0; tries < 6; tries++) {
         var hit = bubs.some(function (q) { return Math.abs(q.x - x) < (q.w + w) / 2 + 4 && Math.abs(q.y - y) < 17; });
         if (!hit) break; y -= 18;
       }
-      bubs.push({ x: x, y: y, w: w, t: now + 2600 });
+      bubs.push({ x: x, y: y, w: w, t: now + 2600, txt: text });
       var g = E('g', {}), col = RC[u.k] || '#888', tail = Math.max(x - w / 2 + 10, Math.min(x + w / 2 - 10, ux));
       mk('polygon', { points: (tail - 4) + ',' + (y - 1) + ' ' + (tail + 4) + ',' + (y - 1) + ' ' + ux + ',' + (uy - 14), fill: '#fff', stroke: col, 'stroke-width': 1.5 }, g);
       mk('rect', { x: x - w / 2, y: y - 15, width: w, height: 15, rx: 7.5, fill: '#fff', stroke: col, 'stroke-width': 2 }, g);
@@ -802,7 +803,7 @@
       return function () {
         var tg = [];
         function fire(list) { tg = list || tg; (s.sy || []).forEach(function (y) { var who = y[0], ms = y[2] || 0;
-          if (who === 'mark') tg.slice(0, 3).forEach(function (u, i) { later(function () { say(u, y[1]); }, ms + i * 150); });
+          if (who === 'mark') tg.slice(0, 1).forEach(function (u, i) { later(function () { say(u, y[1]); }, ms + i * 150); });
           else if (who === 'mark1') later(function () { say(tg[0] || roleUnit('range'), y[1]); }, ms);
           else sayRole(who, y[1], ms); }); }
         var col = s.col || '#ffd36a', k = s.k, R6 = (s.r || 0) * 6, RED2 = '#ff5a5a', GRN = '#6bd08a';
@@ -908,7 +909,7 @@
           fire();
         }
         else if (k === 'kite') {
-          var path = [[430, 70], [500, 150], [440, 260], [350, 215], [400, 140], [430, 70]];
+          var path = s.path || [[215, 172], [262, 192], [340, 192], [392, 172], [404, 128], [352, 106], [250, 106], [200, 128], [215, 172]];
           function kf(off) { return path.map(function (q) { return { transform: 'translate(' + (q[0] + off) + 'px,' + q[1] + 'px)' }; }); }
           var dg = E('g', {}); mk('circle', { r: 17, fill: '#3a2410', stroke: '#f08a3c', 'stroke-width': 3 }, dg); var dt = mk('text', { y: 7, 'text-anchor': 'middle', 'font-size': 20 }, dg); dt.textContent = '\uD83D\uDC3B';
           var st2 = mk('text', { y: -24, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#ffe08a', stroke: '#000', 'stroke-width': 2.5, 'paint-order': 'stroke' }, dg); st2.textContent = '\u26A1 STUN'; st2.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 1600, iterations: Infinity });
@@ -916,7 +917,7 @@
           dg.style.transformOrigin = '0 0'; kg.style.transformOrigin = '0 0';
           var A1 = { duration: reduce ? 1 : 7000, iterations: Infinity, easing: 'linear' };
           dg.animate(kf(0), A1); kg.animate(kf(0), { duration: A1.duration, iterations: Infinity, easing: 'linear', iterationStart: .14 });
-          lbl(440, 40, 'Untankable. Kite + stun');
+          lbl(300, 222, 'Untankable. Kite + stun');
           fire();
         }
         else if (k === 'cyc') {
