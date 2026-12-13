@@ -13,20 +13,20 @@ window.BD = (function () {
     kind: 'Beast (yeti)', area: '',
     meta: '2 tanks, 2 healers, 6 damage', time: '3 to 5 minutes',
     gist: 'Tank swaps on Bitter Cold. Run out of Frigid Squall.',
-    desc: 'Chillhowl, Barrow Deeps boss 1: tank swaps on Bitter Cold, spread 5 yards, run out of Frigid Squall.',
+    desc: 'Chillhowl, Barrow Deeps boss 1: tank swaps on Bitter Cold, ranged spread 8 yards, run out of Frigid Squall.',
     overview: [
       'Chillhowl is a tank race. Every Rime Slam adds a Bitter Cold stack (+2% damage on the next slam), so two tanks trade him.',
       'The raid stays spread, runs out of Frigid Squall, and dodges the snow he leaves behind.',
       'Where: Shimmering Cavern, first boss from the Winterspring entrance.'
     ],
-    todo: ['Spread 5+ yards apart.', 'Run out of the squall.', 'Stay out of the snow.'],
+    todo: ['Ranged 8+ yards apart. Melee behind him.', 'Swap tanks at 8-10 Bitter Cold stacks.', 'Run out of the squall. Stay out of the snow.'],
     roles: {
       tank: ['Swap at 8 to 10 Bitter Cold stacks.', 'Hold him near the room\'s edge. After each jump, drag him to clean floor.', 'Save Shield Wall, Last Stand and a Frost potion for stacks above 10.', 'You get pulled in too. Run out with everyone.'],
       healer: ['Heal the tank right after every Rime Slam.', 'Keep everyone near full for Stalagmite Upheaval.', 'Use group heals during Blizzard.', 'Be 20+ yards out when the squall ends.'],
       melee: ['Stay 5+ yards from other players.', 'Targeted by a boulder or spikes? Step away from the group.', 'Walk out of the squall and use instants while moving.', 'Stay out of the snow.'],
       ranged: ['Spread 5+ yards. Stacked ranged wipes raids.', 'Walk out of the squall, keep casting, finish 20+ yards away.', 'You can leave Blizzard if healing struggles, but you lose damage.', 'Stay out of the snow.']
     },
-    cheat: [['Always', 'Spread 5+ yards'], ['Squall starts', 'Run away from him'], ['Squall ends', 'Be 20+ yards out'], ['After the jump', 'Tank drags him to clean floor'], ['8 to 10 stacks', 'Swap tanks']],
+    cheat: [['Always', 'Ranged 8+ yards apart'], ['Squall starts', 'Run away from him'], ['Squall ends', 'Be 20+ yards out'], ['After the jump', 'Tank drags him to clean floor'], ['8 to 10 stacks', 'Swap tanks']],
     abilities: [
       { name: 'Rime Slam', tag: 'Tank', fx: 'rime', i: 'spell_frost_iceclaw', e: '🧊', d: 'Heavy hit on his target. Each one adds a Bitter Cold stack: +2% to the next slam for the whole fight.' },
       { name: 'Frigid Squall', tag: 'Raid, 10 second channel', fx: 'squall', i: 'spell_shadow_soulleech_2', e: '🌬️', d: 'Pulls everyone within about 35 yards toward him. Run away the whole time.' },
@@ -122,7 +122,7 @@ window.BD = (function () {
       'Kill both together. Arrax has more health.',
       'Where: the web cave past the Deathvenom Spiders.'
     ],
-    todo: ['Keep Khalith slowed all fight (Rogue Crippling Poison, Shaman Frost Shock or Earthbind Totem).', 'Fixated? Keep moving in a circle around Arrax so cleave hits both.', 'Walk around webs and break webbed players out at once.'],
+    todo: ['Keep Khalith slowed all fight (Crippling Poison, Frost Shock, Earthbind).', 'Fixated? Circle Arrax so cleave hits both.', 'Kill both within 5 min or Arrax berserks.', 'Walk around webs. Break webbed players out.'],
     roles: {
       tank: ['One tank holds Arrax in place.', 'Save a defensive for Dreadful Pierce (about 9,400 physical).', 'Nobody tanks Khalith.'],
       healer: ['Ruinous Blight is raid-wide poison and the biggest damage in the fight. Cure it and heal through.', 'Keep one healer on the tank while the others cleanse.', 'Cures: Abolish Poison, Cure Poison, Poison Cleansing Totem.'],
@@ -169,7 +169,7 @@ window.BD = (function () {
       'Standing in a Corrupted Tears pool clears your stacks.',
       'Where: round chamber, first boss from the Mount Hyjal entrance.'
     ],
-    todo: ['Spread out. Stay 8+ yards from anyone with Power Overwhelming.', 'Cast freely with it, then clear in a pool when healers call it.', 'Below 30%, stop clearing and burn him before 4:00.'],
+    todo: ['Spread out. Stay 8+ yards from anyone with Power Overwhelming.', 'Cast freely with it, then clear in a pool when healers call it.', 'Below 30%, stop clearing and burn him before 4:00.', 'After a pool you get 30s with no new stacks.'],
     roles: {
       tank: ['One tank.', 'Healers need steady heals on you for Hydraulic Press.', 'Keep him in melee range of the raid.'],
       healer: ['Power Overwhelming is about half of all damage taken.', 'Top up before every Merciless Flood.', 'Call the pool clears. One player per pool.'],
@@ -217,7 +217,7 @@ window.BD = (function () {
       'It is Arcane damage, so bring Arcane resistance.',
       'Start in the south of the room, then walk him counter-clockwise, one spot per cycle.'
     ],
-    todo: ['Stay behind him. Only the active tank stands in front.', 'Walk away from every Unstable Amethyst crystal.', 'Kill him before the crystals fill the room.'],
+    todo: ['Tank him at the room edge, back to the wall.', 'Swap tanks after every Crystal Breaker.', 'Stay behind him. Only the active tank stands in front.', 'Walk away from every Unstable Amethyst crystal.', 'Kill him before the crystals fill the room.'],
     roles: {
       tank: ['Stand with your back to a wall so the knockback cannot throw you.', 'Trade after each Crystal Breaker. The other tank taunts.', 'Save defensives for punches with Jagged Wounds stacked.'],
       healer: ['Geode Pulse is about half of all damage taken. Plan cooldowns for it.', 'Keep the active tank up through each punch.', 'Arcane resistance helps.'],

@@ -33,11 +33,15 @@
     });
     (D.locked || []).forEach(function (l) { rows.push('<span class="bli lock"><i class="bp">🔒</i><span>' + l.n + '. ' + l.name + '</span></span>'); });
     rows.sort(function (a, c) { return parseInt(a.replace(/^.*?<span>/, ''), 10) - parseInt(c.replace(/^.*?<span>/, ''), 10); });
-    var yb = D.bosses[cur] && D.bosses[cur].yt, ym = yb && yb[0].match(/(?:shorts\/|v=)([\w-]{11})/);
-    var vid = ym ? '<button type="button" class="ytf" id="ytf" aria-label="Play boss guide video"><img src="https://i.ytimg.com/vi/' + ym[1] + '/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="pl">\u25b6</span></button>' : '';
-    var kl = window.KILLS && window.KILLS[cur], km = kl && kl.match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{11})/);
-    var kill = km ? '<button type="button" class="killv" id="killv" aria-label="Play our kill video"><img src="https://i.ytimg.com/vi/' + km[1] + '/mqdefault.jpg" alt="" loading="lazy" decoding="async"><span><b>\u25b6 Our kill</b><small>DENNIS</small></span></button>' : '';
-    return '<aside class="bl" aria-label="Bosses"><div class="bll">' + rows.join('') + '</div>' + (kill ? '<div class="vids">' + vid + kill + '</div>' : vid) + '</aside>';
+    var yb = D.bosses[cur] && D.bosses[cur].yt, ID = function (u) { var m = u && u.match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{11})/); return m && m[1]; };
+    var gl = [];
+    if (yb && ID(yb[0])) gl.push([yb[0], /shorts\//.test(yb[0]) ? 'Quick' : 'Guide']);
+    if (yb && ID(yb[2])) gl.push([yb[2], /4BrHsKipUDY|rjgiGq1GTy8/.test(yb[2]) ? 'Full raid' : 'Full']);
+    var th = function (u) { return '<img src="https://i.ytimg.com/vi/' + ID(u) + '/mqdefault.jpg" alt="" loading="lazy" decoding="async">'; };
+    var kl = window.KILLS && window.KILLS[cur];
+    var kill = ID(kl) ? '<button type="button" class="killv" id="killv" data-u="' + kl + '" aria-label="Play our DENNIS kill video">' + th(kl) + '<span class="kt"><b>\u25b6 Our kill</b><small>DENNIS</small></span></button>' : '';
+    var gv = gl.length ? '<div class="gvh">Creator guides</div><div class="gvr">' + gl.map(function (g) { return '<button type="button" class="gvb" data-u="' + g[0] + '" aria-label="Play ' + g[1] + ' video"><i class="yti"></i><span>' + g[1] + '</span></button>'; }).join('') + '</div>' : '';
+    return '<aside class="bl" aria-label="Bosses"><div class="bll">' + rows.join('') + '</div>' + (kill || gv ? '<div class="vids">' + kill + gv + '</div>' : '') + '</aside>';
   }
 
   /* loot list (Wowhead tooltips) and YouTube short link in the right panel */
@@ -320,9 +324,8 @@
       '<aside class="side-r" aria-label="Abilities"><h2>Abilities</h2><div id="abils">' + abil + '</div>' + lootHTML(b) + ytHTML(b) + '</aside>' + BADGE + '</div>';
     loadWowhead();
     function fitVid() {
-      var f = document.getElementById('ytf'), l = $('.bll'); if (!f || !l) return;
-      var kv = document.getElementById('killv'), top = l.getBoundingClientRect().bottom, avail = window.innerHeight - top - 120, w = Math.min(kv ? 96 : 172, Math.floor(avail * 9 / 16));
-      f.style.display = w < 90 ? 'none' : 'block'; f.style.width = w + 'px'; f.style.height = Math.round(w * 16 / 9) + 'px';
+      var v = $('.vids'), l = $('.bll'); if (!v || !l) return;
+      v.classList.remove('slim'); var dn = $('.dennis'), lim = dn ? dn.getBoundingClientRect().top - 6 : window.innerHeight - 8; if (v.getBoundingClientRect().bottom > lim) v.classList.add('slim');
     }
     fitVid(); window.addEventListener('resize', fitVid);
     function openVid(e, url) {
@@ -339,8 +342,7 @@
       ov.addEventListener('click', function (ev) { if (ev.target === ov || ev.target.tagName === 'BUTTON') close(); });
       $('button', ov).focus();
     }
-    var yb2 = document.getElementById('ytf'); if (yb2) yb2.addEventListener('click', function (e) { openVid(e); });
-    var kb2 = document.getElementById('killv'); if (kb2) kb2.addEventListener('click', function (e) { openVid(e, window.KILLS[document.body.dataset.boss]); });
+    $$('.vids button[data-u]').forEach(function (bt) { bt.addEventListener('click', function (e) { openVid(e, bt.dataset.u); }); });
     var ya = $('.yt'); if (ya) ya.addEventListener('click', openVid);
     loadIcons(root);
 
