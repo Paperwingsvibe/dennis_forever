@@ -16,4 +16,4 @@ Object.keys(window.CONS).forEach(function (k) {
 });
 
 /* our own kill videos (YouTube, unlisted) */
-window.KILLS = { gloomlurker: 'https://youtu.be/Oo0meHxPGN4' };
+window.KILLS = { gloomlurker: 'https://youtu.be/Oo0meHxPGN4', gharalis: 'https://youtu.be/HX2gxyZ3JQM' };
