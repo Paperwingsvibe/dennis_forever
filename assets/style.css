@@ -224,3 +224,12 @@ img{image-rendering:auto}
 .steps{flex-wrap:nowrap;gap:6px}
 .steps li{min-width:0;flex:0 1 auto}
 .steps button{white-space:nowrap;max-width:100%;text-overflow:ellipsis;padding:5px 9px;font-size:.9em}
+
+.killv{display:flex;align-items:center;gap:8px;width:172px;margin-top:10px;padding:5px;border:1px solid #2c4660;border-radius:10px;background:#0b1620;color:#fff;cursor:pointer;text-align:left;transition:background .15s,border-color .15s,transform .1s}
+.killv:hover{background:#13263a;border-color:#9fd8e8}.killv:active{transform:scale(.97)}
+.killv img{width:64px;height:36px;object-fit:cover;border-radius:6px;flex:none}
+.killv span{display:flex;flex-direction:column;line-height:1.15}.killv b{font:700 .85rem "Source Sans 3",sans-serif;color:#ffd36a}.killv small{font-size:.7rem;color:#9fb6c8;letter-spacing:.06em}
+
+.vids{display:flex;gap:8px;align-items:flex-start;margin-top:10px}.vids .ytf{margin-top:0}
+.vids .killv{flex-direction:column;align-items:stretch;width:72px;margin-top:0;padding:5px;gap:5px}
+.vids .killv img{width:100%;height:auto;aspect-ratio:16/9}

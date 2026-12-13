@@ -14,3 +14,6 @@ Object.keys(window.CONS).forEach(function (k) {
   var a = window.CONS[k];
   if (a.some(function (i) { return /Protection Potion/.test(i[0]); })) a.push(['Magic Resistance Potion', 9036, 'Raid']);
 });
+
+/* our own kill videos (YouTube, unlisted) */
+window.KILLS = { gloomlurker: 'https://youtu.be/Oo0meHxPGN4' };

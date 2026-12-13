@@ -35,7 +35,9 @@
     rows.sort(function (a, c) { return parseInt(a.replace(/^.*?<span>/, ''), 10) - parseInt(c.replace(/^.*?<span>/, ''), 10); });
     var yb = D.bosses[cur] && D.bosses[cur].yt, ym = yb && yb[0].match(/(?:shorts\/|v=)([\w-]{11})/);
     var vid = ym ? '<button type="button" class="ytf" id="ytf" aria-label="Play boss guide video"><img src="https://i.ytimg.com/vi/' + ym[1] + '/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="pl">\u25b6</span></button>' : '';
-    return '<aside class="bl" aria-label="Bosses"><div class="bll">' + rows.join('') + '</div>' + vid + '</aside>';
+    var kl = window.KILLS && window.KILLS[cur], km = kl && kl.match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{11})/);
+    var kill = km ? '<button type="button" class="killv" id="killv" aria-label="Play our kill video"><img src="https://i.ytimg.com/vi/' + km[1] + '/mqdefault.jpg" alt="" loading="lazy" decoding="async"><span><b>\u25b6 Our kill</b><small>DENNIS</small></span></button>' : '';
+    return '<aside class="bl" aria-label="Bosses"><div class="bll">' + rows.join('') + '</div>' + (kill ? '<div class="vids">' + vid + kill + '</div>' : vid) + '</aside>';
   }
 
   /* loot list (Wowhead tooltips) and YouTube short link in the right panel */
@@ -319,14 +321,14 @@
     loadWowhead();
     function fitVid() {
       var f = document.getElementById('ytf'), l = $('.bll'); if (!f || !l) return;
-      var top = l.getBoundingClientRect().bottom, avail = window.innerHeight - top - 120, w = Math.min(172, Math.floor(avail * 9 / 16));
+      var kv = document.getElementById('killv'), top = l.getBoundingClientRect().bottom, avail = window.innerHeight - top - 120, w = Math.min(kv ? 96 : 172, Math.floor(avail * 9 / 16));
       f.style.display = w < 90 ? 'none' : 'block'; f.style.width = w + 'px'; f.style.height = Math.round(w * 16 / 9) + 'px';
     }
     fitVid(); window.addEventListener('resize', fitVid);
-    function openVid(e) {
+    function openVid(e, url) {
       if (e && (e.ctrlKey || e.metaKey || e.shiftKey)) return;
       if (e) e.preventDefault();
-      var u = b.yt && b.yt[0], m = u && u.match(/(?:shorts\/|v=)([\w-]{11})/); if (!m) return;
+      var u = url || (b.yt && b.yt[0]), m = u && u.match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{11})/); if (!m) return;
       var tall = /shorts\//.test(u), ov = document.createElement('div'); ov.className = 'ytm';
       ov.innerHTML = '<div class="ytb' + (tall ? ' tall' : '') + '"><iframe src="https://www.youtube.com/embed/' + m[1] + '?autoplay=1&rel=0&playsinline=1" title="Boss guide video" allow="autoplay; accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
         '<div class="ytc"><a href="' + u + '" target="_blank" rel="noopener">Open on YouTube</a><button type="button" aria-label="Close">\u2715 Close</button></div>';
@@ -337,7 +339,8 @@
       ov.addEventListener('click', function (ev) { if (ev.target === ov || ev.target.tagName === 'BUTTON') close(); });
       $('button', ov).focus();
     }
-    var yb2 = document.getElementById('ytf'); if (yb2) yb2.addEventListener('click', openVid);
+    var yb2 = document.getElementById('ytf'); if (yb2) yb2.addEventListener('click', function (e) { openVid(e); });
+    var kb2 = document.getElementById('killv'); if (kb2) kb2.addEventListener('click', function (e) { openVid(e, window.KILLS[document.body.dataset.boss]); });
     var ya = $('.yt'); if (ya) ya.addEventListener('click', openVid);
     loadIcons(root);
 
