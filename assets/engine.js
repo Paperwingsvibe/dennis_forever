@@ -42,13 +42,13 @@
   function lootHTML(b) {
     if (!b.loot || !b.loot.length) return '';
     return '<h2 style="margin-top:8px">Loot</h2><div class="loot">' + b.loot.map(function (i) {
-      return '<div class="lr"><a class="lt" href="https://www.wowhead.com/forever/item=' + i[1] + '" target="_blank" rel="noopener" data-wowhead="item=' + i[1] + '&amp;domain=forever">' + i[0] + '</a><span class="ls">' + i[2] + (i[3] > 65 ? ' · ilvl ' + i[3] : '') + '</span></div>';
+      return '<div class="lr"><a class="lt" href="' + (i[1] ? 'https://www.wowhead.com/forever/item=' + i[1] : 'https://www.wowhead.com/forever/search?q=' + encodeURIComponent(i[0])) + '" target="_blank" rel="noopener"' + (i[1] ? ' data-wowhead="item=' + i[1] + '&amp;domain=forever"' : '') + '>' + i[0] + '</a><span class="ls">' + i[2] + (i[3] > 65 ? ' · ilvl ' + i[3] : '') + '</span></div>';
     }).join('') + '</div><p class="sm" style="margin:4px 0 0">Drops still being discovered.</p>';
   }
   function consHTML(b) {
     if (!b.cons || !b.cons.length) return '';
     return '<h3 style="margin-top:14px">Situational consumables</h3><div class="loot cons">' + b.cons.map(function (i) {
-      return '<div class="lr"><a class="lt" href="https://www.wowhead.com/forever/item=' + i[1] + '" target="_blank" rel="noopener" data-wowhead="item=' + i[1] + '&amp;domain=forever">' + i[0] + '</a><span class="ls">' + i[2] + '</span></div>'; }).join('') + '</div>';
+      return '<div class="lr"><a class="lt" href="' + (i[1] ? 'https://www.wowhead.com/forever/item=' + i[1] : 'https://www.wowhead.com/forever/search?q=' + encodeURIComponent(i[0])) + '" target="_blank" rel="noopener"' + (i[1] ? ' data-wowhead="item=' + i[1] + '&amp;domain=forever"' : '') + '>' + i[0] + '</a><span class="ls">' + i[2] + '</span></div>'; }).join('') + '</div>';
   }
   function roleHTML(b) {
     if (!b.roles) return '';
