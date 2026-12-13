@@ -65,14 +65,14 @@
      { n: 'Miasma', t: 'Keep circling. Reeking Miasma: run into the water beside the platform to wash it off, then come back.', gm: 'g3', bx: 224, by: 194, bmove: 'Keep circling', tk: [[191, 213], [212, 236]], fx: [[1, 0]], active: [1] },
      { n: 'Ghost', t: 'Body down: Kathris rises for about 30s. Off-tank grabs her. Then the body gets up again with almost full health.', gm: 'g3', bx: 224, by: 194, tk: [[191, 213], [372, 132]], mobs: { ghost: [360, 112] }, fx: [], active: [] },
      { n: 'Burn', t: 'Body is back: Unstable Possession, he takes 20% more damage. Potions and cooldowns now.', gm: 'g3', bx: 224, by: 194, tk: [[191, 213], [212, 236]], fx: [[4, 0]], active: [4] }] },
-   kathris: { specs: [CST(TXT('INTERRUPT Shriek', GOLD), 2000), CST(T('Shrouding Bolt', PUR, true), 1500), RUN({ n: 4, r: 4, dir: 150, fan: 9, D: 190, keep: true, keepR: 20, col: PUR, t: 'Soul Rip', t2: 'Souls spawn here' }), { k: 'adds', n: 4, e: '👻', t: 'Souls', col: GOLD, dir: 150, D: 185 }, RAID('Malady', PUR), FEAR('Fear')],
+   kathris: { specs: [CST(TXT('INTERRUPT Shriek', GOLD), 2000), CST(T('Shrouding Bolt', PUR, true), 1500), RUN({ n: 4, r: 4, dir: 150, fan: 9, D: 190, keep: true, keepR: 20, col: PUR, t: 'Soul Rip', t2: 'Souls spawn here' }), { k: 'adds', n: 4, e: '👻', t: 'Souls', col: GOLD, dir: 150, D: 185 }, RAID('Malady', PUR), FEAR('Fear'), CST(RAID('Haunt', PUR), 1500)],
     gmodes: { kb: { melee: [90, 48], heal: [70, 118], range: [110, 135] } },
     steps: [
      { n: 'Interrupt', t: 'Tank holds her on the top ring. Raid loosely behind her. Interrupt every Shriek (2s cast). Swap tanks on every Shrouding Bolt.', gm: 'kb', bx: 300, by: 40, tk: [[300, 2], [340, 12]], fx: [[0, 0], [1, 2300]], active: [0, 1] },
      { n: 'Soul Rip', t: 'Marked players run out together the same way, not onto one spot. Step out of the puddle you leave behind.', gm: 'kb', bx: 300, by: 40, tk: [[300, 2], [340, 12]], fx: [[2, 0]], active: [2] },
      { n: 'Souls', t: 'Souls walk back toward her through the raid. Slow, stun and kill them before they reach her.', gm: 'kb', bx: 300, by: 40, tk: [[300, 2], [340, 12]], fx: [[3, 0], [4, 2600]], active: [3, 4] },
      { n: 'Fear', t: 'Aura of Fear: Fear Ward or Tremor Totem. Every soul that reaches her stacks Malady on the raid.', gm: 'kb', bx: 300, by: 40, tk: [[300, 2], [340, 12]], fx: [[5, 0]], active: [5, 4] }] },
-   decay: { specs: [CST(R(40, '#8bc34a', 'Breath of Decay', true, true, ['tank', 'melee'], 'Only melee hit: top up first'), 3000), RUN({ n: 2, r: 5, dir: 180, fan: 16, D: 200, keep: true, keepR: 26, disp: true, col: '#c9a14a', t: 'Mycosis', t2: 'Dispel here: fungus grows' }), CST(PK(2, '#c9a14a', 'Spore Explosion', 8), 5000), CST(RAID('Putrefaction', '#8a6d3b'), 3000)],
+   decay: { specs: [CST(R(40, '#8bc34a', 'Breath of Decay', true, true, ['tank', 'melee'], 'Only melee hit: top up first'), 3000), RUN({ n: 2, r: 5, dir: 180, fan: 16, D: 200, keep: true, keepR: 26, disp: true, col: '#c9a14a', t: 'Mycosis', t2: 'Dispel here: fungus grows' }), CST(PK(2, '#c9a14a', 'Spore Explosion', 8), 5000), CST(RAID('Putrefaction', '#8a6d3b'), 3000), C(15, 'Rotting Breath: -25% healing', '#8bc34a')],
     rings: [ring('r40', 40, '40 yd')],
     steps: [
      { n: 'Breath ✖', t: 'WRONG: healers and ranged inside 40 yds. Breath of Decay hits them (about 3,749 Nature).', rings: { r40: 1 }, fx: [[0, 0]], active: [0] },
@@ -81,7 +81,7 @@
      { n: 'Spores', t: 'Floor fungus casts Spore Explosion (5s). Walk away from it. The clean ground keeps shrinking.', m: 's', fx: [[2, 0]], active: [2] },
      { n: 'Putrefaction', t: 'Putrefaction (3s cast, 8s channel): everyone, boss included, moves together to clean ground. Burn hard in the last third.', bx: 430, by: 130, bmove: 'Whole raid moves to clean ground', fx: [[3, 300]], active: [3] }] },
 
-   battalion: { specs: [CST(M(1, 0, 'Fel Kindling: dispel', G), 1500), RUN({ n: 1, r: 5, dir: 0, D: 185, keep: true, keepR: 30, col: ORG, t: 'Chaos Brand', t2: 'Fel Fire stays here' }), CST(C(30, 'Boulder Toss', '#b08d5a'), 2000), RUN({ n: 2, r: 10, D: 205, disp: true, col: PUR, t: 'Arcane Bloom', t2: 'Dispel once clear' }), TXT('Break the shield', GOLD), L(2, 'Time-Lost Arrow', GOLD), A(4, '🪖', 'Troops'), W(CST(RAID('Avalanche Wave', '#b08d5a'), 4000), [['heal', 'Topping everyone off!', 4300]])],
+   battalion: { specs: [CST(M(1, 0, 'Fel Kindling: dispel', G), 1500), RUN({ n: 1, r: 5, dir: 0, D: 185, keep: true, keepR: 30, col: ORG, t: 'Chaos Brand', t2: 'Fel Fire stays here' }), CST(C(30, 'Boulder Toss', '#b08d5a'), 2000), RUN({ n: 2, r: 10, D: 205, disp: true, col: PUR, t: 'Arcane Bloom', t2: 'Dispel once clear' }), TXT('Break the shield', GOLD), L(2, 'Time-Lost Arrow', GOLD), A(4, '🪖', 'Troops'), W(CST(RAID('Avalanche Wave', '#b08d5a'), 4000), [['heal', 'Topping everyone off!', 4300]]), M(3, 10, 'Chaotic Attack', ORG)],
     pudStyle: { fill: 'rgba(240,138,60,.32)', stroke: ORG },
     steps: [
      { n: 'Vaelorian', t: 'Spread about 10 yds for his missiles. Off-tank drags each soldier wave into the raid. Dispel Fel Kindling.', m: 's', fx: [[6, 0], [0, 1500]], active: [6, 0] },
@@ -98,7 +98,7 @@
      { n: 'Ricochet', t: 'Ranged spread for Ricochet (2s cast). Walk out of Rain of Arrows at once. Arrows stay a while.', m: 's', mobs: { bird: [60, 10] }, fx: [[2, 0], [3, 2600]], active: [2, 3] },
      { n: 'Bird lands', t: 'About 75%: the Stormwraith lands. Off-tank holds it right next to her. Elune\'s Grace on her? Hit the bird.', mobs: { bird: [356, 120] }, tk: [null, [392, 104]], fx: [[0, 0]], active: [0] },
      { n: 'Mounted', t: 'About 50%: she rides the bird. One target now. Group up, cleave and burn. One tank holds, one stands ready.', fx: [[4, 0]], active: [4] }] },
-   anara: { specs: [DROP(2, '#bfe3ff', 'Lunar Mark'), VDROP(2, '#b58cf0', 'Umbral Mark'), PUSH('Lunar Cascade'), FALL(false), CST(PULL(35, 'SINGULARITY: RUN', PUR), 2000), TXT('Absorbs physical only', WHT), FALL(true)],
+   anara: { specs: [DROP(2, '#bfe3ff', 'Lunar Mark'), VDROP(2, '#b58cf0', 'Umbral Mark'), PUSH('Lunar Cascade'), FALL(false), CST(PULL(35, 'SINGULARITY: RUN', PUR), 2000), TXT('Absorbs physical only', WHT), W(CST(T('Lunar Fire', '#bfe3ff', true), 1500), [['tank', 'Fire on me! Walking out!', 300], ['otank', 'Taunted!', 1300]])],
     gabs: true,
     gmodes: (function () { var o = {}; [['a1', 72], ['a2', 4], ['a2b', -20], ['a3', -38], ['a4', -106], ['a5', -130]].forEach(function (q) { o[q[0]] = { melee: [q[1], 134], heal: [q[1] + 20, 152], range: [q[1] - 16, 182] }; }); return o; })(),
     tl: (function () {
@@ -143,7 +143,7 @@
       var TK = [[238, 138], [362, 138]];
       var sentSy = function (a, b2) { return [['tank', a, 300], ['otank', b2, 800]]; };
       var MKR = [
-       { n: 'Pull', at: 0, t: 'Healers heal the bear all fight. Minderel is immune until it is full. One huntress each side, tanked apart.' },
+       { n: 'Pull', at: 0, t: 'Healers heal the bear all fight. Minderel takes 99% less damage until it is full. One huntress each side, tanked apart.' },
        { n: 'Sentinels', at: 6, t: 'Sentinels keep spawning. The tank nearest each wave picks them up.' },
        { n: 'Beam', at: 9, t: 'Lunar Beam: melee and tanks run out. Lunar Rage: everyone runs from the huntress.' },
        { n: 'Druid', at: 16, t: 'Druid of the Claw cannot be tanked. A hunter kites it through the huntresses. Stun it. Ranged kill the mob on the ice.' },

@@ -451,7 +451,7 @@
     var timers = [], stacks = 0, cur = 0, persist = [], PERS = $('#pers'), kiteEls = [];
     function stopKite() { kiteEls.forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); kiteEls = []; }
     var SH = mk('circle', { cx: 300, cy: 150, r: 36, fill: 'rgba(160,200,255,.12)', stroke: '#8fd3ff', 'stroke-width': 3, 'stroke-dasharray': '6 4', opacity: 0 }, PERS); SH.style.transition = 'opacity .4s';
-    var SHT = mk('text', { x: 300, y: 206, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#8fd3ff', stroke: '#000', 'stroke-width': 3, 'paint-order': 'stroke', opacity: 0 }, PERS); SHT.textContent = 'IMMUNE'; SHT.style.transition = 'opacity .4s';
+    var SHT = mk('text', { x: 300, y: 206, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#8fd3ff', stroke: '#000', 'stroke-width': 3, 'paint-order': 'stroke', opacity: 0 }, PERS); SHT.textContent = '-99% DAMAGE'; SHT.style.transition = 'opacity .4s';
     function keepEl(el, kind) { persist.push({ s: cur, el: el, kind: kind }); return el; }
     function dropPersist(from) { persist = persist.filter(function (q) { if (q.s >= from) { if (q.el.parentNode) q.el.parentNode.removeChild(q.el); return false; } return true; }); }
     function nPersist(kind) { return persist.filter(function (q) { return q.kind === kind; }).length; }
@@ -957,7 +957,7 @@
           var BX0 = 300, BY0 = 72, heals = units.filter(function (q) { return q.k === 'heal'; });
           var sh = E('circle', { cx: bs.x, cy: bs.y, r: 36, fill: 'rgba(160,200,255,.12)', stroke: '#8fd3ff', 'stroke-width': 3, 'stroke-dasharray': '6 4' });
           sh.animate([{ opacity: 1 }, { opacity: 1, offset: .86 }, { opacity: 0 }], { duration: 5600, fill: 'both' });
-          var sht = tx(bs.x, bs.y + 56, 'IMMUNE', '#8fd3ff'); sht.animate([{ opacity: 1 }, { opacity: 1, offset: .86 }, { opacity: 0 }], { duration: 5600, fill: 'both' });
+          var sht = tx(bs.x, bs.y + 56, '-99% DAMAGE', '#8fd3ff'); sht.animate([{ opacity: 1 }, { opacity: 1, offset: .86 }, { opacity: 0 }], { duration: 5600, fill: 'both' });
           var bar = E('g', {}); mk('rect', { x: 255, y: 104, width: 90, height: 9, rx: 4, fill: '#0b1620', stroke: '#6bd08a', 'stroke-width': 1.5 }, bar);
           var fl = mk('rect', { x: 256, y: 105, width: 88, height: 7, rx: 3, fill: '#6bd08a' }, bar); fl.style.transformBox = 'fill-box'; fl.style.transformOrigin = 'left center';
           fl.animate([{ transform: 'scaleX(.04)' }, { transform: 'scaleX(1)' }], { duration: reduce ? 1 : 4600, delay: reduce ? 0 : 300, fill: 'both', easing: 'linear' });
