@@ -257,9 +257,9 @@ window.BD = (function () {
     order: ['chillhowl', 'tangleclaw', 'khalith', 'well', 'amethrax'],
     bosses: bosses,
     locked: [
-      { id: 'dellynar', n: 6, name: 'Del\'lynar Songwood', e: '🔮', pos: [0.5901, 0.3295], gist: 'An arcane caster with mirror images, a chasing orb and a Time Stop, going by the game files. Behind the prison door.' },
-      { id: 'ravus', n: 7, name: 'Ravus and Darlissa', e: '😈', pos: [0.5981, 0.6555], gist: 'An incubus and a succubus bound together who charm players, going by the game files. Behind the prison door.' },
-      { id: 'sonya', n: 8, name: 'Sonya Darkhallow', e: '🗡️', pos: [0.6827, 0.4921], gist: 'The Fallen Warden and likely the last boss: Fan of Knives, Shadowstep, shadow waves and pools, going by the game files. Behind the prison door.' }
+      { id: 'dellynar', img: 'assets/portraits/dellynar.png', n: 6, name: 'Del\'lynar Songwood', e: '🔮', pos: [0.5901, 0.3295], gist: 'An arcane caster with mirror images, a chasing orb and a Time Stop, going by the game files. Behind the prison door.' },
+      { id: 'ravus', img: 'assets/portraits/ravus.png', n: 7, name: 'Ravus and Darlissa', e: '😈', pos: [0.5981, 0.6555], gist: 'An incubus and a succubus bound together who charm players, going by the game files. Behind the prison door.' },
+      { id: 'sonya', img: 'assets/portraits/sonya.png', n: 8, name: 'Sonya Darkhallow', e: '🗡️', pos: [0.6827, 0.4921], gist: 'The Fallen Warden and likely the last boss: Fan of Knives, Shadowstep, shadow waves and pools, going by the game files. Behind the prison door.' }
     ],
     overview: [
       'The Barrow Deeps is the 10-player raid under Mount Hyjal: level 60, 8 bosses, weekly reset, no attunement.',

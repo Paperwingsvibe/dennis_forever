@@ -31,7 +31,7 @@
       var b = D.bosses[id];
       return '<a class="bli' + (cur === id ? ' cur' : '') + '" href="' + b.file + '"><i class="bp"><img src="assets/portraits/' + id + '.png" alt="" onerror="this.parentNode.textContent=\'' + b.e + '\'"></i><span>' + b.n + '. ' + b.short + '</span></a>';
     });
-    (D.locked || []).forEach(function (l) { rows.push('<span class="bli lock"><i class="bp">🔒</i><span>' + l.n + '. ' + l.name + '</span></span>'); });
+    (D.locked || []).forEach(function (l) { rows.push('<span class="bli lock" title="Behind the prison door">' + (l.img ? '<img class="bp" src="' + l.img + '" alt="" width="28" height="28" loading="lazy">' : '<i class="bp">🔒</i>') + '<span>' + l.n + '. ' + l.name + '</span><i class="lk" aria-hidden="true">🔒</i></span>'); });
     rows.sort(function (a, c) { return parseInt(a.replace(/^.*?<span>/, ''), 10) - parseInt(c.replace(/^.*?<span>/, ''), 10); });
     var yb = D.bosses[cur] && D.bosses[cur].yt, ID = function (u) { var m = u && u.match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{11})/); return m && m[1]; };
     var gl = [];
@@ -83,12 +83,12 @@
   /* ================================================================ splash */
   function splash() {
     var all = D.order.map(function (id) { var b = D.bosses[id]; return { id: id, n: b.n, name: b.name, e: b.e, img: b.img, pos: b.pos, file: b.file, gist: b.gist }; })
-      .concat(D.locked.map(function (l) { return { id: l.id, n: l.n, name: l.name, e: l.e, pos: l.pos, gist: l.gist, lock: true }; }))
+      .concat(D.locked.map(function (l) { return { id: l.id, n: l.n, name: l.name, e: l.e, img: l.img, pos: l.pos, gist: l.gist, lock: true }; }))
       .sort(function (a, b) { return a.n - b.n; });
     var ovHTML = D.overview.map(function (p) { return '<p>' + p + '</p>'; }).join('');
     var badges = all.map(function (b) {
       return b.lock
-        ? '<span class="bd lock" data-b="' + b.id + '" tabindex="0" title="Behind the prison door">🔒 ' + b.n + '. ' + b.name + '</span>'
+        ? '<span class="bd lock" data-b="' + b.id + '" tabindex="0" title="Behind the prison door">' + '🔒 ' + b.n + '. ' + b.name + '</span>'
         : '<a class="bd" data-b="' + b.id + '" href="' + b.file + '">' + b.n + '. ' + b.name + '</a>';
     }).join('');
     var pins = all.filter(function (b) { return !b.lock; }).map(function (b) {
