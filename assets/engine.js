@@ -201,7 +201,7 @@
         '<radialGradient id="co" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#bfe3ee" stop-opacity="0"/></radialGradient>' +
         '<clipPath id="oc"><polygon id="octp" points=""/></clipPath></defs>';
       function oct(r) { var a = []; for (var k = 0; k < 8; k++) { var t = (k * 45 + 22.5) * Math.PI / 180; a.push((300 + Math.cos(t) * r).toFixed(1) + ',' + (150 + Math.sin(t) * r).toFixed(1)); } return a.join(' '); }
-      o += '<rect x="-20" y="-90" width="640" height="480" fill="url(#cw)"/>';
+      o += '<rect x="-1500" y="-1500" width="3600" height="3400" fill="#06141a"/><rect x="-20" y="-90" width="640" height="480" fill="url(#cw)"/>';
       for (var w = 0; w < 7; w++) o += '<ellipse cx="' + (40 + w * 90) + '" cy="' + (w % 2 ? 380 : -70) + '" rx="60" ry="8" fill="none" stroke="#2b6a70" stroke-width="1" opacity=".35"/>';
       o += '<polygon points="' + oct(247) + '" fill="#2a2f2a"/><polygon points="' + oct(238) + '" fill="#6b7565"/><polygon points="' + oct(222) + '" fill="url(#cs)"/>';
       o += '<polygon points="' + oct(222) + '" fill="none" stroke="#2f372f" stroke-width="3"/>';
@@ -214,7 +214,7 @@
     }
     function iceCavern() {
       var o = '<defs><radialGradient id="ic" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#2c4a5e"/><stop offset=".75" stop-color="#1a2f40"/><stop offset="1" stop-color="#0b1620"/></radialGradient></defs>';
-      o += '<rect x="-20" y="-90" width="640" height="480" fill="#070d13"/>';
+      o += '<rect x="-1500" y="-1500" width="3600" height="3400" fill="#070d13"/>';
       o += '<path d="M40 150 C30 20 170 -60 300 -55 C450 -60 585 10 570 150 C585 300 450 360 300 355 C150 362 25 290 40 150Z" fill="url(#ic)" stroke="#5f8aa6" stroke-width="3"/>';
       for (var k = 0; k < 34; k++) { var a = k * Math.PI * 2 / 34, rx = 262 + (k * 37 % 16), ry = 200 + (k * 29 % 14), x = 300 + Math.cos(a) * rx, y = 150 + Math.sin(a) * ry, h = 14 + (k * 53 % 18), rot = a * 180 / Math.PI + 90;
         o += '<polygon points="-6,0 0,' + (-h) + ' 6,0" transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ') rotate(' + rot.toFixed(0) + ')" fill="#9fd8ef" stroke="#e8f8ff" stroke-width="1" opacity="' + (.45 + (k % 3) * .15) + '"/>'; }
@@ -224,7 +224,7 @@
     }
     function furbolgHall() {
       var o = '<defs><radialGradient id="fh" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#4a3a28"/><stop offset=".8" stop-color="#2c2218"/><stop offset="1" stop-color="#16110c"/></radialGradient><radialGradient id="tg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/></radialGradient></defs>';
-      o += '<rect x="-20" y="-90" width="640" height="480" fill="#0d0a07"/>';
+      o += '<rect x="-1500" y="-1500" width="3600" height="3400" fill="#0d0a07"/>';
       o += '<rect x="30" y="-40" width="540" height="380" rx="40" fill="url(#fh)" stroke="#6b5233" stroke-width="3"/>';
       for (var k = 0; k < 9; k++) o += '<path d="M' + (50 + k * 62) + ' -30 Q' + (60 + k * 62) + ' 150 ' + (48 + k * 62) + ' 330" stroke="#3b2d1e" stroke-width="2" fill="none" opacity=".6"/>';
       o += '<rect x="250" y="-58" width="100" height="40" rx="6" fill="#0a0705" stroke="#8a6a3e" stroke-width="4"/><path d="M250 -18 V-58 H350 V-18" fill="none" stroke="#a07c48" stroke-width="2"/>';
@@ -234,7 +234,7 @@
     }
     function webCave() {
       var o = '<defs><radialGradient id="wc" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#2b2733"/><stop offset=".8" stop-color="#17141c"/><stop offset="1" stop-color="#0a090c"/></radialGradient></defs>';
-      o += '<rect x="-20" y="-90" width="640" height="480" fill="#060507"/>';
+      o += '<rect x="-1500" y="-1500" width="3600" height="3400" fill="#060507"/>';
       o += '<path d="M50 150 C40 30 160 -55 300 -50 C440 -55 570 20 555 150 C570 290 440 355 300 350 C160 355 40 280 50 150Z" fill="url(#wc)" stroke="#4a4552" stroke-width="3"/>';
       function web(cx, cy, r, rot) { var w = '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + rot + ')" stroke="#cfd0dc" fill="none" opacity=".32" stroke-width="1">'; for (var i = 0; i < 7; i++) { var a = i * Math.PI / 6; w += '<line x1="0" y1="0" x2="' + (Math.cos(a) * r).toFixed(1) + '" y2="' + (Math.sin(a) * r).toFixed(1) + '"/>'; }
         for (var q = 1; q <= 4; q++) { var rr = r * q / 4, pts = []; for (var i2 = 0; i2 < 7; i2++) { var a2 = i2 * Math.PI / 6; pts.push((Math.cos(a2) * rr).toFixed(1) + ',' + (Math.sin(a2) * rr).toFixed(1)); } w += '<polyline points="' + pts.join(' ') + '"/>'; } return w + '</g>'; }
@@ -245,7 +245,7 @@
     }
     function sorrowWell() {
       var o = '<defs><radialGradient id="sw1" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#2f4a5a"/><stop offset=".85" stop-color="#1a2a35"/><stop offset="1" stop-color="#0c151c"/></radialGradient><radialGradient id="sw2" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#5fb5d6"/><stop offset=".7" stop-color="#2a7397"/><stop offset="1" stop-color="#174a66"/></radialGradient><pattern id="swp" width="34" height="22" patternUnits="userSpaceOnUse"><rect width="34" height="22" fill="#3b4a52"/><rect x="1" y="1" width="15" height="9" rx="2" fill="#45565f"/><rect x="18" y="1" width="15" height="9" rx="2" fill="#404f58"/><rect x="9" y="12" width="15" height="9" rx="2" fill="#45565f"/></pattern></defs>';
-      o += '<rect x="-20" y="-90" width="640" height="480" fill="#070c10"/>';
+      o += '<rect x="-1500" y="-1500" width="3600" height="3400" fill="#070c10"/>';
       o += '<circle cx="300" cy="150" r="236" fill="#1d272d" stroke="#56707f" stroke-width="3"/><circle cx="300" cy="150" r="226" fill="url(#swp)" opacity=".85"/><circle cx="300" cy="150" r="226" fill="url(#sw1)" opacity=".55"/>';
       for (var k = 0; k < 8; k++) { var t = (k * 45 + 22.5) * Math.PI / 180; o += '<circle cx="' + (300 + Math.cos(t) * 224).toFixed(0) + '" cy="' + (150 + Math.sin(t) * 224).toFixed(0) + '" r="13" fill="#2c3a42" stroke="#7d96a4" stroke-width="2"/>'; }
       o += '<circle cx="' + BX + '" cy="' + BY + '" r="44" fill="#2d3c44" stroke="#7d96a4" stroke-width="3"/><circle cx="' + BX + '" cy="' + BY + '" r="36" fill="url(#sw2)"/>';
@@ -256,21 +256,21 @@
       var o = '<defs><radialGradient id="bw" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#1d3a2e"/><stop offset="1" stop-color="#0a1812"/></radialGradient>' +
         '<radialGradient id="fg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#cfe0d4" stop-opacity=".5"/><stop offset="1" stop-color="#cfe0d4" stop-opacity="0"/></radialGradient>' +
         '<radialGradient id="mud" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#4b4a2a"/><stop offset=".8" stop-color="#3a3b22"/><stop offset="1" stop-color="#262a19"/></radialGradient></defs>';
-      o += '<rect x="-20" y="-90" width="640" height="480" fill="url(#bw)"/>';
+      o += '<rect x="-1500" y="-1500" width="3600" height="3400" fill="#0a1812"/><rect x="-20" y="-90" width="640" height="480" fill="url(#bw)"/>';
       o += '<circle cx="300" cy="150" r="232" fill="#13261c" opacity=".9"/><circle cx="300" cy="150" r="218" fill="url(#mud)" stroke="#6d7d4a" stroke-width="4" stroke-dasharray="14 6 4 6"/>';
       var pd = [[190, 70, 46, 20], [420, 90, 38, 16], [170, 230, 40, 18], [440, 235, 50, 20], [300, 305, 44, 14], [305, 20, 34, 12]];
       pd.forEach(function (q) { o += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + q[3] + '" fill="#16372f" stroke="#3a6a52" stroke-width="2" opacity=".9"/><ellipse cx="' + (q[0] - q[2] * .3) + '" cy="' + (q[1] - q[3] * .3) + '" rx="' + q[2] * .35 + '" ry="' + q[3] * .3 + '" fill="#2a5c48" opacity=".6"/>'; });
       for (var k = 0; k < 26; k++) { var a = k * 2.4, r = 120 + (k * 53 % 90), x = 300 + Math.cos(a) * r, y = 150 + Math.sin(a) * r * .95;
         o += '<path d="M' + x.toFixed(0) + ' ' + y.toFixed(0) + ' l-3 -16 M' + x.toFixed(0) + ' ' + y.toFixed(0) + ' l1 -20 M' + x.toFixed(0) + ' ' + y.toFixed(0) + ' l5 -14" stroke="#7a8c4a" stroke-width="1.6" fill="none" opacity=".75"/>'; }
       [[120, 30, 120], [460, 150, 130], [210, 270, 120], [400, 20, 100], [300, 200, 110], [90, 170, 90]].forEach(function (q) { o += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + q[2] * .38 + '" fill="url(#fg)"/>'; });
-      o += '<rect x="-20" y="-90" width="640" height="480" fill="#0b1a14" opacity=".12"/>';
+      o += '<rect x="-1500" y="-1500" width="3600" height="3400" fill="#0b1a14" opacity=".12"/>';
       return o;
     }
     function anaraArena() {
       var o = '<defs><radialGradient id="an" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e3cf9e"/><stop offset=".7" stop-color="#cdb482"/><stop offset="1" stop-color="#a98d5f"/></radialGradient>' +
         '<radialGradient id="ag" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#6a4a98"/><stop offset="1" stop-color="#3a2a63"/></radialGradient>' +
         '<pattern id="fl2" width="30" height="20" patternUnits="userSpaceOnUse"><rect width="30" height="20" fill="#8c7a58"/><rect x="1" y="1" width="13" height="8" rx="2" fill="#a2916b"/><rect x="16" y="1" width="13" height="8" rx="2" fill="#9a8962"/><rect x="8" y="11" width="13" height="8" rx="2" fill="#a2916b"/></pattern></defs>';
-      o += '<rect x="-20" y="-90" width="640" height="480" fill="#241c33"/>';
+      o += '<rect x="-1500" y="-1500" width="3600" height="3400" fill="#241c33"/>';
       for (var k = 0; k < 40; k++) o += '<circle cx="' + ((k * 97) % 640 - 20) + '" cy="' + ((k * 61) % 480 - 90) + '" r="' + (1 + (k % 3) * .6) + '" fill="#cdbcff" opacity="' + (.25 + (k % 4) * .12) + '"/>';
       o += '<g transform="translate(300 150) rotate(140)"><rect x="196" y="-34" width="104" height="68" fill="url(#fl2)" stroke="#5b4d36" stroke-width="3"/><path d="M226 -34 V34 M258 -34 V34 M196 0 H300" stroke="#6d5d42" stroke-width="1.5" opacity=".7"/></g>';
       o += '<circle cx="300" cy="150" r="232" fill="#8a7248"/><circle cx="300" cy="150" r="226" fill="url(#an)"/><circle cx="300" cy="150" r="226" fill="none" stroke="#6a5733" stroke-width="3"/><circle cx="300" cy="150" r="212" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 9" opacity=".45"/>';
@@ -287,7 +287,7 @@
     }
     function minderelArena() {
       var o = '<defs><radialGradient id="ms" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#ecdfb4"/><stop offset=".7" stop-color="#d6c590"/><stop offset="1" stop-color="#a99a6c"/></radialGradient></defs>';
-      o += '<rect x="-20" y="-90" width="640" height="480" fill="url(#ms)"/>';
+      o += '<rect x="-1500" y="-1500" width="3600" height="3400" fill="#a99a6c"/><rect x="-20" y="-90" width="640" height="480" fill="url(#ms)"/>';
       for (var k = 0; k < 70; k++) o += '<path d="M' + ((k * 83) % 640 - 20) + ' ' + ((k * 47) % 470 - 85) + ' l3 -6 M' + ((k * 83) % 640 - 17) + ' ' + ((k * 47) % 470 - 85) + ' l-2 -5" stroke="#9d8a52" stroke-width="1.2" opacity=".5"/>';
       function pond(cx, cy, rx, ry) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="#2f5f58"/><ellipse cx="' + cx + '" cy="' + (cy + 2) + '" rx="' + (rx - 8) + '" ry="' + (ry - 8) + '" fill="#5a9e92"/><ellipse cx="' + (cx - rx * .15) + '" cy="' + (cy - ry * .15) + '" rx="' + (rx * .6) + '" ry="' + (ry * .5) + '" fill="#79bdae" opacity=".7"/>'; }
       function slab(x, y, w, h, r) { return '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="9" transform="translate(' + x + ' ' + y + ') rotate(' + r + ')" fill="#eaf5f3" stroke="#a9cfd0" stroke-width="2.5"/>'; }
@@ -300,7 +300,7 @@
     }
     function stillwindArena() {
       var o = '<defs><radialGradient id="sp" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#f4ecd6"/><stop offset=".75" stop-color="#e5d9b8"/><stop offset="1" stop-color="#cbbb92"/></radialGradient><radialGradient id="sv" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#2a3446"/><stop offset="1" stop-color="#0f141d"/></radialGradient></defs>';
-      o += '<rect x="-20" y="-90" width="640" height="480" fill="url(#sv)"/>';
+      o += '<rect x="-1500" y="-1500" width="3600" height="3400" fill="#0f141d"/><rect x="-20" y="-90" width="640" height="480" fill="url(#sv)"/>';
       [[40, 330, 90], [560, 20, 80], [20, 40, 70], [580, 330, 90]].forEach(function (q) { o += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + q[2] * .3 + '" fill="#6d7f99" opacity=".25"/>'; });
       o += '<circle cx="300" cy="150" r="246" fill="#2d241b"/><circle cx="300" cy="150" r="236" fill="#5a4630"/><circle cx="300" cy="150" r="226" fill="#7c6444"/><circle cx="300" cy="150" r="222" fill="#c4ae80"/>';
       o += '<circle cx="300" cy="150" r="216" fill="url(#sp)"/>';
@@ -318,7 +318,7 @@
         '<pattern id="cob2" width="26" height="17" patternUnits="userSpaceOnUse"><rect width="26" height="17" fill="#2b2519"/><rect x="1" y="1" width="11" height="7" rx="2" fill="#3a3222"/><rect x="14" y="1" width="11" height="7" rx="2" fill="#352d1e"/><rect x="7" y="9" width="11" height="7" rx="2" fill="#3a3222"/></pattern>' +
         '<radialGradient id="fl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>' +
         '<clipPath id="fc"><circle cx="300" cy="150" r="205"/></clipPath></defs>';
-      o += '<rect x="-20" y="-90" width="640" height="480" fill="url(#cob2)"/><rect x="-20" y="-90" width="640" height="480" fill="#000" opacity=".25"/>';
+      o += '<rect x="-1500" y="-1500" width="3600" height="3400" fill="url(#cob2)"/><rect x="-1500" y="-1500" width="3600" height="3400" fill="#000" opacity=".25"/>';
       o += '<circle cx="300" cy="150" r="238" fill="#4b3f2b"/><circle cx="300" cy="150" r="232" fill="#8a7852"/><circle cx="300" cy="150" r="206" fill="#6a5b40"/>';
       o += '<circle cx="300" cy="150" r="219" fill="none" stroke="#3c6f66" stroke-width="16" opacity=".9"/><circle cx="300" cy="150" r="219" fill="none" stroke="#8fd1b8" stroke-width="2" stroke-dasharray="3 9" opacity=".7"/>';
       for (var k = 0; k < 16; k++) { var a = k / 16 * 6.2832, x = 300 + Math.cos(a) * 219, y = 150 + Math.sin(a) * 219, d = a * 57.2958;
@@ -354,12 +354,14 @@
     root.innerHTML =
       '<div class="app hasbl">' + bl(b.id) +
       (true
-        ? '<aside class="toc" aria-label="Fight notes"><div class="flat"><h3>Overview</h3><p class="lead">' + (b.lead || b.gist) + '</p><h3>What to do</h3>' + ul(b.todo) + roleHTML(b) + consHTML(b) + '</div></aside>'
+        ? '<aside class="toc" aria-label="Fight notes"><div class="flat"><button type="button" class="bfb" id="briefBtn" title="Pull brief: read it out before the pull (B)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Pull brief</button><h3>Overview</h3><p class="lead">' + (b.lead || b.gist) + '</p><h3>What to do</h3>' + ul(b.todo) + roleHTML(b) + consHTML(b) + '</div></aside>'
         : '<aside class="toc" aria-label="Contents"><nav>' + toc + '</nav><div class="panes">' + paneHTML + '</div></aside>') +
       '<main>' + tabs(b.id) +
       '<div class="top"><div class="tl">' + comp + '</div><h1>' + b.name + '</h1><div class="tr">' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div></div>' +
       '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="-20 -90 640 480" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
-      '<div class="prog" id="prog"><span></span><i><b></b></i><em></em></div><p id="stepText"></p></div>' +
+      '<div class="prog" id="prog"><span></span><i><b></b></i><em></em></div><p id="stepText"></p>' +
+      '<div class="stctl"><button type="button" class="stb" id="abBtn" aria-pressed="true" title="Show or hide abilities (A)">Abilities</button><button type="button" class="stb" id="bf2Btn" title="Pull brief (B)">Brief</button>' +
+      '<button type="button" class="stb fsb" id="fsBtn" aria-label="Full screen" title="Full screen (F)"></button></div></div>' +
       '<ul class="steps" id="stepBtns"></ul></main>' +
       '<aside class="side-r" aria-label="Abilities"><h2>Abilities</h2><div id="abils">' + abil + '</div>' + lootHTML(b) + ytHTML(b) + '</aside>' + BADGE + '</div>';
     loadWowhead();
@@ -383,6 +385,70 @@
       $('button', ov).focus();
     }
     $$('.vids button[data-u]').forEach(function (bt) { bt.addEventListener('click', function (e) { openVid(e, bt.dataset.u); }); });
+
+    /* ---------- full-screen stage: the arena fills the window, steps stay below, abilities float on the right ---------- */
+    var FS = false, fsBtn = $('#fsBtn'), abBtn = $('#abBtn');
+    var IC_MAX = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+    var IC_MIN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+    function setFS(on) {
+      FS = on; document.body.classList.toggle('stfull', on);
+      fsBtn.innerHTML = on ? IC_MIN : IC_MAX; fsBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); fsBtn.title = on ? 'Exit full screen (F or Esc)' : 'Full screen (F)';
+      if (on && window.innerWidth < 760) setAb(false); else if (on) setAb(true);
+      try {
+        if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) { var p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+        if (!on && document.fullscreenElement && document.exitFullscreen) { var q = document.exitFullscreen(); if (q && q.catch) q.catch(function () {}); }
+      } catch (er) {}
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);
+    }
+    function setAb(on) { document.body.classList.toggle('noab', !on); abBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    fsBtn.innerHTML = IC_MAX;
+    fsBtn.addEventListener('click', function () { setFS(!FS); });
+    abBtn.addEventListener('click', function () { setAb(document.body.classList.contains('noab')); });
+    document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && FS) setFS(false); });
+
+    /* ---------- pull brief: a big read-out card for the raid leader, and a quick review for everyone ---------- */
+    function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function plain(t) { var d = document.createElement('div'); d.innerHTML = t; return d.textContent; }
+    function openBrief() {
+      if ($('.brief')) return;
+      var lines = (window.BRIEF && window.BRIEF[b.id]) || b.todo || [], cheat = b.cheat || [], roles = b.roles, cons = b.cons || [];
+      var ov = document.createElement('div'); ov.className = 'brief'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', b.name + ' pull brief');
+      var h = '<div class="bfc"><div class="bfh"><div><small>Pull brief</small><h2>' + esc(b.name) + '</h2>' + (b.meta || b.time ? '<p>' + esc([b.meta, b.time].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>' +
+        '<div class="bfa"><button type="button" data-a="copy">Copy for Discord</button><button type="button" data-a="watch">▶ Watch it</button><button type="button" data-a="close" aria-label="Close">✕</button></div></div>' +
+        '<div class="bfg"><section class="bfr"><h3>Read to the raid</h3><ol>' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ol></section>' +
+        '<section class="bfw"><h3>' + (b.roles ? 'When this happens' : 'Key abilities') + '</h3><dl>' + cheat.map(function (c) { return '<dt>' + c[0] + '</dt><dd>' + c[1] + '</dd>'; }).join('') + '</dl></section></div>' +
+        (roles ? '<div class="bfroles">' + [['tank', 'Tanks'], ['healer', 'Healers'], ['melee', 'Melee'], ['ranged', 'Ranged']].map(function (k) { return '<section><h4>' + k[1] + '</h4><ul>' + roles[k[0]].slice(0, 3).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></section>'; }).join('') + '</div>' : '') +
+        (cons.length ? '<p class="bfcons"><b>Bring:</b> ' + cons.map(function (c) { return esc(c[0]); }).join(', ') + '</p>' : '') + '</div>';
+      ov.innerHTML = h; document.body.appendChild(ov);
+      function close() { document.removeEventListener('keydown', key, true); ov.remove(); var bb = $('#briefBtn'); if (bb && !FS) bb.focus(); }
+      function key(k) { if (k.key === 'Escape') { k.stopPropagation(); close(); } }
+      document.addEventListener('keydown', key, true);
+      ov.addEventListener('click', function (ev) {
+        var a = ev.target.closest && ev.target.closest('button[data-a]');
+        if (ev.target === ov || (a && a.dataset.a === 'close')) { close(); return; }
+        if (!a) return;
+        if (a.dataset.a === 'copy') {
+          var txt = '**' + b.name + ': pull brief**\n' + lines.map(function (l, i) { return (i + 1) + '. ' + plain(l); }).join('\n');
+          var done = function () { a.textContent = 'Copied!'; setTimeout(function () { a.textContent = 'Copy for Discord'; }, 1600); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { fallback(); });
+          else fallback();
+          function fallback() { var t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (er) {} t.remove(); }
+        }
+        if (a.dataset.a === 'watch') { close(); if (!FS) setFS(true); var pbn = $('#stepBtns .play button'); if (pbn && pbn.getAttribute('aria-pressed') !== 'true') pbn.click(); }
+      });
+      $('button[data-a="close"]', ov).focus();
+    }
+    $('#briefBtn').addEventListener('click', openBrief);
+    $('#bf2Btn').addEventListener('click', openBrief);
+    document.addEventListener('keydown', function (k) {
+      if (k.ctrlKey || k.metaKey || k.altKey || /INPUT|TEXTAREA|SELECT/.test((k.target || {}).tagName || '')) return;
+      if ($('.brief') || $('.ytm')) return;
+      var c = k.key.toLowerCase();
+      if (c === 'f') { k.preventDefault(); setFS(!FS); }
+      else if (c === 'b') { k.preventDefault(); openBrief(); }
+      else if (c === 'a' && FS) { k.preventDefault(); setAb(document.body.classList.contains('noab')); }
+      else if (k.key === 'Escape' && FS) setFS(false);
+    });
     var ya = $('.yt'); if (ya) ya.addEventListener('click', openVid);
     loadIcons(root);
 

@@ -240,3 +240,74 @@ img{image-rendering:auto}
 .gvb:hover{border-color:#9fd8e8;background:#13263a;color:#fff}.gvb:active{transform:scale(.97)}
 .vids.slim img{display:none}.vids.slim .killv .kt{position:static;background:none;padding:6px 8px}
 .bli .lk{margin-left:auto;font-style:normal;font-size:.7rem;opacity:.7;padding-right:4px}
+
+/* ---------- stage controls (bottom-right of the arena) ---------- */
+.stctl{position:absolute;right:8px;bottom:8px;z-index:6;display:flex;gap:6px}
+.stb{height:32px;min-width:32px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #5b86b3;border-radius:7px;background:rgba(6,12,18,.82);color:#d7ecf8;font:700 .76rem "Source Sans 3",sans-serif;letter-spacing:.03em;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.stb:hover{background:#13263a;border-color:#9fd8e8;color:#fff}.stb:active{transform:scale(.95)}
+.stage .stb svg,.stb svg{position:static;inset:auto;width:15px;height:15px;flex:none}.fsb{padding:0;width:34px}
+#abBtn,#bf2Btn{display:none}
+#stepText{padding-left:26px;padding-right:50px;text-wrap:balance}
+/* pull brief button on the fight-notes card */
+.toc .flat{position:relative}
+.bfb{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid #c9a227;border-radius:6px;background:rgba(201,162,39,.12);color:#ffd36a;font:700 .72rem "Source Sans 3",sans-serif;letter-spacing:.04em;cursor:pointer;transition:background .15s}
+.bfb:hover{background:rgba(201,162,39,.26);color:#fff}.bfb svg{width:12px;height:12px}
+
+/* ---------- full-screen stage ---------- */
+body.stfull{overflow:hidden}
+body.stfull main{position:fixed;inset:0;z-index:40;margin:0;padding:8px 12px 10px;background:radial-gradient(ellipse at 50% 40%,#0a1520,#020407 75%);display:flex;flex-direction:column;min-width:0}
+body.stfull main .raidnav{display:none}
+body.stfull .top{height:40px;margin:0 0 6px;flex:none}
+body.stfull .top h1{font-size:1.55rem}
+body.stfull #arenaSvg{overflow:visible}
+body.stfull .stage{flex:1 1 auto;min-height:0;aspect-ratio:auto;width:100%;border-radius:10px}
+body.stfull .steps,body.stfull .tlbar{flex:none}
+body.stfull #stepText{font-size:clamp(1.1rem,1.5vw,1.55rem);padding-bottom:16px}
+body.stfull #abBtn,body.stfull #bf2Btn{display:inline-flex}
+body.stfull #abBtn[aria-pressed="true"]{border-color:#9fd8e8;background:#13263a}
+body.stfull .side-r{position:fixed;z-index:45;right:22px;top:58px;bottom:110px;height:auto;max-height:none;width:min(340px,30vw);padding:12px 12px 8px;background:rgba(5,10,16,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #2c4660;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.6);overflow:auto;display:block}
+body.stfull .side-r>*{display:none}
+body.stfull .side-r>h2:first-child,body.stfull .side-r>#abils{display:block}
+body.stfull.noab .side-r{display:none}
+/* with the abilities panel open, the arena centres in the space left of it */
+@media(min-width:1000px){
+  body.stfull:not(.noab) #arenaSvg{right:calc(min(340px,30vw) + 24px)}
+  body.stfull:not(.noab) #stepText{padding-right:calc(min(340px,30vw) + 40px)}
+}
+body.stfull .bl,body.stfull .toc,body.stfull .dennis{visibility:hidden}
+@media(max-width:760px){
+  body.stfull .side-r{left:8px;right:8px;top:auto;bottom:70px;width:auto;max-height:42vh}
+  body.stfull .top h1{font-size:1.15rem}
+  #stepText{padding-left:16px;padding-right:16px;padding-bottom:48px}
+  body.stfull #stepText{padding-bottom:50px}
+  body.stfull .top .tr{display:none}
+  body.stfull .top{grid-template-columns:auto 1fr}
+}
+
+/* ---------- pull brief overlay ---------- */
+.brief{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.84);display:flex;align-items:center;justify-content:center;padding:18px;animation:bfIn .18s ease-out}
+@keyframes bfIn{from{opacity:0}to{opacity:1}}
+.bfc{width:min(1180px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,#0c1824,#070d14);border:1px solid #c9a227;border-radius:14px;box-shadow:0 0 0 1px #000,0 20px 60px rgba(0,0,0,.7),0 0 40px rgba(201,162,39,.12);padding:20px 26px 22px;color:#e8f2f8}
+.bfh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid #22384c;padding-bottom:12px;margin-bottom:14px}
+.bfh small{font:800 .72rem "Source Sans 3",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#c9a227}
+.bfh h2{margin:2px 0 2px;font:700 clamp(1.6rem,2.6vw,2.4rem)/1.1 Cinzel,Marcellus,Georgia,serif;color:#fff;letter-spacing:.04em}
+.bfh p{margin:0;color:#8fa6b8;font-size:.9rem}
+.bfa{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.bfa button{height:36px;padding:0 14px;border:1px solid #3c6088;border-radius:8px;background:#0b1620;color:#d7ecf8;font:700 .82rem "Source Sans 3",sans-serif;cursor:pointer}
+.bfa button:hover{border-color:#9fd8e8;background:#13263a;color:#fff}
+.bfa button[data-a="watch"]{border-color:#c9a227;color:#ffd36a}
+.bfa button[data-a="close"]{width:36px;padding:0}
+.bfg{display:grid;grid-template-columns:1.25fr 1fr;gap:26px}
+.bfc h3{margin:0 0 10px;font:800 .78rem "Source Sans 3",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9fd8e8}
+.bfr ol{margin:0;padding:0;list-style:none;counter-reset:bf}
+.bfr li{counter-increment:bf;position:relative;padding:7px 0 7px 46px;border-bottom:1px solid #15283a;font:600 clamp(1.08rem,1.45vw,1.36rem)/1.35 Marcellus,Georgia,serif;color:#fff}
+.bfr li::before{content:counter(bf);position:absolute;left:0;top:8px;width:32px;height:32px;border-radius:50%;background:#c9a227;color:#0a0a0a;font:800 1rem/32px "Source Sans 3",sans-serif;text-align:center}
+.bfw dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:.98rem;line-height:1.35}
+.bfw dt{font-weight:800;color:#ffd36a;white-space:nowrap}
+.bfw dd{margin:0;color:#d5e4ee}
+.bfroles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px;padding-top:14px;border-top:1px solid #22384c}
+.bfroles h4{margin:0 0 6px;font:800 .8rem "Source Sans 3",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#cfe3f0}
+.bfroles ul{margin:0;padding-left:16px;font-size:.88rem;line-height:1.35;color:#c4d6e2}
+.bfroles li{margin-bottom:4px}
+.bfcons{margin:14px 0 0;color:#a9bfcf;font-size:.9rem}.bfcons b{color:#ffd36a}
+@media(max-width:860px){.bfg{grid-template-columns:1fr}.bfroles{grid-template-columns:1fr 1fr}.bfw dt{white-space:normal}.bfh{flex-direction:column}}
