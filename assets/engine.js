@@ -220,7 +220,6 @@
         o += '<polygon points="-6,0 0,' + (-h) + ' 6,0" transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ') rotate(' + rot.toFixed(0) + ')" fill="#9fd8ef" stroke="#e8f8ff" stroke-width="1" opacity="' + (.45 + (k % 3) * .15) + '"/>'; }
       for (var j = 0; j < 22; j++) { var x2 = 70 + (j * 131) % 470, y2 = -30 + (j * 71) % 350; o += '<path d="M' + x2 + ' ' + y2 + ' l' + (8 + j % 5 * 4) + ' ' + (3 + j % 3) + ' l' + (6 + j % 4 * 3) + ' -' + (5 + j % 2 * 3) + '" stroke="#8fc3dc" stroke-width="1" fill="none" opacity=".28"/>'; }
       [[90, 60], [520, 60], [80, 250], [525, 250]].forEach(function (q, i) { o += '<g transform="translate(' + q[0] + ' ' + q[1] + ')" opacity=".55"><polygon points="0,-16 9,-2 5,14 -5,14 -9,-2" fill="#5fb6dc" stroke="#d9f3ff" stroke-width="1.2"/><circle r="3" cy="-3" fill="#e8fbff"/></g>'; });
-      o += '<text x="300" y="-36" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="2" fill="#9fc8de" opacity=".8">SHIMMERING CAVERN</text>';
       return o;
     }
     function furbolgHall() {
@@ -231,7 +230,6 @@
       o += '<rect x="250" y="-58" width="100" height="40" rx="6" fill="#0a0705" stroke="#8a6a3e" stroke-width="4"/><path d="M250 -18 V-58 H350 V-18" fill="none" stroke="#a07c48" stroke-width="2"/>';
       [[232, -40], [368, -40], [60, 70], [540, 70], [60, 240], [540, 240]].forEach(function (q) { o += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="34" fill="url(#tg)"/><rect x="' + (q[0] - 2) + '" y="' + (q[1] - 2) + '" width="4" height="12" fill="#5a3d20"/><path d="M' + q[0] + ' ' + (q[1] - 12) + ' q5 6 0 10 q-5 -4 0 -10" fill="#ffc14d"/>'; });
       [[110, 300], [490, 300], [140, -10], [460, -10]].forEach(function (q) { o += '<path d="M' + (q[0] - 18) + ' ' + q[1] + ' l6 -10 l6 6 l6 -12 l6 8 l6 -6 l6 14z" fill="#5d4a30" opacity=".7"/>'; });
-      o += '<text x="300" y="-64" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="2" fill="#e0b26a" opacity=".85">TORCHLIT DOORWAY</text>';
       return o;
     }
     function webCave() {
