@@ -7,7 +7,7 @@ window.BD = (function () {
 
   /* ------------------------------------------------------------ Chillhowl */
   bosses.chillhowl = {
-    id: 'chillhowl', bg: 'cavern', n: 1, file: 'chillhowl.html', name: 'Chillhowl', short: 'Chillhowl',
+    id: 'chillhowl', bg: 'cavern', bx: 300, by: 40, n: 1, file: 'chillhowl.html', name: 'Chillhowl', short: 'Chillhowl',
     img: 'assets/portraits/chillhowl.png', e: '❄️', col: '#10202c',
     pos: [0.3125, 0.4734],
     kind: 'Beast (yeti)', area: '',
@@ -15,52 +15,54 @@ window.BD = (function () {
     gist: 'Spread 5 yards. Swap tanks on Bitter Cold. Run out of Frigid Squall.',
     desc: 'Chillhowl, Barrow Deeps boss 1: spread 5 yards for spikes and boulders, tank swaps on Bitter Cold, run out of Frigid Squall.',
     overview: [
-      'Chillhowl is a spread-and-swap fight. Ice spikes every 10 seconds kill more raiders than everything else combined, so everyone stays 5+ yards apart.',
-      'Every Rime Slam adds a Bitter Cold stack to the tank that never drops, so two tanks trade him.',
+      'Pull him to the north wall, then circle the room clockwise. Ice spikes every 10s are the top killer: stay 5+ yards apart.',
+      'Bitter Cold stacks on the tank never drop: two tanks trade him.',
       'Every 51 seconds he drags the raid in, then slams everything inside 20 yards. Run out against the pull.',
       'Where: Shimmering Cavern, first boss from the Winterspring entrance.'
     ],
     todo: ['Everyone 5+ yards apart. Melee behind him.', 'Spike or boulder on you? Move away from the group.', 'Swap tanks at 8-10 Bitter Cold stacks.', 'Squall: run out, past 20 yards when it ends.'],
     roles: {
-      tank: ['Pull him to the room\'s edge. After every jump, drag him to clean floor.', 'Swap at 8 to 10 Bitter Cold stacks. They never fall off.', 'Shield Wall, Last Stand and a Frost potion for the end of each turn.', 'You get pulled in too. Run out with everyone.'],
-      healer: ['Heal the tank right after every Rime Slam (every 10s).', 'Keep everyone high: spikes finish off anyone who is low.', 'Group heals during Blizzard.', 'Be 20+ yards out when the squall ends.'],
-      melee: ['Stand behind him, 5+ yards from each other.', 'Spike or boulder on you? Step away from the group.', 'Squall: leave melee and run out. Come back after the slam.', 'Stay out of the snow.'],
-      ranged: ['5+ yards apart, always. Stacked ranged wipe raids.', 'Boulder on you? Wait for the cast to end, then step off.', 'Squall: walk out casting, finish 20+ yards away.', 'Stay out of the snow.']
+      tank: ['Pull him to the north wall. After each jump, drag him clockwise to clean floor.', 'Swap at 8 to 10 Bitter Cold stacks.', 'Defensives and a Frost potion for the end of each turn.', 'You get pulled in too: run out.'],
+      healer: ['Heal the tank after every Rime Slam.', 'Keep everyone high: spikes finish off the low.', 'Group heals during Blizzard.', 'Be 20+ yards out when the squall ends.'],
+      melee: ['Behind him, 5+ yards from each other.', 'Spike or boulder on you? Step away from the group.', 'Squall: run out, come back after the slam.'],
+      ranged: ['5+ yards apart, always.', 'Boulder on you? Step off when the cast ends.', 'Squall: walk out, 20+ yards by the end.', 'Stay out of the snow.']
     },
     cheat: [['Always', '5+ yards apart'], ['Spike or boulder', 'Move away from the group'], ['Squall starts', 'Run away from him'], ['Squall ends', 'Be 20+ yards out'], ['After the slam', 'Drag him to clean floor'], ['8 to 10 stacks', 'Swap tanks']],
     abilities: [
-      { name: 'Stalagmite Upheaval', tag: 'Two players, every 10s', fx: 'stalagmite', i: 'spell_frost_iceshard', e: '🧊', d: 'From 0:12, every 10 seconds: two spikes race underground to two players and erupt, about 1,560 Frost to them and anyone within 5 yards. The top killer.' },
-      { name: 'Snowlder Toss', tag: 'Player, every 24s', fx: 'snowlder', i: 'inv_ammo_snowball', e: '⛄', d: 'From 0:16, every 24 seconds. 1.5s cast at a player\'s spot: about 3,000 Frost and a knockback within 5 yards. Wait for the cast to end, then step off.' },
-      { name: 'Rime Slam', tag: 'Tank, every 10s', fx: 'rime', i: 'spell_frost_iceclaw', e: '🧊', d: 'From 0:09, every 10 seconds. 1s cast, about 2,200 Frost. Each hit adds Bitter Cold: +2% to the next slam for the whole fight.' },
-      { name: 'Frigid Squall', tag: 'Raid, every 51s', fx: 'squall', i: 'spell_shadow_soulleech_2', e: '🌬️', d: 'First at 0:30 to 0:46, then every 51 seconds. Drags everyone toward him for 10 seconds. Run away the whole time, tanks too.' },
-      { name: 'Blizzard', tag: 'Raid, during the pull', fx: 'blizzard', i: 'spell_frost_icestorm', e: '🌨️', d: 'About 700 Frost every 2 seconds to everyone during the pull. Heal through it.' },
-      { name: 'Furious Smash', tag: 'Raid, 20 yards', fx: 'smash', i: 'ability_deathknight_pillaroffrost', e: '💥', d: '11 seconds after the pull starts: about 2,500 Frost to everyone within 20 yards. Be outside it.' },
-      { name: 'Snowdrift', tag: 'Floor hazard', fx: 'snowdrift', i: 'spell_frost_chillingblast', e: '❄️', d: 'Snow left where he lands and under a few players as he slams: about 1,250 every 2 seconds. Step off, and drag him to clean floor.' }
+      { name: 'Stalagmite Upheaval', tag: 'Two players, every 10s', fx: 'stalagmite', i: 'spell_frost_iceshard', e: '🧊', d: 'Every 10s from 0:12: two spikes race underground to two players. About 1,560 Frost to them and anyone within 5 yards.' },
+      { name: 'Snowlder Toss', tag: 'Player, every 24s', fx: 'snowlder', i: 'inv_ammo_snowball', e: '⛄', d: 'Every 24s from 0:16. 1.5s cast at a player: about 3,000 Frost and a knockback within 5 yards. Step off when the cast ends.' },
+      { name: 'Rime Slam', tag: 'Tank, every 10s', fx: 'rime', i: 'spell_frost_iceclaw', e: '🧊', d: 'Every 10s from 0:09, about 2,200 Frost. Each hit adds Bitter Cold (+2% next slam), which never drops.' },
+      { name: 'Frigid Squall', tag: 'Raid, every 51s', fx: 'squall', i: 'spell_shadow_soulleech_2', e: '🌬️', d: 'First at 0:30-0:46, then every 51s. Drags everyone in for 10 seconds. Run away the whole time, tanks too.' },
+      { name: 'Blizzard', tag: 'Raid, during the pull', fx: 'blizzard', i: 'spell_frost_icestorm', e: '🌨️', d: 'About 700 Frost every 2s to everyone during the pull.' },
+      { name: 'Furious Smash', tag: 'Raid, 20 yards', fx: 'smash', i: 'ability_deathknight_pillaroffrost', e: '💥', d: '11s after the pull starts: about 2,500 Frost within 20 yards.' },
+      { name: 'Snowdrift', tag: 'Floor hazard', fx: 'snowdrift', i: 'spell_frost_chillingblast', e: '❄️', d: 'Left where he lands and under a few players: about 1,250 every 2s. Step off it.' }
     ],
     units: [
-      { k: 'tank', a: 90, r: 38 }, { k: 'tank', a: 38, r: 86 },
-      { k: 'heal', a: 168, r: 108 }, { k: 'heal', a: 12, r: 112 },
-      { k: 'melee', a: -138, r: 54 }, { k: 'melee', a: -42, r: 54 }, { k: 'melee', a: -90, r: 74 },
-      { k: 'range', a: -158, r: 140 }, { k: 'range', a: -22, r: 140 }, { k: 'range', a: -90, r: 150 }
+      { k: 'tank', a: 90, r: 38 }, { k: 'tank', a: 48, r: 80 },
+      { k: 'heal', a: 150, r: 112 }, { k: 'heal', a: 30, r: 112 },
+      { k: 'melee', a: -142, r: 50 }, { k: 'melee', a: -38, r: 50 }, { k: 'melee', a: -90, r: 56 },
+      { k: 'range', a: 118, r: 158 }, { k: 'range', a: 62, r: 158 }, { k: 'range', a: 90, r: 190 }
     ],
+    /* against the north wall nobody can run north: anyone behind him goes around to the south */
+    away: function (a, k) { var r = a * Math.PI / 180; if (Math.sin(r) < .35) return (Math.cos(r) >= 0 ? 26 : 154) + ((k % 3) - 1) * 7; return a; },
     rings: [
       { id: 'r35', r: 210, col: '#5fc3e8', fill: 'rgba(95,195,232,.08)', dash: true },
       { id: 'r20', r: 120, col: 'rgba(255,255,255,.75)', fill: 'rgba(255,255,255,.16)', hot: '#f08a3c', hotFill: 'rgba(240,138,60,.22)', label: '20 yd' }
     ],
-    puddles: [[300, 150, 50], [262, 190, 28], [340, 186, 22]],
+    puddles: [[300, 40, 48], [262, 78, 26], [340, 74, 22]],
     steps: [
       { n: 'Pull', t: '5+ yards apart, melee behind. Two spikes hit two players, then a boulder often follows on one of them. Wait for the cast, step off.', fx: [['rime', 0], ['stalagmite', 2200], ['snowlder', 5600, 1]], active: ['rime', 'stalagmite', 'snowlder'] },
       { n: 'Every 10s', t: 'Slam and two spikes every 10 seconds, a boulder every 24. Spike or boulder on you? Move away from the group, never into it.', fx: [['stalagmite', 0], ['rime', 3200], ['snowlder', 5600]], active: ['stalagmite', 'rime', 'snowlder'] },
       { n: 'Tank swap', t: 'Swap at 8 to 10 Bitter Cold stacks. They never fall off, so tanks take turns. Defensives at the end of each turn.', fx: [['swapDemo', 0]], active: ['rime'] },
       { n: 'Squall', dur: 14500, t: 'Every 51s he drags everyone in for 10s while Blizzard ticks. Run away the whole time, tanks too. Be past 20 yards at the end.', rings: { r20: 1, r35: 1 }, fx: [['squall', 0], ['blizzard', 200]], active: ['squall', 'blizzard'] },
-      { n: 'Smash', t: 'He jumps: about 2,500 Frost inside 20 yards. Snow lands where he hits and under a few players. Step off it at once.', rad: function (u, i) { return 142 + (i % 3) * 18; }, rings: { r20: 'hot' }, pud: true, fx: [['smash', 300]], active: ['smash', 'snowdrift'] },
-      { n: 'Reposition', t: 'Tank drags him to clean floor along the edge, the way you agreed. Re-spread. The cycle repeats every 51 seconds.', bx: 190, bmove: 'Drag him off the snow', pud: true, fx: [['rime', 2400], ['stalagmite', 4400]], active: ['snowdrift', 'rime', 'stalagmite'] }
+      { n: 'Smash', t: 'He jumps: about 2,500 Frost inside 20 yards. Snow lands where he hits and under a few players. Step off it at once.', ang: function (u, i) { return bosses.chillhowl.away(u.a, i); }, rad: function (u, i) { return 140 + (i % 3) * 16; }, rings: { r20: 'hot' }, pud: true, fx: [['smash', 300]], active: ['smash', 'snowdrift'] },
+      { n: 'Reposition', t: 'Tank drags him clockwise to the next stretch of wall: clean floor, raid stays in front. Re-spread. The cycle repeats every 51 seconds.', bx: 478, by: 150, ang: function (u) { return u.a + 80; }, rad: function (u) { return u.k === 'range' ? u.r * .9 : u.r; }, bmove: 'Drag him to the next wall', pud: true, fx: [['rime', 2400], ['stalagmite', 4400]], active: ['snowdrift', 'rime', 'stalagmite'] }
     ]
   };
 
   /* ------------------------------------------------------------ Elder Tangleclaw */
   bosses.tangleclaw = {
-    id: 'tangleclaw', bg: 'furbolg', n: 2, file: 'elder-tangleclaw.html', name: 'Elder Tangleclaw', short: 'Tangleclaw',
+    id: 'tangleclaw', bg: 'furbolg', bx: 300, by: 55, n: 2, file: 'elder-tangleclaw.html', name: 'Elder Tangleclaw', short: 'Tangleclaw',
     e: '🐻', col: '#2a1c10',
     pos: [0.3897, 0.7633],
     kind: 'Humanoid (furbolg)', area: '',
@@ -75,7 +77,7 @@ window.BD = (function () {
     ],
     todo: ['Spread 5+ yards so Chain Lightning cannot jump.', 'Single-target the totems: Fire, Wind, Water, Earth.', 'Break bubbles first, starting with healers.'],
     roles: {
-      tank: ['One tank is enough. Hold him facing away.', 'Defensive while the Wind Totem lives: every hit speeds him up.', 'Pick up the Rumblers from the Earth Totem.', 'Save cooldowns for the four-totem burst at 30%.'],
+      tank: ['Pull him to the north wall, in front of the doorway, facing away from the raid. That leaves the whole room for the ranged.', 'Defensive while the Wind Totem lives: every hit speeds him up.', 'Pick up the Rumblers from the Earth Totem.', 'Save cooldowns for the four-totem burst at 30%.'],
       healer: ['Top up after every Flame Nova. It grows 20% each pulse.', 'In a Crushing Waters bubble? The raid breaks you out first.', 'Save cooldowns for the four-totem burst.'],
       melee: ['Stand behind him, 5 yards from each other.', 'Totems only take single-target damage. Switch as they land.', 'Break bubbles fast: killing the Water Totem does not free them.'],
       ranged: ['Spread 5+ yards: Chain Lightning jumps to anyone within 5.', 'Single-target each totem in order. DoTs and AoE do nothing.', 'Break bubbles fast.']
@@ -91,9 +93,9 @@ window.BD = (function () {
     ],
     units: [
       { k: 'tank', a: 90, r: 72 },
-      { k: 'heal', a: 165, r: 125 }, { k: 'heal', a: 15, r: 125 },
-      { k: 'melee', a: -90, r: 66 }, { k: 'melee', a: -122, r: 84 }, { k: 'melee', a: -58, r: 84 },
-      { k: 'range', a: 200, r: 150 }, { k: 'range', a: -20, r: 150 }, { k: 'range', a: 128, r: 150 }, { k: 'range', a: 52, r: 150 }
+      { k: 'heal', a: 160, r: 140 }, { k: 'heal', a: 20, r: 140 },
+      { k: 'melee', a: -108, r: 62 }, { k: 'melee', a: -72, r: 62 }, { k: 'melee', a: -90, r: 42 },
+      { k: 'range', a: 130, r: 175 }, { k: 'range', a: 50, r: 175 }, { k: 'range', a: 105, r: 205 }, { k: 'range', a: 75, r: 205 }
     ],
     rings: [],
     /* totems drop at his feet the way a shaman places them: Fire front-left, Earth front-right, Water back-right, Air back-left (he faces the tank, south) */
@@ -102,10 +104,10 @@ window.BD = (function () {
       { id: 'water', e: '💧', col: '#4f9ef0', size: 15, tag: '3' }, { id: 'earth', e: '🪨', col: '#b08d5a', size: 15, tag: '4' }
     ],
     steps: [
-      { n: 'Spread', t: 'Tank holds him facing away, melee behind. Everyone 5+ yards apart: Chain Lightning (3s cast, every 5s) jumps within 5.', fx: [['chain', 0], ['chain', 5200]], active: ['chain'] },
-      { n: 'Fire + Wind', t: 'Two random totems at his feet. Single-target only. Fire first (Flame Nova grows 20%), then Wind. Tank cooldown on Wind.', mobs: { fire: [335, 185], wind: [335, 115] }, fx: [['flame', 300], ['wind', 2600], ['down', 5200, 'fire'], ['down', 8200, 'wind']], active: ['flame', 'wind'] },
-      { n: 'Water + Earth', t: 'Break bubbles first: killing Water won\'t free them. Tank grabs the Rumblers. Then Water, then Earth: Rumblers vanish with it.', mobs: { water: [265, 115], earth: [265, 185] }, fx: [['bubble', 300], ['earth', 1500], ['down', 6400, 'water'], ['down', 8800, 'earth']], active: ['bubble', 'earth'] },
-      { n: 'At 30%', dur: 17000, t: 'About 30%: all four return and any still up heal to full. Cooldowns. Bubbles, then Fire, Wind, Water, Earth.', mobs: { fire: [335, 185], wind: [335, 115], water: [265, 115], earth: [265, 185] }, fx: [['resurge', 0], ['bubble', 2800], ['down', 5600, 'fire'], ['down', 7400, 'wind'], ['down', 9200, 'water'], ['down', 11000, 'earth']], active: ['resurge'] }
+      { n: 'Spread', t: 'Pull him to the north wall, melee behind. Ranged use the room, 5+ yards apart: Chain Lightning (every 5s) jumps within 5.', fx: [['chain', 0], ['chain', 5200]], active: ['chain'] },
+      { n: 'Fire + Wind', t: 'Two random totems at his feet. Single-target only. Fire first (Flame Nova grows 20%), then Wind. Tank cooldown on Wind.', mobs: { fire: [335, 90], wind: [335, 20] }, fx: [['flame', 300], ['wind', 2600], ['down', 5200, 'fire'], ['down', 8200, 'wind']], active: ['flame', 'wind'] },
+      { n: 'Water + Earth', t: 'Break bubbles first: killing Water won\'t free them. Tank grabs the Rumblers. Then Water, then Earth: Rumblers vanish with it.', mobs: { water: [265, 20], earth: [265, 90] }, fx: [['bubble', 300], ['earth', 1500], ['down', 6400, 'water'], ['down', 8800, 'earth']], active: ['bubble', 'earth'] },
+      { n: 'At 30%', dur: 17000, t: 'About 30%: all four return and any still up heal to full. Cooldowns. Bubbles, then Fire, Wind, Water, Earth.', mobs: { fire: [335, 90], wind: [335, 20], water: [265, 20], earth: [265, 90] }, fx: [['resurge', 0], ['bubble', 2800], ['down', 5600, 'fire'], ['down', 7400, 'wind'], ['down', 9200, 'water'], ['down', 11000, 'earth']], active: ['resurge'] }
     ]
   };
 
@@ -160,7 +162,7 @@ window.BD = (function () {
 
   /* ------------------------------------------------------------ Well of Sorrow */
   bosses.well = {
-    id: 'well', bg: 'well', n: 4, file: 'well-of-sorrow.html', name: 'Well of Sorrow', short: 'Well of Sorrow',
+    id: 'well', bg: 'well', bx: 300, by: 22, n: 4, file: 'well-of-sorrow.html', name: 'Well of Sorrow', short: 'Well of Sorrow',
     e: '💧', col: '#0a2236',
     pos: [0.131, 0.309],
     kind: 'Elemental (water)', area: '',
@@ -171,6 +173,7 @@ window.BD = (function () {
       'The Well of Sorrow is a damage check with a hard enrage at 4:00.',
       'Every 30 seconds three players get Power Overwhelming: free spells and haste, but every stack pulses Frost on them and anyone within 8 yards.',
       'Corrupted Tears leave green pools. Stepping in one clears your stacks and makes you immune for 30 seconds.',
+      'He never moves: the Well sits at the north end of its round chamber, with room behind it for the melee.',
       'Where: round chamber, first boss from the Mount Hyjal entrance.'
     ],
     todo: ['Melee always in range. Everyone else spread.', 'Power on you? Step 8 yards from others and pump.', 'Kill Tears apart. One player per pool.', 'Below 30%, stop clearing and burn before 4:00.'],
@@ -190,13 +193,14 @@ window.BD = (function () {
       { name: 'Violent Swell', tag: 'No melee / enrage', fx: 'swell', i: 'ability_shawaterelemental_split', e: '🌀', d: 'About 940 to everyone, again and again, whenever nobody is in melee range, and nonstop from the 4:00 enrage.' }
     ],
     units: [
-      { k: 'tank', a: 90, r: 40 },
-      { k: 'heal', a: 160, r: 132 }, { k: 'heal', a: 20, r: 132 },
-      { k: 'melee', a: -130, r: 50 }, { k: 'melee', a: -50, r: 50 }, { k: 'melee', a: -90, r: 56 },
-      { k: 'range', a: 148, r: 184 }, { k: 'range', a: 32, r: 184 }, { k: 'range', a: -152, r: 150 }, { k: 'range', a: -28, r: 150 }
+      { k: 'tank', a: 90, r: 44 },
+      { k: 'heal', a: 150, r: 140 }, { k: 'heal', a: 30, r: 140 },
+      { k: 'melee', a: -132, r: 50 }, { k: 'melee', a: -48, r: 50 }, { k: 'melee', a: -90, r: 60 },
+      { k: 'range', a: 165, r: 205 }, { k: 'range', a: 15, r: 205 }, { k: 'range', a: 115, r: 190 }, { k: 'range', a: 65, r: 190 }
     ],
+    inside: function (x, y) { return Math.hypot(x - 300, y - 150) < 208; },
     rings: [],
-    puddles: [[205, 62, 24], [395, 62, 24], [300, 252, 24]],
+    puddles: [[165, 216, 24], [435, 216, 24], [300, 252, 24]],
     pudStyle: { fill: 'rgba(110,210,90,.38)', stroke: '#8fe07a' },
     steps: [
       { n: 'Spread', t: 'Tank in front, melee behind and always in range, or Violent Swell hits everyone. Others 5+ yards apart. Press on the tank every 19s.', fx: [['press', 1800]], active: ['press', 'swell'] },
@@ -204,7 +208,7 @@ window.BD = (function () {
       { n: 'Flood', t: 'Every 28s: Merciless Flood, a 2s cast on everyone. You can\'t dodge it, so top the raid up before it lands.', fx: [['flood', 0], ['press', 5200]], active: ['flood', 'press'] },
       { n: 'Tears', t: 'Every 40s three Corrupted Tears run at the healers. Tank taunts them. Kill them apart: each leaves a green pool.', fx: [['tears', 0]], active: ['tears'] },
       { n: 'Clear stacks', t: 'When healers call it, carriers step into a pool: stacks gone, immune 30s. One per pool. Don\'t clear early.', pud: true, fx: [['poolClear', 0]], active: ['poolClear', 'power'] },
-      { n: 'Burn', t: 'Below 30%: stop clearing and burn. At 4:00 he enrages and Violent Swell hits the raid again and again.', fx: [['power', 0], ['swell', 6600]], active: ['power', 'swell'] }
+      { n: 'Burn', t: 'Below 30%: stop clearing and burn. Carriers keep 8+ yards from everyone. At 4:00 he enrages: Violent Swell over and over.', rad: function (u) { return u.k === 'range' || u.k === 'heal' ? u.r * 1.06 : u.r; }, fx: [['power', 0], ['swell', 6600]], active: ['power', 'swell'] }
     ]
   };
 
@@ -240,7 +244,9 @@ window.BD = (function () {
     ],
     group: true, gmodes: { behind: { melee: [140, 48], heal: [180, 80], range: [-140, 70] } },
     map: { k: 0.4, ox: 510, oy: 545, reg: [20, 20, 1000, 1040], frac: [0.4584, 0.4263], fw: 0.1108, c: [528, 515],
-      route: [[352, 920], [693, 798], [853, 515], [693, 233], [366, 233], [203, 515], [366, 798]] },
+      route: [[352, 920], [693, 798], [853, 515], [693, 233], [366, 233], [203, 515], [366, 798]],
+      /* small geodes on the floor: Geode Pulse also bursts out of each one, so never stand next to them */
+      geodes: [[892, 725], [892, 305], [528, 95], [164, 305], [164, 725], [550, 934], [590, 548], [468, 476]] },
     units: [
       { k: 'tank', a: 0, r: 33 }, { k: 'tank', a: -108, r: 42 },
       { k: 'heal', a: -133, r: 84 }, { k: 'heal', a: 133, r: 84 },

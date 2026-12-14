@@ -159,7 +159,7 @@
 
   /* ================================================================ boss page */
   function bossPage(b) {
-    var BX = 300, BY = 150;
+    var BX = b.bx != null ? b.bx : 300, BY = b.by != null ? b.by : 150;
     var RC = { tank: '#2f6fcf', heal: '#2fa866', melee: '#c9372c', range: '#7a45b8' };
     var GL = {
       tank: '<path d="M-6,-7H6V1C6,6 2,8 0,9C-2,8 -6,6 -6,1Z" fill="#fff"/>',
@@ -248,8 +248,8 @@
       o += '<rect x="-20" y="-90" width="640" height="480" fill="#070c10"/>';
       o += '<circle cx="300" cy="150" r="236" fill="#1d272d" stroke="#56707f" stroke-width="3"/><circle cx="300" cy="150" r="226" fill="url(#swp)" opacity=".85"/><circle cx="300" cy="150" r="226" fill="url(#sw1)" opacity=".55"/>';
       for (var k = 0; k < 8; k++) { var t = (k * 45 + 22.5) * Math.PI / 180; o += '<circle cx="' + (300 + Math.cos(t) * 224).toFixed(0) + '" cy="' + (150 + Math.sin(t) * 224).toFixed(0) + '" r="13" fill="#2c3a42" stroke="#7d96a4" stroke-width="2"/>'; }
-      o += '<circle cx="300" cy="150" r="44" fill="#2d3c44" stroke="#7d96a4" stroke-width="3"/><circle cx="300" cy="150" r="36" fill="url(#sw2)"/>';
-      o += '<circle cx="300" cy="150" r="60" fill="none" stroke="#5fb5d6" stroke-width="1" stroke-dasharray="3 7" opacity=".4"/>';
+      o += '<circle cx="' + BX + '" cy="' + BY + '" r="44" fill="#2d3c44" stroke="#7d96a4" stroke-width="3"/><circle cx="' + BX + '" cy="' + BY + '" r="36" fill="url(#sw2)"/>';
+      o += '<circle cx="' + BX + '" cy="' + BY + '" r="60" fill="none" stroke="#5fb5d6" stroke-width="1" stroke-dasharray="3 7" opacity=".4"/>';
       return o;
     }
     function bogArena() {
@@ -583,6 +583,12 @@
       go(E('line', { x1: bs.x, y1: bs.y, x2: t.x, y2: t.y, stroke: '#ffb347', 'stroke-width': 3, 'stroke-dasharray': '6 4' }), [{ opacity: 1 }, { opacity: 1, offset: .4 }, { opacity: 0 }], { duration: 900 });
       rise(lab(1, 'AGGRO DROP', '#ffb347'), 1400);
     }
+    function geodeSVG(x, y) {
+      var o = '<circle cx="' + x + '" cy="' + y + '" r="20" fill="rgba(181,140,255,.08)" stroke="#b58cff" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>';
+      [[-5, 3, 9, -14], [3, 4, 12, 8], [8, 2, 7, 26]].forEach(function (c) { var bx = x + c[0], by = y + c[1], h = c[2], t = c[3] * Math.PI / 180;
+        o += '<polygon points="' + (bx - 3) + ',' + by + ' ' + (bx + Math.sin(t) * h) + ',' + (by - Math.cos(t) * h) + ' ' + (bx + 3) + ',' + by + '" fill="#9b6be0" stroke="#e6ccff" stroke-width=".8"/>'; });
+      return o;
+    }
     function crystalSVG(x, y) {
       var pts = []; for (var i = 0; i < 8; i++) { var an = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? 6 : 17; pts.push((x + Math.cos(an) * rr) + ',' + (y + Math.sin(an) * rr)); }
       return '<circle cx="' + x + '" cy="' + y + '" r="26" fill="rgba(190,110,255,.25)" stroke="#c78bff" stroke-width="2"/><polygon points="' + pts.join(' ') + '" fill="#a35cff" stroke="#e6ccff" stroke-width="1.5"/>';
@@ -598,7 +604,7 @@
       R.forEach(function (p, i) { o += '<circle cx="' + p.x + '" cy="' + p.y + '" r="10" fill="#0a131c" stroke="' + GOLD + '" stroke-width="2.5"/><text x="' + p.x + '" y="' + (p.y + 4.5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#ffd36a">' + (i + 1) + '</text>'; });
       return o;
     }
-    /* chat bubbles over a role: "Taunting!", "Rooted! Dispel me please!", "Got you bro!" */
+    /* chat bubbles over a role: only for calls that matter ("Taunting!", "Dispel me!") */
     var bubs = [];
     function say(u, text) {
       if (!u) return;
@@ -641,12 +647,12 @@
         later(function () {
           go(E('circle', { cx: t.x, cy: t.y, r: 18, fill: 'none', stroke: '#9fd4ff', 'stroke-width': 4 }), [{ transform: 'scale(.6)', opacity: 1 }, { transform: 'scale(2.4)', opacity: 0 }], { duration: 800, iterations: 2 });
           rise(tx(t.x + 26, t.y - 14, 'Bitter Cold x' + n, n >= 8 ? '#ffb347' : '#cfeaff'), 2200);
-          if (n >= 8) say(t, 'Swap me! ' + n + ' stacks'); else sayRole('heal', 'Got you bro!', 600);
+          if (n >= 8) say(t, 'Swap me! ' + n + ' stacks');
         }, 1000);
       },
       /* two stalagmites race underground to two players, then erupt 5 yards wide */
       stalagmite: function () {
-        var ts = pickN(2); lastSpike = ts[0]; sayRole('heal', 'Got you bro!', 2600);
+        var ts = pickN(2); lastSpike = ts[0];
         ts.forEach(function (u, i) {
           var x = u.x, y = u.y;
           later(function () { say(u, i ? 'Spike on me!' : 'Spike on me! Away from the group'); }, i * 200);
@@ -691,11 +697,11 @@
           go(E('circle', { cx: bs.x, cy: bs.y, r: 210, fill: 'none', stroke: '#bfe6f5', 'stroke-width': 3 }), [{ transform: 'scale(1)', opacity: .8 }, { transform: 'scale(.12)', opacity: 0 }], { duration: 1500 });
         }, i * 1400); })(i);
         /* dragged in first, then everyone (tanks too) fights the pull outward */
-        function rad(f) { units.forEach(function (u, k) { var a = Math.atan2(u.y - bs.y, u.x - bs.x), r = f(u, k); u.tx = bs.x + Math.cos(a) * r; u.ty = bs.y + Math.sin(a) * r; }); tween(); }
+        function rad(f, out) { units.forEach(function (u, k) { var a = Math.atan2(u.y - bs.y, u.x - bs.x), r = f(u, k); if (out && b.away) a = b.away(a * 180 / Math.PI, k) * Math.PI / 180; u.tx = bs.x + Math.cos(a) * r; u.ty = bs.y + Math.sin(a) * r; }); tween(); }
         later(function () { rad(function (u) { return Math.max(26, Math.hypot(u.x - bs.x, u.y - bs.y) * .72); }); }, 300);
-        later(function () { rad(function (u, k) { return 96 + (k % 3) * 10; }); }, 2600);
-        later(function () { rad(function (u, k) { return 128 + (k % 3) * 14; }); }, 5000);
-        later(function () { rad(function (u, k) { return 142 + (k % 3) * 18; }); rise(tx(bs.x, bs.y - 132, 'Out of 20 yd before it ends', '#6bd08a'), 2400); }, 7400);
+        later(function () { rad(function (u, k) { return 92 + (k % 3) * 10; }, 1); }, 2600);
+        later(function () { rad(function (u, k) { return 120 + (k % 3) * 12; }, 1); }, 5000);
+        later(function () { rad(function (u, k) { return 140 + (k % 3) * 16; }, 1); rise(tx(bs.x, bs.y + 150, 'Out of 20 yd before it ends', '#6bd08a'), 2400); }, 7400);
       },
       blizzard: function () {
         for (var w = 0; w < 3; w++) (function (w) { later(function () {
@@ -740,6 +746,11 @@
             pulseRing(bs.x, bs.y, 20, 240, '#b58cff', 'rgba(160,100,230,.2)', 1000);
             go(E('circle', { cx: bs.x, cy: bs.y, r: 260, fill: 'rgba(150,90,230,.16)' }), [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: 900 });
             rise(tx(bs.x, bs.y - 40, 'Geode Pulse ' + (i + 1) + ': raid + 5s DoT'), 1800);
+            if (MPz && MPz.geodes) MPz.geodes.forEach(function (g, j) {
+              var c = MV(g); pulseRing(c.x, c.y, 4, 22, '#d6a8ff', 'rgba(181,140,255,.35)', 900);
+              units.forEach(function (u) { if (Math.hypot(u.x - c.x, u.y - c.y) < 22) { pulseRing(u.x, u.y, 4, 22, '#ff5a5a', 'rgba(255,90,90,.3)', 900); rise(tx(u.x, u.y - 16, '\u2716 next to a geode', '#ff5a5a'), 1700); } });
+              if (!i && !j) rise(tx(c.x, c.y - 26, 'Geodes burst too', '#e6ccff'), 2000);
+            });
           }, i * 4200 + 1900);
         });
       },
@@ -761,7 +772,6 @@
             if (n) rise(lab(2, 'JAGGED WOUNDS', '#ff9bd0'), 1600);
           }, t0);
           later(aggroDrop, t0 + 250);
-          sayRole('heal', 'Got you bro!', t0 + 500);
           later(function () { swapTanks(true); }, t0 + 1000);
         });
         later(function () { var t = units[activeT]; pulseRing(t.x, t.y, 8, 40, '#ffd0cb', 'rgba(255,208,203,.2)', 900); rise(tx(t.x, t.y + 30, 'POP DEFENSIVE', '#ffd0cb'), 1900); say(t, 'Defensive up!'); }, 1000 + 3200 * 2 - 1600);
@@ -794,9 +804,9 @@
 
       /* Khalith: Arrax is tanked in the middle and never moves; Khalith is kited (Fixate 1s cast, 20s, recast at once) */
       pierce: function () {
-        castBar('DREADFUL PIERCE', '#e5655a', 2000);
+        castBar('DREADFUL PIERCE', '#e5655a', 2000); sayRole('heal', 'Shield on the tank!', 300);
         later(function () {
-          var t = units[0]; say(t, 'Defensive up!'); sayRole('heal', 'Got you bro!', 700);
+          var t = units[0]; say(t, 'Defensive up!');
           var l = E('line', { x1: bs.x, y1: bs.y, x2: t.x, y2: t.y, stroke: '#e5655a', 'stroke-width': 5, 'stroke-linecap': 'round' });
           go(l, [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 700 });
           pulseRing(t.x, t.y, 6, 30, '#e5655a', 'rgba(229,101,90,.3)', 700);
@@ -853,7 +863,7 @@
         }, i * 1100); });
       },
       wind: function () {
-        var t = units[0]; say(t, 'Defensive up!'); sayRole('heal', 'Got you bro!', 1000);
+        var t = units[0]; say(t, 'Defensive up!');
         for (var i = 0; i < 8; i++) (function (i) { later(function () {
           var dx = (Math.random() - .5) * 20, dy = (Math.random() - .5) * 20;
           go(E('line', { x1: t.x - 12 + dx, y1: t.y - 12 + dy, x2: t.x + 12 + dx, y2: t.y + 12 + dy, stroke: '#e5655a', 'stroke-width': 3, 'stroke-linecap': 'round' }), [{ opacity: 1 }, { opacity: 0 }], { duration: 260 });
@@ -907,23 +917,23 @@
       power: function () {
         castBar('POWER OVERWHELMING', '#b277ff', 3000);
         later(function () {
-          pwrU = pickN(3);
-          pwrU.forEach(function (u) {
-            say(u, 'Power on me! Moving out');
-            var a = Math.atan2(u.y - bs.y, u.x - bs.x), r = Math.hypot(u.x - bs.x, u.y - bs.y);
-            if (u.k !== 'melee') { u.tx = bs.x + Math.cos(a) * (r + 34); u.ty = bs.y + Math.sin(a) * (r + 34); }
-          });
-          tween();
+          var pool = units.filter(function (q) { return q.k === 'range' || q.k === 'heal'; });
+          pwrU = []; while (pwrU.length < 3 && pool.length) pwrU.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+          pwrU.forEach(function (u, i) { later(function () { say(u, i === 1 ? 'Power on me! Stepping out' : i === 2 ? 'Power on me too, spreading' : 'Power on me! Moving away'); }, i * 250); });
+          spreadOut(pwrU, 58);
           later(function () {
+            var clean = true;
             pwrU.forEach(function (u) {
-              go(E('circle', { cx: u.x, cy: u.y, r: 17, fill: 'rgba(190,110,255,.5)', stroke: '#d9a6ff', 'stroke-width': 3 }), [{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: 5200 });
+              go(E('circle', { cx: u.x, cy: u.y, r: 17, fill: 'rgba(190,110,255,.5)', stroke: '#d9a6ff', 'stroke-width': 3 }), [{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: 5400 });
               [0, 1, 2].forEach(function (j) { later(function () {
                 pulseRing(u.x, u.y, 10, 48, '#c58bff', 'rgba(190,110,255,' + (.1 + j * .08) + ')', 1000);
                 rise(tx(u.x, u.y - 22, 'x' + (j + 1), '#e9d0ff'), 1200);
-              }, j * 1600); });
+                units.forEach(function (q) { if (q !== u && Math.hypot(q.x - u.x, q.y - u.y) < 48) { clean = false; pulseRing(q.x, q.y, 4, 22, '#ff5a5a', 'rgba(255,90,90,.3)', 800); rise(tx(q.x, q.y - 16, '✖ inside 8 yd', '#ff5a5a'), 1500); } });
+              }, j * 1700); });
             });
-            rise(tx(bs.x, bs.y - 44, 'Free casts +3% haste a stack, Frost pulse 8 yd', '#e9d0ff'), 2600);
-          }, 1000);
+            later(function () { if (clean) rise(tx(bs.x, bs.y + 96, 'Nobody inside 8 yards of a carrier', '#6bd08a'), 2200); }, 3700);
+            rise(tx(bs.x, bs.y + 74, 'Free casts and +3% haste a stack', '#e9d0ff'), 2400);
+          }, 1100);
         }, 3000);
       },
       tears: function () {
@@ -943,7 +953,7 @@
         }, 1500);
       },
       poolClear: function () {
-        var pools = b.puddles || [], cs = pwrU.length ? pwrU : pickN(3);
+        var pools = b.puddles || [], cs = pwrU.length ? pwrU : units.filter(function (q) { return q.k === 'range' || q.k === 'heal'; }).slice(0, 3);
         cs.forEach(function (u) { go(E('circle', { cx: u.x, cy: u.y, r: 17, fill: 'rgba(190,110,255,.5)', stroke: '#d9a6ff', 'stroke-width': 3 }), [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 1400 }); });
         sayRole('heal', 'Clear your stacks now!', 300);
         later(function () { cs.forEach(function (u, i) { var p = pools[i % pools.length]; u.hx = u.tx; u.hy = u.ty; u.tx = p[0]; u.ty = p[1]; }); tween(); }, 1200);
@@ -959,7 +969,7 @@
         }, 2000);
       },
       press: function () {
-        var t = units[0]; say(t, 'Hydraulic Press!'); sayRole('heal', 'Got you bro!', 900);
+        var t = units[0];
         pulseRing(t.x, t.y, 6, 36, '#e5655a', 'rgba(229,101,90,.3)', 600);
         pulseRing(t.x, t.y, 6, 24, '#fff', 'none', 450);
         rise(tx(t.x + 40, t.y - 10, 'Hydraulic Press', '#ffd0cb'), 1700);
@@ -970,6 +980,22 @@
         rise(tx(bs.x, bs.y - 40, 'Violent Swell: whole raid', '#bcdcff'), 1800);
       }
     };
+    function okXY(x, y) { return b.inside ? b.inside(x, y) : (x > -10 && x < 610 && y > -80 && y < 380); }
+    function spreadOut(cs, D) {
+      var fixed = units.filter(function (q) { return cs.indexOf(q) < 0; }).map(function (q) { return [q.tx, q.ty]; });
+      cs.forEach(function (u) {
+        var a0 = Math.atan2(u.ty - bs.y, u.tx - bs.x), r0 = Math.hypot(u.tx - bs.x, u.ty - bs.y), best = null, das = [0, .25, -.25, .5, -.5, .8, -.8, 1.1, -1.1];
+        for (var dr = 26; dr <= 150 && !best; dr += 8) for (var j = 0; j < das.length; j++) {
+          var a = a0 + das[j], x = bs.x + Math.cos(a) * (r0 + dr * (j ? .6 : 1)), y = bs.y + Math.sin(a) * (r0 + dr * (j ? .6 : 1));
+          if (!okXY(x, y)) continue;
+          if (fixed.some(function (p) { return Math.hypot(p[0] - x, p[1] - y) < D; })) continue;
+          best = [x, y]; break;
+        }
+        if (!best) { best = [u.tx, u.ty]; }
+        u.tx = best[0]; u.ty = best[1]; fixed.push(best);
+      });
+      tween();
+    }
     /* Coiled Gallows cocoon on one player, broken out by the raid */
     function cocoon(u) {
       var x = u.x, y = u.y + 2;
@@ -999,6 +1025,7 @@
       var u = units.filter(function (q) { return q.fixated; })[0] || tgt(), hx = u.x, hy = u.y, ang = Math.atan2(u.y - bs.y, u.x - bs.x), inside = false;
       var fxg = mk('g', {}, FX), teth = mk('line', { stroke: '#f08a3c', 'stroke-width': 3, 'stroke-dasharray': '7 5', 'stroke-linecap': 'round' }, fxg);
       var tgtR = mk('circle', { r: 18, fill: 'none', stroke: '#f08a3c', 'stroke-width': 2.5 }, fxg);
+      var reach = mk('circle', { r: 24, fill: 'rgba(240,138,60,.10)', stroke: '#f08a3c', 'stroke-width': 1.5, 'stroke-dasharray': '3 4' }, fxg), gapShown = false, LAG = .82;
       var tl = mk('text', { 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 800, fill: '#ffc58f', stroke: '#000', 'stroke-width': 3, 'paint-order': 'stroke' }, fxg); tl.textContent = 'FIXATE';
       var path = mk('circle', { cx: bs.x, cy: bs.y, r: R, fill: 'none', stroke: '#f08a3c', 'stroke-width': 1.5, 'stroke-dasharray': '3 6', opacity: .55 }, fxg);
       var arw = mk('path', { d: 'M-6,-6 L6,0 L-6,6', fill: 'none', stroke: '#f08a3c', 'stroke-width': 2.5 }, fxg);
@@ -1026,12 +1053,21 @@
           u.tx = u.x; u.ty = u.y;
         }
         walkers = walkers.filter(function (q) { var dx = q.x - q.u.x, dy = q.y - q.u.y, dd = Math.hypot(dx, dy); if (dd < 2) { q.u.x = q.x; q.u.y = q.y; q.u.tx = q.x; q.u.ty = q.y; return false; } var s = Math.min(dd, .07 * dt); q.u.x += dx / dd * s; q.u.y += dy / dd * s; q.u.tx = q.u.x; q.u.ty = q.u.y; return true; });
-        var kx = u.x - k.x, ky = u.y - k.y, kd = Math.hypot(kx, ky), ks = vr * (dropped ? 1.7 : .64) * dt;
-        if (!caught && kd > 17) { k.x += kx / kd * Math.min(ks, kd - 16); k.y += ky / kd * Math.min(ks, kd - 16); }
-        else if (!caught && dropped) {
-          caught = true; teth.style.opacity = 0; tl.style.opacity = 0;
-          castBar('COILED GALLOWS', '#cfd8dc', 3000, k.x, k.y); later(function () { cocoon(u); }, 3000);
+        /* slowed, she trails about 9 yards behind on the inside of the loop: always just out of reach */
+        if (!caught && !dropped) {
+          var ta = (inside ? ang : Math.atan2(u.y - bs.y, u.x - bs.x)) - LAG, px = bs.x + Math.cos(ta) * (R - 6), py = bs.y + Math.sin(ta) * (R - 6);
+          var qx = px - k.x, qy = py - k.y, qd = Math.hypot(qx, qy), qs = vr * 1.25 * dt;
+          if (qd > .5) { k.x += qx / qd * Math.min(qs, qd); k.y += qy / qd * Math.min(qs, qd); }
+          if (!gapShown && inside && t > 2600) { gapShown = true; rise(tx((k.x + u.x) / 2, (k.y + u.y) / 2 + 20, 'Just out of her reach', '#6bd08a'), 2400); }
+        } else if (!caught) {
+          var kx = u.x - k.x, ky = u.y - k.y, kd = Math.hypot(kx, ky), ks = vr * 1.7 * dt;
+          if (kd > 17) { k.x += kx / kd * Math.min(ks, kd - 16); k.y += ky / kd * Math.min(ks, kd - 16); }
+          else {
+            caught = true; teth.style.opacity = 0; tl.style.opacity = 0;
+            castBar('COILED GALLOWS', '#cfd8dc', 3000, k.x, k.y); later(function () { cocoon(u); }, 3000);
+          }
         }
+        reach.setAttribute('cx', k.x); reach.setAttribute('cy', k.y);
         k.tx = k.x; k.ty = k.y;
         units.forEach(function (m) { if (m.k === 'melee' && Math.hypot(m.x - k.x, m.y - k.y) < 34) say(m, 'Cleaving both!'); });
         teth.setAttribute('x1', k.x); teth.setAttribute('y1', k.y); teth.setAttribute('x2', u.x); teth.setAttribute('y2', u.y);
@@ -1322,7 +1358,7 @@
       inited = true;
       if (MPz) {
         ROUTE.innerHTML = st.route ? routeSVG() : '';
-        CR.innerHTML = (st.crystals || []).map(function (i) { var c = MV(MPz.route[i]); return crystalSVG(c.x, c.y); }).join('');
+        CR.innerHTML = (MPz.geodes || []).map(function (g) { var c = MV(g); return geodeSVG(c.x, c.y); }).join('') + (st.crystals || []).map(function (i) { var c = MV(MPz.route[i]); return crystalSVG(c.x, c.y); }).join('');
       }
       curMode = st.mode || 'behind';
       units.forEach(function (u, i) {
