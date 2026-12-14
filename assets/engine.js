@@ -212,6 +212,49 @@
       o += '<circle cx="300" cy="-60" r="26" fill="url(#co)"/><circle cx="300" cy="-60" r="9" fill="#f3fbff"/>';
       return o;
     }
+    function iceCavern() {
+      var o = '<defs><radialGradient id="ic" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#2c4a5e"/><stop offset=".75" stop-color="#1a2f40"/><stop offset="1" stop-color="#0b1620"/></radialGradient></defs>';
+      o += '<rect x="-20" y="-90" width="640" height="480" fill="#070d13"/>';
+      o += '<path d="M40 150 C30 20 170 -60 300 -55 C450 -60 585 10 570 150 C585 300 450 360 300 355 C150 362 25 290 40 150Z" fill="url(#ic)" stroke="#5f8aa6" stroke-width="3"/>';
+      for (var k = 0; k < 34; k++) { var a = k * Math.PI * 2 / 34, rx = 262 + (k * 37 % 16), ry = 200 + (k * 29 % 14), x = 300 + Math.cos(a) * rx, y = 150 + Math.sin(a) * ry, h = 14 + (k * 53 % 18), rot = a * 180 / Math.PI + 90;
+        o += '<polygon points="-6,0 0,' + (-h) + ' 6,0" transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ') rotate(' + rot.toFixed(0) + ')" fill="#9fd8ef" stroke="#e8f8ff" stroke-width="1" opacity="' + (.45 + (k % 3) * .15) + '"/>'; }
+      for (var j = 0; j < 22; j++) { var x2 = 70 + (j * 131) % 470, y2 = -30 + (j * 71) % 350; o += '<path d="M' + x2 + ' ' + y2 + ' l' + (8 + j % 5 * 4) + ' ' + (3 + j % 3) + ' l' + (6 + j % 4 * 3) + ' -' + (5 + j % 2 * 3) + '" stroke="#8fc3dc" stroke-width="1" fill="none" opacity=".28"/>'; }
+      [[90, 60], [520, 60], [80, 250], [525, 250]].forEach(function (q, i) { o += '<g transform="translate(' + q[0] + ' ' + q[1] + ')" opacity=".55"><polygon points="0,-16 9,-2 5,14 -5,14 -9,-2" fill="#5fb6dc" stroke="#d9f3ff" stroke-width="1.2"/><circle r="3" cy="-3" fill="#e8fbff"/></g>'; });
+      o += '<text x="300" y="-36" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="2" fill="#9fc8de" opacity=".8">SHIMMERING CAVERN</text>';
+      return o;
+    }
+    function furbolgHall() {
+      var o = '<defs><radialGradient id="fh" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#4a3a28"/><stop offset=".8" stop-color="#2c2218"/><stop offset="1" stop-color="#16110c"/></radialGradient><radialGradient id="tg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/></radialGradient></defs>';
+      o += '<rect x="-20" y="-90" width="640" height="480" fill="#0d0a07"/>';
+      o += '<rect x="30" y="-40" width="540" height="380" rx="40" fill="url(#fh)" stroke="#6b5233" stroke-width="3"/>';
+      for (var k = 0; k < 9; k++) o += '<path d="M' + (50 + k * 62) + ' -30 Q' + (60 + k * 62) + ' 150 ' + (48 + k * 62) + ' 330" stroke="#3b2d1e" stroke-width="2" fill="none" opacity=".6"/>';
+      o += '<rect x="250" y="-58" width="100" height="40" rx="6" fill="#0a0705" stroke="#8a6a3e" stroke-width="4"/><path d="M250 -18 V-58 H350 V-18" fill="none" stroke="#a07c48" stroke-width="2"/>';
+      [[232, -40], [368, -40], [60, 70], [540, 70], [60, 240], [540, 240]].forEach(function (q) { o += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="34" fill="url(#tg)"/><rect x="' + (q[0] - 2) + '" y="' + (q[1] - 2) + '" width="4" height="12" fill="#5a3d20"/><path d="M' + q[0] + ' ' + (q[1] - 12) + ' q5 6 0 10 q-5 -4 0 -10" fill="#ffc14d"/>'; });
+      [[110, 300], [490, 300], [140, -10], [460, -10]].forEach(function (q) { o += '<path d="M' + (q[0] - 18) + ' ' + q[1] + ' l6 -10 l6 6 l6 -12 l6 8 l6 -6 l6 14z" fill="#5d4a30" opacity=".7"/>'; });
+      o += '<text x="300" y="-64" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="2" fill="#e0b26a" opacity=".85">TORCHLIT DOORWAY</text>';
+      return o;
+    }
+    function webCave() {
+      var o = '<defs><radialGradient id="wc" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#2b2733"/><stop offset=".8" stop-color="#17141c"/><stop offset="1" stop-color="#0a090c"/></radialGradient></defs>';
+      o += '<rect x="-20" y="-90" width="640" height="480" fill="#060507"/>';
+      o += '<path d="M50 150 C40 30 160 -55 300 -50 C440 -55 570 20 555 150 C570 290 440 355 300 350 C160 355 40 280 50 150Z" fill="url(#wc)" stroke="#4a4552" stroke-width="3"/>';
+      function web(cx, cy, r, rot) { var w = '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + rot + ')" stroke="#cfd0dc" fill="none" opacity=".32" stroke-width="1">'; for (var i = 0; i < 7; i++) { var a = i * Math.PI / 6; w += '<line x1="0" y1="0" x2="' + (Math.cos(a) * r).toFixed(1) + '" y2="' + (Math.sin(a) * r).toFixed(1) + '"/>'; }
+        for (var q = 1; q <= 4; q++) { var rr = r * q / 4, pts = []; for (var i2 = 0; i2 < 7; i2++) { var a2 = i2 * Math.PI / 6; pts.push((Math.cos(a2) * rr).toFixed(1) + ',' + (Math.sin(a2) * rr).toFixed(1)); } w += '<polyline points="' + pts.join(' ') + '"/>'; } return w + '</g>'; }
+      o += web(60, -40, 120, 0) + web(545, -40, 120, 90) + web(60, 340, 110, 270) + web(545, 340, 110, 180);
+      [[95, 120], [110, 200], [505, 110], [495, 205], [220, 315], [385, 318]].forEach(function (q, i) { o += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + (9 + i % 2 * 3) + '" ry="' + (12 + i % 3 * 2) + '" fill="#d8d4c4" stroke="#8d8878" stroke-width="1.2" opacity=".5"/>'; });
+      for (var k = 0; k < 12; k++) { var x = 120 + (k * 97) % 360, y = -20 + (k * 61) % 330; o += '<path d="M' + x + ' ' + y + ' q' + (20 + k % 4 * 6) + ' 8 ' + (40 + k % 3 * 10) + ' -2" stroke="#bfc0cc" stroke-width=".8" fill="none" opacity=".18"/>'; }
+      return o;
+    }
+    function sorrowWell() {
+      var o = '<defs><radialGradient id="sw1" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#2f4a5a"/><stop offset=".85" stop-color="#1a2a35"/><stop offset="1" stop-color="#0c151c"/></radialGradient><radialGradient id="sw2" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#5fb5d6"/><stop offset=".7" stop-color="#2a7397"/><stop offset="1" stop-color="#174a66"/></radialGradient><pattern id="swp" width="34" height="22" patternUnits="userSpaceOnUse"><rect width="34" height="22" fill="#3b4a52"/><rect x="1" y="1" width="15" height="9" rx="2" fill="#45565f"/><rect x="18" y="1" width="15" height="9" rx="2" fill="#404f58"/><rect x="9" y="12" width="15" height="9" rx="2" fill="#45565f"/></pattern></defs>';
+      o += '<rect x="-20" y="-90" width="640" height="480" fill="#070c10"/>';
+      o += '<circle cx="300" cy="150" r="236" fill="#1d272d" stroke="#56707f" stroke-width="3"/><circle cx="300" cy="150" r="226" fill="url(#swp)" opacity=".85"/><circle cx="300" cy="150" r="226" fill="url(#sw1)" opacity=".55"/>';
+      for (var k = 0; k < 8; k++) { var t = (k * 45 + 22.5) * Math.PI / 180; o += '<circle cx="' + (300 + Math.cos(t) * 224).toFixed(0) + '" cy="' + (150 + Math.sin(t) * 224).toFixed(0) + '" r="13" fill="#2c3a42" stroke="#7d96a4" stroke-width="2"/>'; }
+      o += '<circle cx="300" cy="150" r="44" fill="#2d3c44" stroke="#7d96a4" stroke-width="3"/><circle cx="300" cy="150" r="36" fill="url(#sw2)"/>';
+      o += '<circle cx="300" cy="150" r="60" fill="none" stroke="#5fb5d6" stroke-width="1" stroke-dasharray="3 7" opacity=".4"/>';
+      o += '<text x="300" y="232" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="2" fill="#9fd4ec" stroke="#0c151c" stroke-width="2.5" paint-order="stroke" opacity=".85">BASIN</text>';
+      return o;
+    }
     function bogArena() {
       var o = '<defs><radialGradient id="bw" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#1d3a2e"/><stop offset="1" stop-color="#0a1812"/></radialGradient>' +
         '<radialGradient id="fg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#cfe0d4" stop-opacity=".5"/><stop offset="1" stop-color="#cfe0d4" stop-opacity="0"/></radialGradient>' +
@@ -296,7 +339,7 @@
         '<image href="' + MAPURL + '" x="' + tl.x + '" y="' + tl.y + '" width="' + mW * MPz.k + '" height="' + mH * MPz.k + '" preserveAspectRatio="none" clip-path="url(#mapclip)"/>' +
         '<rect x="' + rg.x + '" y="' + rg.y + '" width="' + (MPz.reg[2] - MPz.reg[0]) * MPz.k + '" height="' + (MPz.reg[3] - MPz.reg[1]) * MPz.k + '" fill="none" stroke="' + GOLD + '" stroke-width="2"/>';
     }
-    if (b.bg) s += (b.bg === 'stillwind' ? stillwindArena() : b.bg === 'minderel' ? minderelArena() : b.bg === 'anara' ? anaraArena() : b.bg === 'bog' ? bogArena() : b.bg === 'crypt' ? cryptArena() : hyjalRing());
+    if (b.bg) s += (b.bg === 'stillwind' ? stillwindArena() : b.bg === 'minderel' ? minderelArena() : b.bg === 'anara' ? anaraArena() : b.bg === 'bog' ? bogArena() : b.bg === 'crypt' ? cryptArena() : b.bg === 'cavern' ? iceCavern() : b.bg === 'furbolg' ? furbolgHall() : b.bg === 'webs' ? webCave() : b.bg === 'well' ? sorrowWell() : hyjalRing());
     if (b.wall) s += '<rect x="' + (b.wall - 14) + '" y="-40" width="14" height="400" fill="#26343f"/><line x1="' + b.wall + '" y1="-40" x2="' + b.wall + '" y2="360" stroke="#5b7384" stroke-width="2"/>';
     s += '<g id="puddles"></g><g id="crys"></g><g id="route"></g>';
     (b.rings || []).forEach(function (r) {

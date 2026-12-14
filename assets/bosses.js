@@ -7,7 +7,7 @@ window.BD = (function () {
 
   /* ------------------------------------------------------------ Chillhowl */
   bosses.chillhowl = {
-    id: 'chillhowl', n: 1, file: 'chillhowl.html', name: 'Chillhowl', short: 'Chillhowl',
+    id: 'chillhowl', bg: 'cavern', n: 1, file: 'chillhowl.html', name: 'Chillhowl', short: 'Chillhowl',
     img: 'assets/portraits/chillhowl.png', e: '❄️', col: '#10202c',
     pos: [0.3125, 0.4734],
     kind: 'Beast (yeti)', area: '',
@@ -58,7 +58,7 @@ window.BD = (function () {
 
   /* ------------------------------------------------------------ Elder Tangleclaw */
   bosses.tangleclaw = {
-    id: 'tangleclaw', n: 2, file: 'elder-tangleclaw.html', name: 'Elder Tangleclaw', short: 'Tangleclaw',
+    id: 'tangleclaw', bg: 'furbolg', n: 2, file: 'elder-tangleclaw.html', name: 'Elder Tangleclaw', short: 'Tangleclaw',
     e: '🐻', col: '#2a1c10',
     pos: [0.3897, 0.7633],
     kind: 'Humanoid (furbolg)', area: '',
@@ -109,7 +109,7 @@ window.BD = (function () {
 
   /* ------------------------------------------------------------ Khalith */
   bosses.khalith = {
-    id: 'khalith', n: 3, file: 'khalith.html', name: 'Khalith the Dreadspinner', short: 'Khalith',
+    id: 'khalith', bg: 'webs', n: 3, file: 'khalith.html', name: 'Khalith the Dreadspinner', short: 'Khalith',
     e: '🕷️', col: '#140a1a',
     pos: [0.3241, 0.2241],
     kind: 'Beast (spider)', area: '',
@@ -156,7 +156,7 @@ window.BD = (function () {
 
   /* ------------------------------------------------------------ Well of Sorrow */
   bosses.well = {
-    id: 'well', n: 4, file: 'well-of-sorrow.html', name: 'Well of Sorrow', short: 'Well of Sorrow',
+    id: 'well', bg: 'well', n: 4, file: 'well-of-sorrow.html', name: 'Well of Sorrow', short: 'Well of Sorrow',
     e: '💧', col: '#0a2236',
     pos: [0.131, 0.309],
     kind: 'Elemental (water)', area: '',
