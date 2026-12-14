@@ -12,35 +12,36 @@ window.BD = (function () {
     pos: [0.3125, 0.4734],
     kind: 'Beast (yeti)', area: '',
     meta: '2 tanks, 2 healers, 6 damage', time: '3 to 5 minutes',
-    gist: 'Tank swaps on Bitter Cold. Run out of Frigid Squall.',
-    desc: 'Chillhowl, Barrow Deeps boss 1: tank swaps on Bitter Cold, ranged spread 8 yards, run out of Frigid Squall.',
+    gist: 'Spread 5 yards. Swap tanks on Bitter Cold. Run out of Frigid Squall.',
+    desc: 'Chillhowl, Barrow Deeps boss 1: spread 5 yards for spikes and boulders, tank swaps on Bitter Cold, run out of Frigid Squall.',
     overview: [
-      'Chillhowl is a tank race. Every Rime Slam adds a Bitter Cold stack (+2% damage on the next slam), so two tanks trade him.',
-      'The raid stays spread, runs out of Frigid Squall, and dodges the snow he leaves behind.',
+      'Chillhowl is a spread-and-swap fight. Ice spikes every 10 seconds kill more raiders than everything else combined, so everyone stays 5+ yards apart.',
+      'Every Rime Slam adds a Bitter Cold stack to the tank that never drops, so two tanks trade him.',
+      'Every 51 seconds he drags the raid in, then slams everything inside 20 yards. Run out against the pull.',
       'Where: Shimmering Cavern, first boss from the Winterspring entrance.'
     ],
-    todo: ['Ranged 8+ yards apart. Melee behind him.', 'Swap tanks at 8-10 Bitter Cold stacks.', 'Run out of the squall. Stay out of the snow.'],
+    todo: ['Everyone 5+ yards apart. Melee behind him.', 'Spike or boulder on you? Move away from the group.', 'Swap tanks at 8-10 Bitter Cold stacks.', 'Squall: run out, past 20 yards when it ends.'],
     roles: {
-      tank: ['Swap at 8 to 10 Bitter Cold stacks.', 'Hold him near the room\'s edge. After each jump, drag him to clean floor.', 'Save Shield Wall, Last Stand and a Frost potion for stacks above 10.', 'You get pulled in too. Run out with everyone.'],
-      healer: ['Heal the tank right after every Rime Slam.', 'Keep everyone near full for Stalagmite Upheaval.', 'Use group heals during Blizzard.', 'Be 20+ yards out when the squall ends.'],
-      melee: ['Stay 5+ yards from other players.', 'Targeted by a boulder or spikes? Step away from the group.', 'Walk out of the squall and use instants while moving.', 'Stay out of the snow.'],
-      ranged: ['Spread 5+ yards. Stacked ranged wipes raids.', 'Walk out of the squall, keep casting, finish 20+ yards away.', 'You can leave Blizzard if healing struggles, but you lose damage.', 'Stay out of the snow.']
+      tank: ['Pull him to the room\'s edge. After every jump, drag him to clean floor.', 'Swap at 8 to 10 Bitter Cold stacks. They never fall off.', 'Shield Wall, Last Stand and a Frost potion for the end of each turn.', 'You get pulled in too. Run out with everyone.'],
+      healer: ['Heal the tank right after every Rime Slam (every 10s).', 'Keep everyone high: spikes finish off anyone who is low.', 'Group heals during Blizzard.', 'Be 20+ yards out when the squall ends.'],
+      melee: ['Stand behind him, 5+ yards from each other.', 'Spike or boulder on you? Step away from the group.', 'Squall: leave melee and run out. Come back after the slam.', 'Stay out of the snow.'],
+      ranged: ['5+ yards apart, always. Stacked ranged wipe raids.', 'Boulder on you? Wait for the cast to end, then step off.', 'Squall: walk out casting, finish 20+ yards away.', 'Stay out of the snow.']
     },
-    cheat: [['Always', 'Ranged 8+ yards apart'], ['Squall starts', 'Run away from him'], ['Squall ends', 'Be 20+ yards out'], ['After the jump', 'Tank drags him to clean floor'], ['8 to 10 stacks', 'Swap tanks']],
+    cheat: [['Always', '5+ yards apart'], ['Spike or boulder', 'Move away from the group'], ['Squall starts', 'Run away from him'], ['Squall ends', 'Be 20+ yards out'], ['After the slam', 'Drag him to clean floor'], ['8 to 10 stacks', 'Swap tanks']],
     abilities: [
-      { name: 'Rime Slam', tag: 'Tank', fx: 'rime', i: 'spell_frost_iceclaw', e: '🧊', d: 'Heavy hit on his target. Each one adds a Bitter Cold stack: +2% to the next slam for the whole fight.' },
-      { name: 'Frigid Squall', tag: 'Raid, 10 second channel', fx: 'squall', i: 'spell_shadow_soulleech_2', e: '🌬️', d: 'Pulls everyone within about 35 yards toward him. Run away the whole time.' },
-      { name: 'Blizzard', tag: 'Raid damage over time', fx: 'blizzard', i: 'spell_frost_icestorm', e: '🌨️', d: 'A roughly 35 yard storm around him. About 781 Frost every 2 seconds.' },
-      { name: 'Furious Smash', tag: 'Raid burst', fx: 'smash', i: 'ability_deathknight_pillaroffrost', e: '💥', d: 'He jumps when the squall ends: about 2,500 Frost inside 20 yards, and snow is left behind.' },
-      { name: 'Snowlder Toss', tag: 'Targeted player', fx: 'snowlder', i: 'inv_ammo_snowball', e: '⛄', d: 'A boulder hits everyone within 5 yards of its target. Step away from your neighbors.' },
-      { name: 'Stalagmite Upheaval', tag: 'Targeted player', fx: 'stalagmite', i: 'spell_frost_iceshard', e: '🧊', d: 'Spikes erupt under a player and hit everyone within 5 yards. Can finish someone who is low.' },
-      { name: 'Snowdrift', tag: 'Floor hazard', fx: 'snowdrift', i: 'spell_frost_chillingblast', e: '❄️', d: 'Frozen patches left by Furious Smash. Stay out, and tank him so they land away from the middle.' }
+      { name: 'Stalagmite Upheaval', tag: 'Two players, every 10s', fx: 'stalagmite', i: 'spell_frost_iceshard', e: '🧊', d: 'From 0:12, every 10 seconds: two spikes race underground to two players and erupt, about 1,560 Frost to them and anyone within 5 yards. The top killer.' },
+      { name: 'Snowlder Toss', tag: 'Player, every 24s', fx: 'snowlder', i: 'inv_ammo_snowball', e: '⛄', d: 'From 0:16, every 24 seconds. 1.5s cast at a player\'s spot: about 3,000 Frost and a knockback within 5 yards. Wait for the cast to end, then step off.' },
+      { name: 'Rime Slam', tag: 'Tank, every 10s', fx: 'rime', i: 'spell_frost_iceclaw', e: '🧊', d: 'From 0:09, every 10 seconds. 1s cast, about 2,200 Frost. Each hit adds Bitter Cold: +2% to the next slam for the whole fight.' },
+      { name: 'Frigid Squall', tag: 'Raid, every 51s', fx: 'squall', i: 'spell_shadow_soulleech_2', e: '🌬️', d: 'First at 0:30 to 0:46, then every 51 seconds. Drags everyone toward him for 10 seconds. Run away the whole time, tanks too.' },
+      { name: 'Blizzard', tag: 'Raid, during the pull', fx: 'blizzard', i: 'spell_frost_icestorm', e: '🌨️', d: 'About 700 Frost every 2 seconds to everyone during the pull. Heal through it.' },
+      { name: 'Furious Smash', tag: 'Raid, 20 yards', fx: 'smash', i: 'ability_deathknight_pillaroffrost', e: '💥', d: '11 seconds after the pull starts: about 2,500 Frost to everyone within 20 yards. Be outside it.' },
+      { name: 'Snowdrift', tag: 'Floor hazard', fx: 'snowdrift', i: 'spell_frost_chillingblast', e: '❄️', d: 'Snow left where he lands and under a few players as he slams: about 1,250 every 2 seconds. Step off, and drag him to clean floor.' }
     ],
     units: [
-      { k: 'tank', a: 90, r: 38 }, { k: 'tank', a: 50, r: 85 },
-      { k: 'heal', a: 165, r: 105 }, { k: 'heal', a: 15, r: 105 },
-      { k: 'melee', a: 140, r: 60 }, { k: 'melee', a: 40, r: 60 }, { k: 'melee', a: 112, r: 72 },
-      { k: 'range', a: 128, r: 130 }, { k: 'range', a: 52, r: 130 }, { k: 'range', a: 90, r: 142 }
+      { k: 'tank', a: 90, r: 38 }, { k: 'tank', a: 38, r: 86 },
+      { k: 'heal', a: 168, r: 108 }, { k: 'heal', a: 12, r: 112 },
+      { k: 'melee', a: -138, r: 54 }, { k: 'melee', a: -42, r: 54 }, { k: 'melee', a: -90, r: 74 },
+      { k: 'range', a: -158, r: 140 }, { k: 'range', a: -22, r: 140 }, { k: 'range', a: -90, r: 150 }
     ],
     rings: [
       { id: 'r35', r: 210, col: '#5fc3e8', fill: 'rgba(95,195,232,.08)', dash: true },
@@ -48,11 +49,12 @@ window.BD = (function () {
     ],
     puddles: [[300, 150, 50], [262, 190, 28], [340, 186, 22]],
     steps: [
-      { n: 'Spread', t: 'Melee together behind him, out of snowball shadows. Ranged 8+ yards apart so an ice spike hits one player. Swap tanks at 8-10 Bitter Cold stacks.', rings: { r20: 1 }, lines: 1, fx: [['rime', 0], ['snowlder', 1400], ['stalagmite', 3200]], active: ['rime', 'snowlder', 'stalagmite'] },
-      { n: 'Squall pull', t: 'Frigid Squall begins. Blizzard fills about 35 yards and everyone is dragged toward him for 10 seconds. Use group heals and start running.', rad: function (u, i) { return i < 2 ? 26 : 20 + (i % 3) * 8; }, rings: { r20: 1, r35: 1 }, fx: [['squall', 0], ['blizzard', 0]], active: ['squall', 'blizzard'] },
-      { n: 'Run out', t: 'Walk away from him the whole channel. Keep casting if you can. You need to be more than 20 yards out when it ends.', rad: function (u, i) { return 138 + (i % 3) * 20; }, rings: { r20: 1, r35: 1 }, fx: [['blizzard', 0], ['squall', 600]], active: ['squall', 'blizzard'] },
-      { n: 'Furious Smash', t: 'He jumps for about 2,500 Frost damage inside the 20 yard ring. A clean raid takes nothing. A Snowdrift puddle is left where he landed.', rad: function (u, i) { return 138 + (i % 3) * 20; }, rings: { r20: 'hot' }, pud: true, fx: [['smash', 200]], active: ['smash', 'snowdrift'] },
-      { n: 'Reposition', t: 'The tank drags him off the Snowdrift onto clean floor, the way you agreed before the pull. Re-spread, heal up. Repeat.', bx: 190, bmove: 'Drag him off the Snowdrift', rings: { r20: 1 }, lines: 1, pud: true, fx: [['snowdrift', 300]], active: ['snowdrift'] }
+      { n: 'Pull', t: '5+ yards apart, melee behind. Two spikes hit two players, then a boulder often follows on one of them. Wait for the cast, step off.', fx: [['rime', 0], ['stalagmite', 2200], ['snowlder', 5600, 1]], active: ['rime', 'stalagmite', 'snowlder'] },
+      { n: 'Every 10s', t: 'Slam and two spikes every 10 seconds, a boulder every 24. Spike or boulder on you? Move away from the group, never into it.', fx: [['stalagmite', 0], ['rime', 3200], ['snowlder', 5600]], active: ['stalagmite', 'rime', 'snowlder'] },
+      { n: 'Tank swap', t: 'Swap at 8 to 10 Bitter Cold stacks. They never fall off, so tanks take turns. Defensives at the end of each turn.', fx: [['swapDemo', 0]], active: ['rime'] },
+      { n: 'Squall', dur: 14500, t: 'Every 51s he drags everyone in for 10s while Blizzard ticks. Run away the whole time, tanks too. Be past 20 yards at the end.', rings: { r20: 1, r35: 1 }, fx: [['squall', 0], ['blizzard', 200]], active: ['squall', 'blizzard'] },
+      { n: 'Smash', t: 'He jumps: about 2,500 Frost inside 20 yards. Snow lands where he hits and under a few players. Step off it at once.', rad: function (u, i) { return 142 + (i % 3) * 18; }, rings: { r20: 'hot' }, pud: true, fx: [['smash', 300]], active: ['smash', 'snowdrift'] },
+      { n: 'Reposition', t: 'Tank drags him to clean floor along the edge, the way you agreed. Re-spread. The cycle repeats every 51 seconds.', bx: 190, bmove: 'Drag him off the snow', pud: true, fx: [['rime', 2400], ['stalagmite', 4400]], active: ['snowdrift', 'rime', 'stalagmite'] }
     ]
   };
 
@@ -62,35 +64,35 @@ window.BD = (function () {
     e: '🐻', col: '#2a1c10',
     pos: [0.3897, 0.7633],
     kind: 'Humanoid (furbolg)', area: '',
-    meta: '1 tank, 2 healers, 7 damage', time: '',
+    meta: '1 tank, 2 healers, 7 damage', time: '4 to 5 minutes',
     gist: 'Kill the totems in order: Fire, Wind, Water, Earth.',
-    desc: 'Elder Tangleclaw, Barrow Deeps boss 2: kill the totems in order, spread for Chain Lightning, break the bubbles.',
+    desc: 'Elder Tangleclaw, Barrow Deeps boss 2: break bubbles, kill the totems Fire, Wind, Water, Earth, spread for Chain Lightning.',
     overview: [
-      'Elder Tangleclaw drops two of his four totems at a time, and the totems do most of the damage.',
-      'Kill them in order: Fire, Wind, Water, Earth. Break any Crushing Waters bubble right away.',
-      'At about 30% all four totems come up at once: use every cooldown.',
+      'Elder Tangleclaw drops two random totems at a time, and the totems do most of the damage. They only take single-target damage.',
+      'Break any Crushing Waters bubble first, then kill Fire, Wind, Water, Earth.',
+      'At about 30% all four come back at once and any still standing heal to full: use every cooldown.',
       'Where: the Blackmaw furbolg halls.'
     ],
-    todo: ['Spread 5+ yards so Chain Lightning cannot jump.', 'Switch to each totem as it lands.', 'Break bubbles on healers and melee first.'],
+    todo: ['Spread 5+ yards so Chain Lightning cannot jump.', 'Single-target the totems: Fire, Wind, Water, Earth.', 'Break bubbles first, starting with healers.'],
     roles: {
-      tank: ['One tank is enough.', 'Use a defensive while the Wind Totem is up: it speeds up his attacks.', 'Save cooldowns for the four-totem burst.'],
-      healer: ['Top up after every Flame Nova. It grows 20% each pulse.', 'In a Crushing Waters bubble? DPS breaks you out first.', 'Save cooldowns for the four-totem burst.'],
-      melee: ['Kill Fire first, then Wind, Water, Earth.', 'Break bubbles fast, starting with healers and melee.', 'Kill the Earth Totem to remove its adds.'],
-      ranged: ['Spread 5+ yards: Chain Lightning jumps between players.', 'Single-target each totem in order.', 'Break bubbles fast.']
+      tank: ['One tank is enough. Hold him facing away.', 'Defensive while the Wind Totem lives: every hit speeds him up.', 'Pick up the Rumblers from the Earth Totem.', 'Save cooldowns for the four-totem burst at 30%.'],
+      healer: ['Top up after every Flame Nova. It grows 20% each pulse.', 'In a Crushing Waters bubble? The raid breaks you out first.', 'Save cooldowns for the four-totem burst.'],
+      melee: ['Stand behind him, 5 yards from each other.', 'Totems only take single-target damage. Switch as they land.', 'Break bubbles fast: killing the Water Totem does not free them.'],
+      ranged: ['Spread 5+ yards: Chain Lightning jumps to anyone within 5.', 'Single-target each totem in order. DoTs and AoE do nothing.', 'Break bubbles fast.']
     },
-    cheat: [['Always', 'Spread 5+ yards'], ['Totem lands', 'Fire, Wind, Water, Earth'], ['Bubble', 'Break it at once'], ['Wind Totem up', 'Tank cooldown'], ['About 30%', 'All four totems: cooldowns']],
+    cheat: [['Always', 'Spread 5+ yards'], ['Bubble', 'Break it first'], ['Totems land', 'Fire, Wind, Water, Earth'], ['Wind Totem up', 'Tank cooldown'], ['Earth Totem', 'Tank holds the Rumblers'], ['About 30%', 'All four totems: cooldowns']],
     abilities: [
-      { name: 'Chain Lightning', tag: 'Random player', fx: 'chain', i: 'spell_nature_chainlightning', e: '⚡', d: 'Jumps between players. Spread 5+ yards so it cannot chain.' },
-      { name: 'Fire Totem', tag: 'Flame Nova, raid', fx: 'flame', i: 'spell_shaman_improvedfirenova', e: '🔥', d: 'Flame Nova grows 20% with every pulse. Kill this one first.' },
-      { name: 'Wind Totem', tag: 'Furious Assault, tank', fx: 'wind', i: 'ability_skyreach_four_wind', e: '💨', d: 'Speeds up his attacks on the tank. Use a cooldown while it is up.' },
-      { name: 'Water Totem', tag: 'Crushing Waters, player', fx: 'bubble', i: 'inv_elemental_primal_water', e: '💧', d: 'Locks a player in a bubble until you kill it. Free healers and melee first.' },
-      { name: 'Earth Totem', tag: 'Call of the Earth, adds', fx: 'earth', i: 'spell_nature_earthelemental_totem', e: '🪨', d: 'Calls weak adds. They vanish when the totem dies.' },
-      { name: 'Totemic Resurgence', tag: 'About 30% health', fx: 'resurge', i: 'ability_shaman_totemrelocation', e: '🗿', d: 'All four totems at once. Save every cooldown for this.' }
+      { name: 'Chain Lightning', tag: 'Random player', fx: 'chain', i: 'spell_nature_chainlightning', e: '⚡', d: '3s cast about every 5 seconds: about 2,000 Nature, jumping to up to 5 players within 5 yards of each other. Spread.' },
+      { name: 'Fire Totem', tag: 'Flame Nova, raid', fx: 'flame', i: 'spell_shaman_improvedfirenova', e: '🔥', d: 'Flame Nova on the whole raid, 20% stronger every pulse (Kindling Flame). Kill it first.' },
+      { name: 'Wind Totem', tag: 'Furious Assault, tank', fx: 'wind', i: 'ability_skyreach_four_wind', e: '💨', d: 'Every hit on the tank adds 10% attack speed, stacking until the totem dies. Kill it second.' },
+      { name: 'Water Totem', tag: 'Crushing Waters, player', fx: 'bubble', i: 'inv_elemental_primal_water', e: '💧', d: 'Bubbles a player: about 625 Nature every 1.5s. Break the bubble (about 4,400 health): killing the totem does not free them.' },
+      { name: 'Earth Totem', tag: 'Call of the Earth, adds', fx: 'earth', i: 'spell_nature_earthelemental_totem', e: '🪨', d: 'Four Rumblers, then one more every 5 seconds. The tank holds them. Killing the totem removes them all.' },
+      { name: 'Totemic Resurgence', tag: 'About 30% health', fx: 'resurge', i: 'ability_shaman_totemrelocation', e: '🗿', d: 'All four totems at once, and any still standing heal to full. Save every cooldown for this.' }
     ],
     units: [
       { k: 'tank', a: 90, r: 72 },
       { k: 'heal', a: 165, r: 125 }, { k: 'heal', a: 15, r: 125 },
-      { k: 'melee', a: -90, r: 66 }, { k: 'melee', a: -118, r: 82 }, { k: 'melee', a: -62, r: 82 },
+      { k: 'melee', a: -90, r: 66 }, { k: 'melee', a: -122, r: 84 }, { k: 'melee', a: -58, r: 84 },
       { k: 'range', a: 200, r: 150 }, { k: 'range', a: -20, r: 150 }, { k: 'range', a: 128, r: 150 }, { k: 'range', a: 52, r: 150 }
     ],
     rings: [],
@@ -100,10 +102,10 @@ window.BD = (function () {
       { id: 'water', e: '💧', col: '#4f9ef0', size: 15, tag: '3' }, { id: 'earth', e: '🪨', col: '#b08d5a', size: 15, tag: '4' }
     ],
     steps: [
-      { n: 'Spread', t: 'One tank holds him facing away. Melee behind him. Ranged and healers 5+ yards apart so Chain Lightning (3s cast) cannot jump.', fx: [['chain', 0]], active: ['chain'] },
-      { n: 'Fire and Wind', t: 'Totems drop at his feet like a shaman\'s: Fire at his front-left foot, Air behind-left. Kill Fire first (Flame Nova grows 20% a pulse), then Wind. Tank cooldown while Wind is up.', mobs: { fire: [335, 185], wind: [335, 115] }, fx: [['flame', 300], ['wind', 1900]], active: ['flame', 'wind'] },
-      { n: 'Water and Earth', t: 'Earth lands at his front-right foot, Water behind-right. Bubble on a healer or melee? Break it before anything. Earth adds run to the tank: ignore them, kill the totem.', mobs: { water: [265, 115], earth: [265, 185] }, fx: [['bubble', 300], ['earth', 1500]], active: ['bubble', 'earth'] },
-      { n: 'All four at 30%', t: 'About 30%: Totemic Resurgence. All four at his feet, old ones back to full. Cooldowns. Same order: Fire, Wind, Water, Earth.', mobs: { fire: [335, 185], wind: [335, 115], water: [265, 115], earth: [265, 185] }, fx: [['resurge', 200]], active: ['resurge'] }
+      { n: 'Spread', t: 'Tank holds him facing away, melee behind. Everyone 5+ yards apart: Chain Lightning (3s cast, every 5s) jumps within 5.', fx: [['chain', 0], ['chain', 5200]], active: ['chain'] },
+      { n: 'Fire + Wind', t: 'Two random totems at his feet. Single-target only. Fire first (Flame Nova grows 20%), then Wind. Tank cooldown on Wind.', mobs: { fire: [335, 185], wind: [335, 115] }, fx: [['flame', 300], ['wind', 2600], ['down', 5200, 'fire'], ['down', 8200, 'wind']], active: ['flame', 'wind'] },
+      { n: 'Water + Earth', t: 'Break bubbles first: killing Water won\'t free them. Tank grabs the Rumblers. Then Water, then Earth: Rumblers vanish with it.', mobs: { water: [265, 115], earth: [265, 185] }, fx: [['bubble', 300], ['earth', 1500], ['down', 6400, 'water'], ['down', 8800, 'earth']], active: ['bubble', 'earth'] },
+      { n: 'At 30%', dur: 17000, t: 'About 30%: all four return and any still up heal to full. Cooldowns. Bubbles, then Fire, Wind, Water, Earth.', mobs: { fire: [335, 185], wind: [335, 115], water: [265, 115], earth: [265, 185] }, fx: [['resurge', 0], ['bubble', 2800], ['down', 5600, 'fire'], ['down', 7400, 'wind'], ['down', 9200, 'water'], ['down', 11000, 'earth']], active: ['resurge'] }
     ]
   };
 
@@ -113,44 +115,46 @@ window.BD = (function () {
     e: '🕷️', col: '#140a1a',
     pos: [0.3241, 0.2241],
     kind: 'Beast (spider)', area: '',
-    meta: '1 tank, 2 healers, 7 damage', time: '',
-    gist: 'Keep Khalith slowed. Cleanse the poison.',
-    desc: 'Khalith the Dreadspinner, Barrow Deeps boss 3: tank Arrax, keep Khalith slowed, cleanse Ruinous Blight.',
+    meta: '1 tank, 2 healers, 7 damage', time: 'About 3.5 minutes',
+    gist: 'Keep Khalith slowed. Loop it around Arrax. Cure the poison.',
+    desc: 'Khalith the Dreadspinner, Barrow Deeps boss 3: tank Arrax, kite slowed Khalith around it, cure Ruinous Blight, kill both together.',
     overview: [
-      'Two spiders at once. Broodweaver Arrax is tanked. Khalith cannot be tanked: it chases one player, so keep it slowed.',
-      'Poison is the main damage. Cleanse it and heal through.',
-      'Kill both together. Arrax has more health.',
+      'Two spiders that share health. Broodweaver Arrax is tanked in the middle and never moves.',
+      'Khalith cannot be tanked: it fixates one player at a time. That player loops Arrax through the melee with Khalith slowed behind, so cleave hits both.',
+      'Cure Ruinous Blight, break cocooned players out, and kill both together.',
       'Where: the web cave past the Deathvenom Spiders.'
     ],
-    todo: ['Keep Khalith slowed all fight (Crippling Poison, Frost Shock, Earthbind).', 'Fixated? Circle Arrax so cleave hits both.', 'Kill both within 5 min or Arrax berserks.', 'Walk around webs. Break webbed players out.'],
+    todo: ['Keep Khalith slowed all fight (Crippling Poison, Frost Shock, Earthbind).', 'Fixated? Loop Arrax through the melee.', 'Cocooned player? Break them out at once.', 'Kill both together or the other enrages.'],
     roles: {
-      tank: ['One tank holds Arrax in place.', 'Save a defensive for Dreadful Pierce (about 9,400 physical).', 'Nobody tanks Khalith.'],
-      healer: ['Ruinous Blight is raid-wide poison and the biggest damage in the fight. Cure it and heal through.', 'Keep one healer on the tank while the others cleanse.', 'Cures: Abolish Poison, Cure Poison, Poison Cleansing Totem.'],
-      melee: ['Stay on Arrax and cleave both spiders while the fixated player circles.', 'Break webbed players out right away.', 'Rogues: keep Khalith slowed.'],
-      ranged: ['Fixated? Keep moving and stay clear of the group. Circle Arrax.', 'Walk around webs. Never stand in them.', 'Spread out so one Blight tick does not stack on you.']
+      tank: ['Hold Arrax in the middle. Never move it.', 'Defensive for Dreadful Pierce, every 15 to 17 seconds.', 'Nobody tanks Khalith.'],
+      healer: ['Cure Ruinous Blight fast: a poison for 15 seconds, about 8 times a kill.', 'Pre-shield the tank before Dreadful Pierce.', 'Fixated? Loop Arrax like everyone else.'],
+      melee: ['Stand on Arrax\'s sides and back. Khalith passes through you: cleave both.', 'Rogues and warriors: keep the slow on Khalith.', 'Step out of the runner\'s way, then back in.'],
+      ranged: ['Spread outside the loop. Frostbolt and Concussive Shot keep Khalith slowed.', 'Fixated? Walk a circle around Arrax through the melee, never into the ranged.', 'Cocoon? Switch to it at once.']
     },
-    cheat: [['Always', 'Keep Khalith slowed'], ['Fixated', 'Circle Arrax, stay clear of the group'], ['Ruinous Blight', 'Cleanse the poison'], ['Webbed player', 'Break out at once'], ['Kill order', 'Both spiders together']],
+    cheat: [['Always', 'Khalith slowed'], ['Fixated', 'Loop Arrax through the melee'], ['Fixate ends', 'Don\'t stand next to her'], ['Ruinous Blight', 'Cure the poison'], ['Cocoon', 'Break it at once'], ['End', 'Both die together']],
     abilities: [
-      { name: 'Dreadful Pierce', tag: 'Tank', fx: 'pierce', i: 'inv_minespider2_blood', e: '🕷️', d: 'Arrax\'s heavy hit on the tank, about 9,400 physical. Use a defensive.' },
-      { name: 'Ruinous Blight', tag: 'Raid poison', fx: 'blight', i: 'inv_ability_poison_orb', e: '☠️', d: 'Poison on the whole raid that keeps ticking. The biggest damage in the fight: cleanse it.' },
-      { name: 'Fixate', tag: 'Khalith, one player', fx: 'fixate', i: 'inv_ability_poison_missile', e: '🎯', d: 'Khalith chases one player. Keep moving in a circle around Arrax so cleave hits both spiders.' },
-      { name: 'Binding Webs', tag: 'Floor hazard', fx: 'webs', i: 'inv_misc_web_01', e: '🕸️', d: 'Webs root anyone caught. Walk around them and break webbed players out.' }
+      { name: 'Fixate', tag: 'Khalith, one player', fx: 'fixate', i: 'inv_ability_poison_missile', e: '🎯', d: '1s cast. Chases one random player for 20 seconds, then recasts on someone new at once. Loop Arrax through the melee with her slowed.' },
+      { name: 'Coiled Gallows', tag: 'Khalith, caught player', fx: 'webs', i: 'inv_misc_web_01', e: '🕸️', d: '3s cast when she reaches her target. Cocoons them until the raid breaks it. The web stays on the floor and slows: walk around it.' },
+      { name: 'Ruinous Blight', tag: 'Arrax, raid poison', fx: 'blight', i: 'inv_ability_poison_orb', e: '☠️', d: 'About 2,100 Nature to everyone plus a poison: 375 every 3 seconds for 15 seconds. Cure it.' },
+      { name: 'Dreadful Pierce', tag: 'Arrax, tank', fx: 'pierce', i: 'inv_minespider2_blood', e: '🕷️', d: '2s cast every 15 to 17 seconds: about 9,400 physical on the tank. Defensive or a pre-shield.' },
+      { name: 'Life Mate', tag: 'Both spiders', fx: 'together', i: 'ability_hunter_pet_spider', e: '💞', d: 'They share every point of damage. If one dies first, the other enrages. Arrax also berserks at 5 minutes.' }
     ],
     units: [
       { k: 'tank', a: 90, r: 38 },
-      { k: 'heal', a: 165, r: 110 }, { k: 'heal', a: 15, r: 110 },
-      { k: 'melee', a: 140, r: 55 }, { k: 'melee', a: 40, r: 55 }, { k: 'melee', a: 115, r: 62 },
-      { k: 'range', a: 200, r: 140 }, { k: 'range', a: -20, r: 140 }, { k: 'range', a: 128, r: 135 }, { k: 'range', a: 52, r: 135, fixated: true }
+      { k: 'heal', a: 160, r: 120 }, { k: 'heal', a: 20, r: 120 },
+      { k: 'melee', a: -150, r: 58 }, { k: 'melee', a: -30, r: 58 }, { k: 'melee', a: -90, r: 60 },
+      { k: 'range', a: -165, r: 152 }, { k: 'range', a: -15, r: 152 }, { k: 'range', a: 128, r: 142 }, { k: 'range', a: 52, r: 142, fixated: true }
     ],
-    rings: [{ id: 'kite', r: 85, col: '#f08a3c', fill: 'rgba(240,138,60,.06)', dash: true }],
+    rings: [],
     pudStyle: { fill: 'rgba(235,235,235,.10)', stroke: '#cfd8dc' },
     mobs: [{ id: 'khalith', e: '🕷️', col: '#f08a3c', size: 15 }],
     steps: [
-      { n: 'Set up', t: 'One tank holds Arrax in place. Khalith wanders, slowed. Arrax hits the tank with Dreadful Pierce: use a defensive.', mobs: { khalith: [440, 60] }, fx: [['pierce', 0]], active: ['pierce'] },
-      { n: 'Fixate', t: 'Khalith fixates one player. That player keeps moving in a circle around Arrax so cleave hits both spiders. Everyone else stays clear.', mobs: { khalith: [342, 76] },
-        ang: function (u, i) { return i === 9 ? -30 : u.a; }, rad: function (u, i) { return i === 9 ? 85 : u.r; }, rings: { kite: 1 }, fx: [['fixate', 0]], active: ['fixate'] },
-      { n: 'Ruinous Blight', t: 'Poison lands on the whole raid and keeps ticking. Healers cleanse it. Keep one healer on the tank.', mobs: { khalith: [440, 60] }, fx: [['blight', 0], ['blight', 1800]], active: ['blight'] },
-      { n: 'Webs', dur: 8000, t: 'Coiled Gallows (3s cast) leaves webs. Walk around them, never through. Break anyone caught out at once.', mobs: { khalith: [440, 60] }, fx: [['webs', 0]], active: ['webs'] }
+      { n: 'Set up', t: 'Tank holds Arrax in the middle, never moves it. Melee on its sides and back, ranged outside the loop. Keep Khalith slowed all fight.', mobs: { khalith: [430, 70] }, fx: [['slowK', 600], ['pierce', 2600]], active: ['pierce'] },
+      { n: 'Fixate', dur: 15000, t: 'Khalith chases one player for 20s. They loop Arrax through the melee, Khalith slowed behind. Melee cleave both on every pass.', mobs: { khalith: [430, 70] }, fx: [['fixate', 0]], active: ['fixate'] },
+      { n: 'Next fixate', dur: 15000, t: 'At 20s she recasts on someone new at once. Don\'t stand next to her when it ends. New runner loops; the old one walks back.', mobs: { khalith: [430, 70] }, fx: [['fixate2', 0]], active: ['fixate'] },
+      { n: 'Blight', t: 'Ruinous Blight: raid damage plus a 15s poison, about 8 a kill. Cure it fast. Dreadful Pierce hits the tank every 15 to 17s.', mobs: { khalith: [420, 64] }, fx: [['blight', 0], ['pierce', 5600]], active: ['blight', 'pierce'] },
+      { n: 'Caught', dur: 15000, t: 'Slow drops, she catches the runner: Coiled Gallows (3s) cocoons them. Everyone breaks them out. The web stays: walk around it.', mobs: { khalith: [430, 70] }, fx: [['caught', 0]], active: ['webs', 'fixate'] },
+      { n: 'Together', prog: ['Both spiders', 6], t: 'They share all damage. If one dies first, the other enrages, and Arrax berserks at 5 minutes. Bring both down together.', mobs: { khalith: [368, 96] }, fx: [['together', 0]], active: ['together'] }
     ]
   };
 
@@ -162,43 +166,45 @@ window.BD = (function () {
     kind: 'Elemental (water)', area: '',
     meta: '1 tank, 2 healers, 7 damage', time: '4 minute enrage',
     gist: 'A damage race: kill it before the 4-minute enrage.',
-    desc: 'Well of Sorrow, Barrow Deeps boss 4: a 4-minute damage race. Spread, manage Power Overwhelming, clear in pools.',
+    desc: 'Well of Sorrow, Barrow Deeps boss 4: a 4-minute damage race. Spread, ride Power Overwhelming, clear stacks in Tear pools.',
     overview: [
-      'The Well of Sorrow is a damage check: about a million health and a 4-minute enrage.',
-      'Three players at a time get Power Overwhelming: free spells and haste, but each stack pulses Frost damage on them and everyone within 8 yards.',
-      'Standing in a Corrupted Tears pool clears your stacks.',
+      'The Well of Sorrow is a damage check with a hard enrage at 4:00.',
+      'Every 30 seconds three players get Power Overwhelming: free spells and haste, but every stack pulses Frost on them and anyone within 8 yards.',
+      'Corrupted Tears leave green pools. Stepping in one clears your stacks and makes you immune for 30 seconds.',
       'Where: round chamber, first boss from the Mount Hyjal entrance.'
     ],
-    todo: ['Spread out. Stay 8+ yards from anyone with Power Overwhelming.', 'Cast freely with it, then clear in a pool when healers call it.', 'Below 30%, stop clearing and burn him before 4:00.', 'After a pool you get 30s with no new stacks.'],
+    todo: ['Melee always in range. Everyone else spread.', 'Power on you? Step 8 yards from others and pump.', 'Kill Tears apart. One player per pool.', 'Below 30%, stop clearing and burn before 4:00.'],
     roles: {
-      tank: ['One tank.', 'Healers need steady heals on you for Hydraulic Press.', 'Keep him in melee range of the raid.'],
-      healer: ['Power Overwhelming is about half of all damage taken.', 'Top up before every Merciless Flood.', 'Call the pool clears. One player per pool.'],
-      melee: ['Stay in melee range so Violent Swell does not pound the raid.', 'Got Power Overwhelming? Step away from others (8 yards).', 'Kill Corrupted Tears apart from each other.'],
-      ranged: ['Spread 8+ yards from anyone holding Power Overwhelming.', 'Cast freely with it. Clear in a pool when called.', 'Kill Corrupted Tears apart from each other.']
+      tank: ['Hold him in front. Hydraulic Press every 19 seconds.', 'Taunt every Corrupted Tear off the healers.', 'Kill Tears in separate spots so the pools don\'t overlap.'],
+      healer: ['Power Overwhelming is the top killer. Watch the carriers.', 'Top everyone up before every Merciless Flood.', 'Call the pool clears. One player per pool.'],
+      melee: ['Stay in melee range all fight, or Violent Swell hits the raid.', 'Got Power Overwhelming? Space out from the other melee.', 'Hit the Tears where the tank puts them.'],
+      ranged: ['Spread 5+ yards, and 8+ from anyone with Power Overwhelming.', 'Power on you? Step out and use your most expensive spells.', 'Clear in a pool only when the healers call it.']
     },
-    cheat: [['Always', 'Spread out'], ['Power Overwhelming', 'Cast freely, watch your stacks'], ['Healer calls it', 'Clear in a pool, one per pool'], ['Merciless Flood', 'Heal everyone up'], ['Below 30%', 'Stop clearing, burn him']],
+    cheat: [['Always', 'Spread, melee in range'], ['Power Overwhelming', '8 yards from others, pump'], ['Tears', 'Tank taunts, kill apart'], ['Healer calls it', 'Clear in a pool, one per pool'], ['Merciless Flood', 'Heal everyone up'], ['Below 30%', 'Stop clearing, burn']],
     abilities: [
-      { name: 'Power Overwhelming', tag: '3 players', fx: 'power', i: 'inv_artifact_powerofthedarkside', e: '🔮', d: 'Free spells and 3% haste per stack. Every stack also pulses growing Frost damage on you and anyone within 8 yards.' },
-      { name: 'Corrupted Tears', tag: 'Green pools', fx: 'tears', i: 'inv_maldraxxusslime_green', e: '🟢', d: 'Leave a green pool when they die. Standing in one clears your Power Overwhelming stacks.' },
-      { name: 'Merciless Flood', tag: 'Raid damage', fx: 'flood', i: 'shaman_pvp_ripplingwaters', e: '🌊', d: 'A wave hits the whole raid. Top everyone up before it lands.' },
-      { name: 'Hydraulic Press', tag: 'Tank', fx: 'press', i: 'shaman_pvp_ripplingwaters', e: '🔨', d: 'Heavy hit on the tank. Keep steady healing on them.' },
-      { name: 'Violent Swell', tag: 'No melee in range', fx: 'swell', i: 'ability_shawaterelemental_split', e: '🌀', d: 'If nobody is in melee range, Violent Swell pounds the raid. Keep melee on him.' }
+      { name: 'Power Overwhelming', tag: '3 players, every 30s', fx: 'power', i: 'inv_artifact_powerofthedarkside', e: '🔮', d: 'From 0:14, every 30 seconds, 3s cast. Free spells and +3% haste a stack; every 3 seconds a new stack pulses Frost on you and anyone within 8 yards.' },
+      { name: 'Corrupted Tears', tag: '3 adds, every 40s', fx: 'tears', i: 'inv_maldraxxusslime_green', e: '🟢', d: 'Three at 0:31, then every 40 seconds. They run at the healers, so the tank taunts them. Each leaves a green pool where it dies.' },
+      { name: 'Fel Drenched', tag: 'Green pools', fx: 'poolClear', i: 'spell_fel_incinerate', e: '🟩', d: 'Step in a pool: your Power Overwhelming stacks are gone and you are immune for 30 seconds. One player per pool.' },
+      { name: 'Merciless Flood', tag: 'Raid, every 28s', fx: 'flood', i: 'shaman_pvp_ripplingwaters', e: '🌊', d: 'From 0:25, every 28 seconds. 2s cast, about 1,500 Frost to everyone. No dodging it: heal up before it lands.' },
+      { name: 'Hydraulic Press', tag: 'Tank, every 19s', fx: 'press', i: 'shaman_pvp_ripplingwaters', e: '🔨', d: 'From 0:17, every 19 seconds: about 2,800 Frost on the tank.' },
+      { name: 'Violent Swell', tag: 'No melee / enrage', fx: 'swell', i: 'ability_shawaterelemental_split', e: '🌀', d: 'About 940 to everyone, again and again, whenever nobody is in melee range, and nonstop from the 4:00 enrage.' }
     ],
     units: [
-      { k: 'tank', a: 90, r: 38 },
-      { k: 'heal', a: 135, r: 110 }, { k: 'heal', a: 45, r: 110 },
-      { k: 'melee', a: 150, r: 48 }, { k: 'melee', a: 30, r: 48 }, { k: 'melee', a: 270, r: 48 },
-      { k: 'range', a: 170, r: 150 }, { k: 'range', a: 10, r: 150 }, { k: 'range', a: 235, r: 150 }, { k: 'range', a: 305, r: 150 }
+      { k: 'tank', a: 90, r: 40 },
+      { k: 'heal', a: 160, r: 132 }, { k: 'heal', a: 20, r: 132 },
+      { k: 'melee', a: -130, r: 50 }, { k: 'melee', a: -50, r: 50 }, { k: 'melee', a: -90, r: 56 },
+      { k: 'range', a: 148, r: 184 }, { k: 'range', a: 32, r: 184 }, { k: 'range', a: -152, r: 150 }, { k: 'range', a: -28, r: 150 }
     ],
     rings: [],
-    puddles: [[200, 55, 26], [400, 65, 26], [300, 308, 26]],
+    puddles: [[205, 62, 24], [395, 62, 24], [300, 252, 24]],
     pudStyle: { fill: 'rgba(110,210,90,.38)', stroke: '#8fe07a' },
     steps: [
-      { n: 'Spread', t: 'He stays in the middle; nobody moves him. Melee spread around him and someone is always in melee, or Violent Swell hits everyone.', fx: [['press', 200]], active: ['press', 'swell'] },
-      { n: 'Power Overwhelming', t: 'Three players get Power Overwhelming. Cast freely, but each stack pulses growing Frost damage on you and everyone within 8 yards. Stay clear of each other.', fx: [['power', 0]], active: ['power'] },
-      { n: 'Corrupted Tears', t: 'Tank taunts the Tears away from the healers. Kill them one at a time in different spots. One player per green pool, when healers call it.', pud: true, fx: [['tears', 0]], active: ['tears'] },
-      { n: 'Merciless Flood', t: 'A wave hits the whole raid. Healers top everyone up before it lands, with steady healing on the tank for Hydraulic Press.', fx: [['press', 0], ['flood', 1300]], active: ['flood', 'press'] },
-      { n: 'Below 30%', t: 'Stop clearing stacks and burn him. He enrages at 4:00, so use every cooldown.', fx: [['power', 0]], active: ['power'] }
+      { n: 'Spread', t: 'Tank in front, melee behind and always in range, or Violent Swell hits everyone. Others 5+ yards apart. Press on the tank every 19s.', fx: [['press', 1800]], active: ['press', 'swell'] },
+      { n: 'Power', t: 'Every 30s three players get Power Overwhelming: free spells, more haste, but a Frost pulse hits 8 yards. Step away and pump.', fx: [['power', 0]], active: ['power'] },
+      { n: 'Flood', t: 'Every 28s: Merciless Flood, a 2s cast on everyone. You can\'t dodge it, so top the raid up before it lands.', fx: [['flood', 0], ['press', 5200]], active: ['flood', 'press'] },
+      { n: 'Tears', t: 'Every 40s three Corrupted Tears run at the healers. Tank taunts them. Kill them apart: each leaves a green pool.', fx: [['tears', 0]], active: ['tears'] },
+      { n: 'Clear stacks', t: 'When healers call it, carriers step into a pool: stacks gone, immune 30s. One per pool. Don\'t clear early.', pud: true, fx: [['poolClear', 0]], active: ['poolClear', 'power'] },
+      { n: 'Burn', t: 'Below 30%: stop clearing and burn. At 4:00 he enrages and Violent Swell hits the raid again and again.', fx: [['power', 0], ['swell', 6600]], active: ['power', 'swell'] }
     ]
   };
 
@@ -212,7 +218,7 @@ window.BD = (function () {
     gist: 'Tank swaps on Crystal Breaker. Walk away from the crystals.',
     desc: 'Amethrax, Barrow Deeps boss 5: tank swaps on Crystal Breaker, plan cooldowns for Geode Pulse.',
     overview: [
-      'Amethrax is a crystal giant with one repeating loop: two raid-wide Geode Pulses, a giant crystal, then three Crystal Breaker punches.',
+      'Amethrax is a crystal giant on a one-minute loop: two raid-wide Geode Pulses, Attunement, three Crystal Breaker punches, then a giant crystal.',
       'Each punch makes the next one hit 50% harder (Jagged Wounds), so two tanks trade after every punch.',
       'It is Arcane damage, so bring Arcane resistance.',
       'Start in the south of the room, then walk him counter-clockwise, one spot per cycle.'
@@ -226,10 +232,11 @@ window.BD = (function () {
     },
     cheat: [['Always', 'Stay behind him'], ['Geode Pulse x2', 'Raid cooldowns'], ['Giant crystal', 'Walk away at once'], ['Crystal Breaker x3', 'Tanks trade each punch'], ['Room filling', 'Move him along the wall']],
     abilities: [
-      { name: 'Geode Pulse', tag: 'Raid, twice a loop', fx: 'pulse', i: 'inv_datacrystal07', e: '💠', d: 'Raid-wide Arcane damage and about half of all damage taken. Plan cooldowns.' },
-      { name: 'Crystal Breaker', tag: 'Tank, 3 per loop', fx: 'breaker', i: 'inv_weapon_hand_08', e: '👊', d: 'Cone punch, about 7,800 physical, with a knockback. Jagged Wounds makes the next punch hit 50% harder.' },
-      { name: 'Amethyst Expulsion', tag: 'Raid, once a loop', fx: 'expel', i: 'spell_arcane_blast', e: '✨', d: 'Beams fly out and a new Unstable Amethyst crystal appears under the boss. Then move him.' },
-      { name: 'Unstable Amethyst', tag: 'Floor hazard', fx: 'unstable', i: 'inv_ability_spellslingermage_splinterspurple', e: '🔮', d: 'A giant crystal that burns anyone near it. Walk away at once. They slowly fill the room.' }
+      { name: 'Geode Pulse', tag: 'Raid, twice a minute', fx: 'pulse', i: 'inv_datacrystal07', e: '💠', d: '1.9s cast at about :08 and :20 of every minute: about 1,100 Arcane to everyone, then 156 a second for 5 seconds. Almost half of all damage taken.' },
+      { name: 'Amethyst Attunement', tag: 'Warning, once a minute', fx: 'attune', i: 'spell_arcane_arcane04', e: '🔔', d: '3s cast around :20. He draws in the small crystals: punches and a giant crystal are next.' },
+      { name: 'Crystal Breaker', tag: 'Tank, 3 a minute', fx: 'breaker', i: 'inv_weapon_hand_08', e: '👊', d: '1s cast at about :41, :50 and :60. Cone punch, about 7,800 physical, knockback and aggro drop. Jagged Wounds: the next punch hits 50% harder for 20 seconds.' },
+      { name: 'Amethyst Expulsion', tag: 'Once a minute', fx: 'expel', i: 'spell_arcane_blast', e: '✨', d: '3s cast. A giant Unstable Amethyst crystal rises where he stands. Then move him to the next spot.' },
+      { name: 'Unstable Amethyst', tag: 'Floor hazard', fx: 'unstable', i: 'inv_ability_spellslingermage_splinterspurple', e: '🔮', d: 'About 625 Arcane a second to anyone near a giant crystal. They stay all fight and fill the room.' }
     ],
     group: true, gmodes: { behind: { melee: [140, 48], heal: [180, 80], range: [-140, 70] } },
     map: { k: 0.4, ox: 510, oy: 545, reg: [20, 20, 1000, 1040], frac: [0.4584, 0.4263], fw: 0.1108, c: [528, 515],
@@ -242,13 +249,13 @@ window.BD = (function () {
     ],
     rings: [],
     steps: [
-      { n: 'Route', at: 0, route: true, dur: 4000, t: 'Start at 1, in the south. After each cycle, walk him to the next number: counter-clockwise. Everyone stays behind him; only the tank stands in front, with his back to the wall.' },
-      { n: 'Geode Pulses', at: 0, t: 'Two raid-wide pulses. Use raid cooldowns.', fx: [['pulse', 0]], active: ['pulse'] },
-      { n: 'Crystal Breaker', at: 0, dur: 10200, t: 'Punch, taunt, punch, taunt, punch, taunt. Every punch drops his aggro, so the other tank taunts at once. Back to the wall. The tank pops a defensive before the third punch, which hits 50% harder.', fx: [['breaker', 0]], active: ['breaker'] },
-      { n: 'Expulsion', at: 0, tank: 1, dur: 7000, t: 'Amethyst Expulsion drops a crystal under the boss. Then walk him to the next number and stay away from the crystal.', fx: [['expel', 0]], active: ['expel', 'unstable'] },
-      { n: 'Loop 2', at: 1, crystals: [0], tank: 1, dur: 9500, t: 'Same loop from spot 2. Pulses, three punches, Expulsion. The old crystal stays. Move to 3.', fx: [['pulse', 0], ['expel', 3200]], active: ['pulse', 'expel', 'unstable'] },
-      { n: 'Loop 3', at: 2, crystals: [0, 1], tank: 1, dur: 9500, t: 'Spot 3. Two crystals now. Same loop, then move to 4. Stay behind him, away from every crystal.', fx: [['pulse', 0], ['expel', 3200]], active: ['pulse', 'expel', 'unstable'] },
-      { n: 'Room fills', at: 3, crystals: [0, 1, 2], dur: 6000, t: 'Crystals stay all fight and fill the room. Keep walking him counter-clockwise. Kill him before it is full.', active: ['unstable'] }
+      { n: 'Route', at: 0, route: true, dur: 6500, t: 'Start at 1, walk him counter-clockwise one number a minute. Raid behind him; only the tank in front, back to the wall.' },
+      { n: 'Geode Pulses', at: 0, t: 'Geode Pulse twice a minute: raid hit plus 5s of ticks. Raid cooldowns. Then Attunement: punches and a crystal are next.', fx: [['pulse', 0], ['attune', 8400]], active: ['pulse', 'attune'] },
+      { n: 'Crystal Breaker', at: 0, dur: 14500, t: 'Three punches. Each knocks the tank back and drops aggro: other tank taunts at once. Each one makes the next 50% harder.', fx: [['breaker', 0]], active: ['breaker'] },
+      { n: 'Expulsion', at: 0, tank: 1, dur: 11000, t: 'Amethyst Expulsion (3s cast) raises a giant crystal where he stands. Walk him to the next number and keep away from it.', fx: [['expel', 0]], active: ['expel', 'unstable'] },
+      { n: 'Loop 2', at: 1, crystals: [0], tank: 1, dur: 17500, t: 'Same minute from spot 2: pulses, Attunement, three punches, Expulsion. The old crystal stays. Move to 3.', fx: [['pulse', 0], ['expel', 8800]], active: ['pulse', 'expel', 'unstable'] },
+      { n: 'Loop 3', at: 2, crystals: [0, 1], tank: 1, dur: 17500, t: 'Spot 3. Two crystals now. Same minute, then move to 4. Stay behind him, away from every crystal.', fx: [['pulse', 0], ['expel', 8800]], active: ['pulse', 'expel', 'unstable'] },
+      { n: 'Room fills', at: 3, crystals: [0, 1, 2], dur: 8000, t: 'Crystals stay all fight and fill the room. Keep walking him counter-clockwise. Kill him before it is full.', active: ['unstable'] }
     ]
   };
 
