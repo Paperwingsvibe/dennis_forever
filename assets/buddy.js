@@ -61,12 +61,12 @@
   var SVG = '<svg viewBox="0 0 120 150" aria-hidden="true">' +
     '<ellipse class="bsh" cx="60" cy="145" rx="32" ry="4.5" fill="rgba(0,0,0,.55)"/>' +
     '<g class="bbd">' +
-      '<g class="barm bal"><path d="M34 104 Q20 112 16 126" stroke="#2b1650" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M34 104 Q20 112 16 126" stroke="#7d4fd8" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="15" cy="128" r="7" fill="#f6cba1" stroke="#3a2418" stroke-width="1.8"/></g>' +
-      '<g class="barm bar"><path d="M86 104 Q100 112 104 126" stroke="#2b1650" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M86 104 Q100 112 104 126" stroke="#7d4fd8" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="105" cy="128" r="7" fill="#f6cba1" stroke="#3a2418" stroke-width="1.8"/></g>' +
-      '<path d="M30 104 Q32 91 60 89 Q88 91 90 104 L94 142 Q60 148 26 142 Z" fill="#7d4fd8" stroke="#2b1650" stroke-width="2.2"/>' +
-      '<path d="M43 127 h34 l4 12 h-42z" fill="#6a3fc0"/>' +
+      '<g class="barm bal"><path d="M34 104 Q20 112 16 126" stroke="#3d0907" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M34 104 Q20 112 16 126" stroke="#b8261d" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="15" cy="128" r="7" fill="#f6cba1" stroke="#3a2418" stroke-width="1.8"/></g>' +
+      '<g class="barm bar"><path d="M86 104 Q100 112 104 126" stroke="#3d0907" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M86 104 Q100 112 104 126" stroke="#b8261d" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="105" cy="128" r="7" fill="#f6cba1" stroke="#3a2418" stroke-width="1.8"/></g>' +
+      '<path d="M30 104 Q32 91 60 89 Q88 91 90 104 L94 142 Q60 148 26 142 Z" fill="#b8261d" stroke="#3d0907" stroke-width="2.2"/>' +
+      '<path d="M43 127 h34 l4 12 h-42z" fill="#9a1d16"/>' +
       '<path d="M54 93 v13 M66 93 v13" stroke="#eadfff" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<circle cx="60" cy="116" r="7.5" fill="#ffd36a" stroke="#2b1650" stroke-width="1.6"/><text x="60" y="119.6" font-size="10" font-weight="900" font-family="Arial,sans-serif" text-anchor="middle" fill="#2b1650">D</text>' +
+      '<circle cx="60" cy="116" r="7.5" fill="#ffd36a" stroke="#3d0907" stroke-width="1.6"/><text x="60" y="119.6" font-size="10" font-weight="900" font-family="Arial,sans-serif" text-anchor="middle" fill="#3d0907">D</text>' +
       '<g class="bhd">' +
         '<circle cx="25" cy="61" r="7" fill="#f6cba1" stroke="#3a2418" stroke-width="1.8"/><circle cx="95" cy="61" r="7" fill="#f6cba1" stroke="#3a2418" stroke-width="1.8"/>' +
         '<ellipse cx="60" cy="58" rx="34" ry="33" fill="#f6cba1" stroke="#3a2418" stroke-width="2.2"/>' +
