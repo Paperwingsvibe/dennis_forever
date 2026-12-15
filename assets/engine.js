@@ -1452,6 +1452,7 @@
       var ps = st.pud === true ? (b.puddles || []) : (st.pud || []), pst = b.pudStyle || { fill: 'rgba(122,206,240,.4)', stroke: '#7acef0' };
       PUD.innerHTML = ps.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + pst.fill + '" stroke="' + pst.stroke + '" stroke-dasharray="4 4"/>'; }).join('');
       txt.textContent = st.t; mark(st.active || []);
+      window.DN_STEP = { k: k, n: st.n, t: st.t }; try { document.dispatchEvent(new CustomEvent('dn:step', { detail: window.DN_STEP })); } catch (er) {}
       $$('#stepBtns li:not(.play) button').forEach(function (x, j) { x.setAttribute('aria-pressed', j === k); });
       tween();
       (st.fx || []).forEach(function (p) { later(function () { if (F[p[0]]) F[p[0]](p[2]); }, p[1] + 950); });
