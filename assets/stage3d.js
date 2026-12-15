@@ -238,7 +238,7 @@
 
     /* ---------- the cave: all made here in code (no game art) ----------
        Warm dirt floor with lumpy cells and pits, a raised rim of pale web over the cave wall,
-       pale silk patches on the floor, and braziers whose flickering light makes warm pools. */
+       and braziers whose flickering light makes warm pools. */
     function buildEnv() {
       var E = new T.Scene(); E.fog = new T.Fog(0x0d0709, 950, 1900);
       E.add(new T.HemisphereLight(0x9a8cb8, 0x2e2012, 0.9));
@@ -309,15 +309,6 @@
       for (i = 0; i < A; i++) for (var j2 = 0; j2 < RS; j2++) { var a0 = i * (RS + 1) + j2, b0 = a0 + RS + 1; idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
       var wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); wg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); wg.setIndex(idx); wg.computeVertexNormals();
       E.add(new T.Mesh(wg, new T.MeshStandardMaterial({ map: wT, roughness: 0.85, metalness: 0, side: T.DoubleSide })));
-
-      /* pale silk patches on the floor (where the 2D map has its pale stones) */
-      [[95, 120], [110, 200], [505, 110], [495, 205], [220, 315], [385, 318]].forEach(function (q2, k2) {
-        var g = new T.Group(), rr = 17 + (k2 % 3) * 3;
-        var disc = new T.Mesh(new T.CircleGeometry(rr, 40), new T.MeshStandardMaterial({ color: 0xb4a69c, roughness: 0.35, metalness: 0.05, transparent: true, opacity: 0.72 }));
-        var ring = new T.Mesh(new T.RingGeometry(rr - 1.6, rr + 0.6, 48), new T.MeshBasicMaterial({ color: 0xf4efe9, transparent: true, opacity: 0.9 }));
-        disc.rotation.x = ring.rotation.x = -Math.PI / 2; disc.position.y = 0.5; ring.position.y = 0.7; g.add(disc); g.add(ring);
-        g.scale.set(1, 1, 1.25); g.position.set(q2[0] - 300, 0, q2[1] - 150); E.add(g);
-      });
 
       /* braziers on the wall, mostly along the back */
       function flameTex(c1, c2) { var cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; var x = cv.getContext('2d'); var g2 = x.createRadialGradient(32, 92, 2, 32, 80, 60);
