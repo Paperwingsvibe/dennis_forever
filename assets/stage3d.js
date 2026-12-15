@@ -1,4 +1,5 @@
-/* 3D stage (test): open any Barrow Deeps boss page with ?stage=3d (khalith.html?stage=3d and so on).
+/* 3D stage: the default view on every open Barrow Deeps boss page.
+   If the browser can't run WebGL the page simply stays on the 2D diagram (and ?stage=2d forces 2D, for troubleshooting).
    The normal 2D engine still runs the fight; this view reads its positions every frame.
    - Each boss has its own room, built here in code (no game art): Khalith's web cave, Chillhowl's ice cavern,
      Tangleclaw's furbolg hall, the Well of Sorrow's stone chamber and Amethrax's crystal room.
@@ -7,7 +8,7 @@
    - Labels, call-out bubbles and cast bars stand upright over the floor so they stay readable.
    - The camera eases to frame the action; drag to turn, scroll to zoom, right-drag to pan (phones: full screen). */
 (function () {
-  if (!/[?&]stage=3d\b/i.test(location.search)) return;
+  if (/[?&]stage=2d\b/i.test(location.search)) return;
   var S = window.DN_STAGE, ID = S && S.b && S.b.id;
   if (!S || ['khalith', 'chillhowl', 'tangleclaw', 'well', 'amethrax'].indexOf(ID) < 0) return;
   var sc0 = document.createElement('script'); sc0.src = 'assets/vendor/three3d.min.js?v=3'; sc0.onload = init; document.head.appendChild(sc0);
@@ -438,7 +439,7 @@
     function pawnOf(u) { for (var i = 0; i < pawns.length; i++) if (pawns[i].u === u) return pawns[i]; return null; }
     var V1 = new T.Vector3(), V2 = new T.Vector3();
 
-    /* ---------- the main tank as a real WoW character (test, Khalith only) ----------
+    /* ---------- the main tank as a real WoW character (Khalith for now) ----------
        A male Tauren exported from Corey's own WoW Forever install with wow.export, trimmed to the animations a tank needs.
        He faces the boss, swings every couple of seconds, blocks some hits, flinches on Dreadful Pierce and runs when he moves. */
     var TK3 = null;
