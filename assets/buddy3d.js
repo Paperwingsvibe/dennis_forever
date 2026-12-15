@@ -163,53 +163,71 @@
     if (hd && v[3]) { fa.getWorldPosition(pA); hd.getWorldPosition(pB); pB.sub(pA).normalize(); twist(hd, pB, -sg * v[3]); }
     if (hd && v[4]) twist(hd, axR, v[4]);
   }
-  /* [raise forward, swing out, elbow, palm up, wrist] */
-  var REST = [0.06, 0.12, 0.3, 0.1, 0], TALK = [0.16, 0.14, 0.62, 0.35, 0];
-  var GT = {
-    openR:  { R: [0.34, 0.14, 0.58, 0.7, 0.12], nod: 0.35 },
-    openL:  { L: [0.34, 0.14, 0.58, 0.7, 0.12], nod: 0.35 },
-    spread: { R: [0.3, 0.24, 0.48, 0.75, 0], L: [0.3, 0.24, 0.48, 0.75, 0], shrug: 0.12, nod: 0.25 },
-    point:  { R: [0.85, 0.02, -0.25, 0, 0.1], nod: 0.5 },
-    beat:   { R: [0.22, 0.06, 0.85, 0.3, -0.35], L: [0.22, 0.06, 0.85, 0.3, -0.35], nod: 0.6, sharp: true }
+  /* [raise forward, swing out, elbow, palm up, wrist] in radians, added on top of the idle animation */
+  var REST = [0.06, 0.12, 0.3, 0.1, 0], TALK = [0.14, 0.13, 0.55, 0.3, 0];
+  /* talk: gestures on the louder words. idle: things he does between lines. head: [nod, turn, tilt] */
+  var ACT = {
+    openR:   { k: 'talk', R: [0.3, 0.12, 0.5, 0.6, 0.1], nod: 0.25 },
+    openL:   { k: 'talk', L: [0.3, 0.12, 0.5, 0.6, 0.1], nod: 0.25 },
+    spread:  { k: 'talk', R: [0.26, 0.22, 0.42, 0.65, 0], L: [0.26, 0.22, 0.42, 0.65, 0], shrug: 0.1, nod: 0.2 },
+    point:   { k: 'talk', R: [0.7, 0.02, -0.2, 0, 0.08], nod: 0.35 },
+    beat:    { k: 'talk', R: [0.2, 0.05, 0.7, 0.25, -0.25], L: [0.2, 0.05, 0.7, 0.25, -0.25], nod: 0.4 },
+    think:   { k: 'idle', R: [0.45, -0.18, 1.7, 0.3, 0.2], L: [0.28, -0.3, 1.25, 0.2, 0], head: [0.1, -0.22, 0.1], dur: [3.6, 4.6] },
+    scratch: { k: 'idle', R: [1.6, 0.5, 2.3, 0.4, 0.3], head: [0.1, 0.1, -0.2], scratch: 1, dur: [2.6, 3.2] }
   };
-  var GK = Object.keys(GT), gest = [], nextG = 0, lastG = '', talkAmt = 0, prevLv = 0, forced = null;
+  var TALKK = Object.keys(ACT).filter(function (k) { return ACT[k].k === 'talk'; }), IDLEK = ['think', 'scratch'];
+  var acts = [], nextG = 0, nextIdle = 6, lastG = '', lastIdle = '', talkAmt = 0, prevLv = 0, forced = null;
+  var CUR = { L: REST.slice(), R: REST.slice() }, curLean = 0, curShrug = 0, headAdd = [0, 0, 0];
   function smooth(x) { return x * x * (3 - 2 * x); }
-  function env(g) {
-    var x = (t - g.t0) / g.dur; if (x < 0 || x > 1) return 0;
-    var a = Math.min(1, x / (g.sharp ? 0.18 : 0.28)), d = Math.min(1, (1 - x) / 0.42);
-    return smooth(Math.min(a, d));
+  function env(a) {
+    var x = t - a.t0; if (x < 0 || x > a.dur) return 0;
+    var up = a.idle ? 0.75 : 0.45, down = a.idle ? 0.9 : 0.6;
+    return smooth(Math.min(1, x / up, (a.dur - x) / down));
   }
-  function startGesture() {
-    var k = GK[Math.floor(Math.random() * GK.length)]; if (k === lastG) k = GK[(GK.indexOf(k) + 1) % GK.length];
-    lastG = k; gest.push({ k: k, t0: t, dur: 0.9 + Math.random() * 0.8, amp: 0.75 + Math.random() * 0.35, sharp: GT[k].sharp });
-    nod = Math.max(nod, GT[k].nod || 0.3); nextG = t + 0.75 + Math.random() * 1.0;
+  function start(k, idle) {
+    var d = ACT[k], dr = d.dur || [1.5, 2.3];
+    acts.push({ k: k, t0: t, dur: dr[0] + Math.random() * (dr[1] - dr[0]), amp: idle ? 1 : 0.8 + Math.random() * 0.25, idle: idle });
+    if (!idle) { nod = Math.max(nod, d.nod || 0.2); nextG = t + 1.4 + Math.random() * 1.1; lastG = k; }
+    else { nextIdle = t + 9 + Math.random() * 7; lastIdle = k; }
   }
+  function pick(list, last) { var k = list[Math.floor(Math.random() * list.length)]; return k === last ? list[(list.indexOf(k) + 1) % list.length] : k; }
   function body(talk, dt) {
     if (!BN.L_Upperarm) return;
     charAxes();
-    talkAmt += ((talk ? 1 : 0) - talkAmt) * Math.min(1, dt * 3);
+    talkAmt += ((talk ? 1 : 0) - talkAmt) * (1 - Math.exp(-dt * 2));
     var amp = reduce ? 0.25 : 1;
-    /* start a new gesture on the stronger syllables, or every so often if the volume can't be read */
-    if (talk && !reduce && !forced && t > nextG && (B.level() == null ? true : (lv > 0.45 && lv > prevLv + 0.02))) startGesture();
+    if (!forced && !reduce) {
+      /* a new gesture on a stronger syllable, at most every second and a half or so */
+      if (talk && t > nextG && (B.level() == null ? true : (lv > 0.45 && lv > prevLv + 0.02))) start(pick(TALKK, lastG), false);
+      /* between lines: now and then think it over or scratch his head */
+      if (!talk && talkAmt < 0.1 && t > nextIdle) start(pick(IDLEK, lastIdle), true);
+      if (talk) acts.forEach(function (a) { if (a.idle && t - a.t0 < a.dur - 0.9) a.dur = t - a.t0 + 0.9; });   /* ease out of idle moves when he starts talking */
+    }
     prevLv = lv;
-    gest = gest.filter(function (g) { return t - g.t0 < g.dur; });
-    var side = { L: [], R: [] }, shrug = 0, lean = 0;
-    ['L', 'R'].forEach(function (sd) {
-      for (var i = 0; i < 5; i++) side[sd][i] = REST[i] + (TALK[i] - REST[i]) * talkAmt;
+    acts = acts.filter(function (a) { return t - a.t0 < a.dur; });
+    var tgt = { L: [], R: [] }, shrug = 0, lean = 0, hd = [0, 0, 0], scr = 0;
+    ['L', 'R'].forEach(function (sd) { for (var i = 0; i < 5; i++) tgt[sd][i] = REST[i] + (TALK[i] - REST[i]) * talkAmt; });
+    var list = forced ? [{ k: forced, w: 1 }] : acts.map(function (a) { return { k: a.k, w: env(a) * a.amp }; });
+    list.forEach(function (a) {
+      var d = ACT[a.k], w = a.w;
+      ['L', 'R'].forEach(function (sd) { if (d[sd]) for (var i = 0; i < 5; i++) tgt[sd][i] += (d.k === 'idle' ? d[sd][i] - tgt[sd][i] : d[sd][i]) * w; });
+      shrug += (d.shrug || 0) * w; lean += (d.k === 'talk' ? 0.03 : 0) * w;
+      if (d.head) for (var h = 0; h < 3; h++) hd[h] += d.head[h] * w;
+      if (d.scratch) scr = Math.max(scr, w);
     });
-    var all = forced ? [{ k: forced, e: 1, amp: 1 }] : gest.map(function (g) { return { k: g.k, e: env(g), amp: g.amp }; });
-    all.forEach(function (g) {
-      var d = GT[g.k], w = g.e * g.amp;
-      ['L', 'R'].forEach(function (sd) { if (d[sd]) for (var i = 0; i < 5; i++) side[sd][i] += d[sd][i] * w; });
-      shrug += (d.shrug || 0) * w; lean += 0.04 * w;
-    });
-    /* weight shift, slight lean in while talking, a little shoulder lift on the shrug */
-    twist(BN.Hip, axU, Math.sin(t * 0.6) * 0.05 * amp);
-    twist(BN.Spine01, axL, (0.04 + 0.05 * talkAmt + lean) * amp);
-    twist(BN.Spine02, axU, Math.sin(t * 0.9) * 0.04 * amp * (0.5 + talkAmt));
-    if (shrug) { twist(BN.L_Clavicle, axF, shrug * amp); twist(BN.R_Clavicle, axF, -shrug * amp); }
-    arm('L', side.L.map(function (v) { return v * amp; }));
-    arm('R', side.R.map(function (v) { return v * amp; }));
+    /* glide every joint toward its target instead of snapping */
+    var kf = forced ? 1 : 1 - Math.exp(-dt * 4.5);
+    ['L', 'R'].forEach(function (sd) { for (var i = 0; i < 5; i++) CUR[sd][i] += (tgt[sd][i] - CUR[sd][i]) * kf; });
+    curLean += (lean - curLean) * kf; curShrug += (shrug - curShrug) * kf;
+    for (var h = 0; h < 3; h++) headAdd[h] += (hd[h] - headAdd[h]) * kf;
+    twist(BN.Hip, axU, Math.sin(t * 0.45) * 0.045 * amp);
+    twist(BN.Spine01, axL, (0.04 + 0.04 * talkAmt + curLean) * amp);
+    twist(BN.Spine02, axU, Math.sin(t * 0.7) * 0.035 * amp * (0.5 + talkAmt));
+    if (curShrug) { twist(BN.L_Clavicle, axF, curShrug * amp); twist(BN.R_Clavicle, axF, -curShrug * amp); }
+    var R = CUR.R.map(function (v) { return v * amp; });
+    if (scr && !reduce) { R[2] += Math.sin(t * 13) * 0.07 * scr; R[4] += Math.sin(t * 13 + 1) * 0.12 * scr; }   /* the scratch itself */
+    arm('L', CUR.L.map(function (v) { return v * amp; }));
+    arm('R', R);
   }
 
   /* ---------- per frame ---------- */
@@ -221,7 +239,7 @@
     var talk = B.talking(), L = B.level();
     var target = L != null && B.speaking() ? L : (talk ? 0.45 + 0.45 * Math.sin(t * 17) * Math.sin(t * 5.3 + 1) : 0);
     lv += (target - lv) * (target > lv ? 0.55 : 0.3);
-    hop = Math.max(0, hop - dt * 2.6); nod = Math.max(0, nod - dt * 2.2); spin *= Math.pow(0.02, dt);
+    hop = Math.max(0, hop - dt * 2.2); nod = Math.max(0, nod - dt * 1.4); spin *= Math.pow(0.02, dt);
     var bounce = hop > 0 ? Math.sin((1 - hop) * Math.PI) : 0;
     if (vrm) {
       var n1 = 0.5 + 0.5 * Math.sin(t * 6.1), n2 = 0.5 + 0.5 * Math.sin(t * 4.3 + 2), n3 = 0.5 + 0.5 * Math.sin(t * 7.7 + 4);
@@ -245,8 +263,9 @@
       var amp = reduce ? 0.3 : 1;
       body(talk, dt);
       /* nod while talking, a slow look around otherwise, a bigger nod on each gesture and new tip */
-      twist(head, axL, ((talk ? Math.sin(t * 3.1) * 0.05 : Math.sin(t * 0.9) * 0.02) + nod * 0.2) * amp);
-      twist(head, axU, (Math.sin(t * 0.55) * 0.1 - 0.12) * amp);   /* glance a bit toward the camera */
+      twist(head, axL, ((talk ? Math.sin(t * 2.2) * 0.035 : Math.sin(t * 0.8) * 0.02) + nod * 0.16 + headAdd[0]) * amp);
+      twist(head, axU, (Math.sin(t * 0.45) * 0.09 - 0.12 + headAdd[1]) * amp);   /* glance a bit toward the camera */
+      if (headAdd[2]) twist(head, axF, headAdd[2] * amp);
       root.position.y = bounce * 0.06;
       root.rotation.y = rootRotY + spin;
     }
@@ -254,7 +273,8 @@
     r.render(sc, cam);
   }
   var hold = false;
-  B.poseTest = function (k) { forced = k || null; };   /* testing: hold one gesture at full strength */
+  B.poseTest = function (k) { forced = k || null; };
+  B.tune = function (k, d) { ACT[k] = d; };   /* testing: try new values for a pose */   /* testing: hold one gesture at full strength */
   B.blinkNow = function (h) { blinkV = 1; blinkT = 3; hold = !!h; };   /* handy for testing: blinkNow(true) holds the eyes shut */
   document.addEventListener('dn:step', function () { if (!reduce) { hop = 1; nod = 1; } });
   fig.addEventListener('click', function () { if (!reduce) { hop = 1; spin = Math.PI * 2; } });
