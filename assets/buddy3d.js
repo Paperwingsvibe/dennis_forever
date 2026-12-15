@@ -1,4 +1,4 @@
-/* 3D raid buddy (test): a free CC0 avatar from Polygonal Mind's 100Avatars, rendered with three.js + three-vrm.
+/* 3D raid buddy (test): a free CC0 gnome avatar from Polygonal Mind's 100Avatars (#047), rendered with three.js + three-vrm.
    Turned on with ?buddy=3d on a Barrow boss page (?buddy=2d turns it back off). The mouth follows the voice clips. */
 (function () {
   var K = window.VRMKit, B = window.DN_BUD;

@@ -294,7 +294,7 @@
   try { if (mode) localStorage.setItem('dnBuddyMode', mode.toLowerCase()); mode = localStorage.getItem('dnBuddyMode'); } catch (e) {}
   if (mode === '3d') {
     window.DN_BUD = {
-      fig: fig, bud: bud, reduce: reduce, model: 'assets/avatars/bizdude.vrm?v=1',
+      fig: fig, bud: bud, reduce: reduce, model: 'assets/avatars/gnome.vrm?v=1',
       talking: function () { return fig.classList.contains('talk'); },
       speaking: function () { return speaking; },
       level: function () { return an ? lv : null; },
