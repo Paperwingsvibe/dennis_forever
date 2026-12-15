@@ -338,3 +338,5 @@ body.st3d.stfull:not(.noab) .s3d{right:calc(min(340px,30vw) + 24px)}
 .stctl .stb[hidden]{display:none}
 .s3dcred{position:absolute;top:8px;right:10px;z-index:4;pointer-events:none;font:600 11px/1.2 "Source Sans 3",sans-serif;color:rgba(255,255,255,.55);text-shadow:0 1px 2px #000}
 @media(min-width:761px){body.st3d #stepText{padding-right:150px;padding-left:40px}}
+.s3dlab .tg{min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#0a131c;border:2px solid #fff;color:#fff;font:800 12px/16px "Source Sans 3",sans-serif;text-align:center;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+body.st3denv #arenaSvg{overflow:visible!important}

@@ -654,14 +654,14 @@
       rise(lab(1, 'AGGRO DROP', '#ffb347'), 1400);
     }
     function geodeSVG(x, y) {
-      var o = '<circle cx="' + x + '" cy="' + y + '" r="20" fill="rgba(181,140,255,.08)" stroke="#b58cff" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>';
+      var o = '<circle cx="' + x + '" cy="' + y + '" r="20" fill="rgba(181,140,255,.08)" stroke="#b58cff" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/><g data-geo="1">';
       [[-5, 3, 9, -14], [3, 4, 12, 8], [8, 2, 7, 26]].forEach(function (c) { var bx = x + c[0], by = y + c[1], h = c[2], t = c[3] * Math.PI / 180;
         o += '<polygon points="' + (bx - 3) + ',' + by + ' ' + (bx + Math.sin(t) * h) + ',' + (by - Math.cos(t) * h) + ' ' + (bx + 3) + ',' + by + '" fill="#9b6be0" stroke="#e6ccff" stroke-width=".8"/>'; });
-      return o;
+      return o + '</g>';
     }
     function crystalSVG(x, y) {
       var pts = []; for (var i = 0; i < 8; i++) { var an = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? 6 : 17; pts.push((x + Math.cos(an) * rr) + ',' + (y + Math.sin(an) * rr)); }
-      return '<circle cx="' + x + '" cy="' + y + '" r="26" fill="rgba(190,110,255,.25)" stroke="#c78bff" stroke-width="2"/><polygon points="' + pts.join(' ') + '" fill="#a35cff" stroke="#e6ccff" stroke-width="1.5"/>';
+      return '<g data-crys="' + x + ',' + y + '"><circle cx="' + x + '" cy="' + y + '" r="26" fill="rgba(190,110,255,.25)" stroke="#c78bff" stroke-width="2"/><polygon class="crysp" points="' + pts.join(' ') + '" fill="#a35cff" stroke="#e6ccff" stroke-width="1.5"/></g>';
     }
     function routeSVG() {
       var R = MPz.route.map(MV), o = '';
@@ -715,6 +715,7 @@
         var t = units[activeT]; stacksT[activeT] = (stacksT[activeT] || 0) % 12 + 1; var n = stacksT[activeT];
         castBar('RIME SLAM', '#9fd4ff', 1000);
         later(function () {
+          fxEvt('bighit', t);
           go(E('circle', { cx: t.x, cy: t.y, r: 18, fill: 'none', stroke: '#9fd4ff', 'stroke-width': 4 }), [{ transform: 'scale(.6)', opacity: 1 }, { transform: 'scale(2.4)', opacity: 0 }], { duration: 800, iterations: 2 });
           rise(tx(t.x + 26, t.y - 14, 'Bitter Cold x' + n, n >= 8 ? '#ffb347' : '#cfeaff'), 2200);
           if (n >= 8) say(t, 'Swap me! ' + n + ' stacks');
@@ -784,7 +785,7 @@
         }, w * 3300); })(w);
       },
       smash: function () {
-        castBar('FURIOUS SMASH', '#f08a3c', 1000);
+        castBar('FURIOUS SMASH', '#f08a3c', 1000); fxEvt('slam');
         later(function () {
           go(E('circle', { cx: bs.x, cy: bs.y, r: 120, fill: 'rgba(240,138,60,.35)', stroke: '#f08a3c', 'stroke-width': 4 }), [{ transform: 'scale(.05)', opacity: 1 }, { transform: 'scale(1)', opacity: .9, offset: .6 }, { transform: 'scale(1)', opacity: 0 }], { duration: 900 });
           shake(); later(F.snowdrift, 450);
@@ -813,7 +814,7 @@
         [0, 1].forEach(function (i) {
           later(function () { castBar('GEODE PULSE', '#b58cff', 1900); }, i * 4200);
           later(function () {
-            pulseRing(bs.x, bs.y, 20, 240, '#b58cff', 'rgba(160,100,230,.2)', 1000);
+            pulseRing(bs.x, bs.y, 20, 240, '#b58cff', 'rgba(160,100,230,.2)', 1000); fxEvt('pulse');
             go(E('circle', { cx: bs.x, cy: bs.y, r: 260, fill: 'rgba(150,90,230,.16)' }), [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: 900 });
             rise(tx(bs.x, bs.y - 40, 'Geode Pulse ' + (i + 1) + ': raid + 5s DoT'), 1800);
             if (MPz && MPz.geodes) MPz.geodes.forEach(function (g, j) {
@@ -834,7 +835,7 @@
           var t0 = 1000 + n * 3200;
           later(function () { castBar('CRYSTAL BREAKER', '#e5655a', 1000); }, t0 - 1000);
           later(function () {
-            var t = tankUnit(), a = Math.atan2(t.y - bs.y, t.x - bs.x), w = 0.6;
+            var t = tankUnit(), a = Math.atan2(t.y - bs.y, t.x - bs.x), w = 0.6; fxEvt('bighit', t);
             var p = E('polygon', { points: bs.x + ',' + bs.y + ' ' + (bs.x + Math.cos(a - w) * L) + ',' + (bs.y + Math.sin(a - w) * L) + ' ' + (bs.x + Math.cos(a + w) * L) + ',' + (bs.y + Math.sin(a + w) * L), fill: 'rgba(229,101,90,.45)', stroke: '#ff9b92', 'stroke-width': 2 });
             go(p, [{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: 750 });
             pulseRing(t.x, t.y, 8, 34, '#fff', 'none', 500);
@@ -916,7 +917,7 @@
 
       /* Tangleclaw: Chain Lightning 3s cast every ~5s; two random totems at a time; all four at about 30% */
       chain: function () {
-        castBar('CHAIN LIGHTNING', '#9fd8ff', 3000); later(function () { F.chainHit(); }, 3000);
+        castBar('CHAIN LIGHTNING', '#9fd8ff', 3000); fxEvt('cast'); later(function () { F.chainHit(); }, 3000);
       },
       chainHit: function () {
         var t = tgt(); say(t, 'Chain on me! Stay clear!');
@@ -1040,7 +1041,7 @@
         }, 2000);
       },
       press: function () {
-        var t = units[0];
+        var t = units[0]; fxEvt('bighit', t);
         pulseRing(t.x, t.y, 6, 36, '#e5655a', 'rgba(229,101,90,.3)', 600);
         pulseRing(t.x, t.y, 6, 24, '#fff', 'none', 450);
         rise(tx(t.x + 40, t.y - 10, 'Hydraulic Press', '#ffd0cb'), 1700);
