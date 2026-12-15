@@ -1452,7 +1452,6 @@
       var ps = st.pud === true ? (b.puddles || []) : (st.pud || []), pst = b.pudStyle || { fill: 'rgba(122,206,240,.4)', stroke: '#7acef0' };
       PUD.innerHTML = ps.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + pst.fill + '" stroke="' + pst.stroke + '" stroke-dasharray="4 4"/>'; }).join('');
       txt.textContent = st.t; mark(st.active || []);
-      window.DN_STEP = { k: k, n: st.n, t: st.t }; try { document.dispatchEvent(new CustomEvent('dn:step', { detail: window.DN_STEP })); } catch (er) {}
       $$('#stepBtns li:not(.play) button').forEach(function (x, j) { x.setAttribute('aria-pressed', j === k); });
       tween();
       (st.fx || []).forEach(function (p) { later(function () { if (F[p[0]]) F[p[0]](p[2]); }, p[1] + 950); });
@@ -1527,11 +1526,7 @@
     function stopCycle() { if (loop) clearTimeout(loop); loop = 0; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); }
     function playCycle() {
       stopCycle(); pb.textContent = 'Playing'; pb.setAttribute('aria-pressed', 'true'); show(0);
-      var waited = 0;
       var adv = function () {
-        /* if the raid buddy is still reading the tip out loud, give him up to 8 more seconds */
-        if (window.DN_BUSY && window.DN_BUSY() && waited < 8000) { waited += 300; loop = setTimeout(adv, 300); return; }
-        waited = 0;
         if (cur + 1 >= steps.length) { stopCycle(); return; }   /* plays once, no repeat */
         show(cur + 1); tick();
       };
