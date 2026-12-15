@@ -1527,10 +1527,15 @@
     function stopCycle() { if (loop) clearTimeout(loop); loop = 0; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); }
     function playCycle() {
       stopCycle(); pb.textContent = 'Playing'; pb.setAttribute('aria-pressed', 'true'); show(0);
-      var tick = function () { loop = setTimeout(function () {
+      var waited = 0;
+      var adv = function () {
+        /* if the raid buddy is still reading the tip out loud, give him up to 8 more seconds */
+        if (window.DN_BUSY && window.DN_BUSY() && waited < 8000) { waited += 300; loop = setTimeout(adv, 300); return; }
+        waited = 0;
         if (cur + 1 >= steps.length) { stopCycle(); return; }   /* plays once, no repeat */
         show(cur + 1); tick();
-      }, stepDur(steps[cur])); }; tick();
+      };
+      var tick = function () { loop = setTimeout(adv, stepDur(steps[cur])); }; tick();
     }
     steps.forEach(function (st, k) {
       var li = document.createElement('li'), bt = document.createElement('button');

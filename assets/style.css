@@ -323,14 +323,17 @@ body.stfull .bl,body.stfull .toc,body.stfull .dennis{visibility:hidden}
 /* ---------- raid buddy (Barrow stages) ---------- */
 .budb{display:inline-flex}.budb[aria-pressed="true"]{border-color:#c79a6a;background:rgba(160,110,60,.2)}
 body.budon #stepText{display:none}
-.bud{position:absolute;left:6px;right:150px;bottom:4px;z-index:5;display:flex;align-items:flex-end;gap:2px;pointer-events:none}
+.vob{display:none;padding:0;width:34px}body.budon .vob{display:inline-flex}
+.vob .vw{display:none}.vob[aria-pressed="true"] .vw{display:inline}.vob[aria-pressed="true"] .vx{display:none}
+.vob[aria-pressed="true"]{border-color:#6bd08a;background:rgba(107,208,138,.16);color:#c9f2d2}
+.bud{position:absolute;left:6px;right:8px;bottom:4px;z-index:5;display:flex;align-items:flex-end;gap:2px;pointer-events:none}
 .bud[hidden]{display:none}
 .budf{position:relative;flex:none;width:100px;pointer-events:auto;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .budf:focus-visible{filter:drop-shadow(0 0 4px #ffd36a)}
 .stage .budf svg{position:relative;inset:auto;display:block;width:100%;height:auto;overflow:visible;transform:none}
 .budx{position:absolute;top:-2px;right:-6px;width:22px;height:22px;border-radius:50%;border:1.5px solid #ffd36a;background:#141c24;color:#ffd36a;font:900 15px/1 Arial,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.55;transition:opacity .15s,transform .1s;padding:0}
 .budf:hover .budx,.budx:focus-visible{opacity:1}.budx:hover{transform:scale(1.12);background:#2a1d08}
-.bub{position:relative;pointer-events:auto;flex:0 1 auto;max-width:640px;min-width:120px;margin:0 0 clamp(26px,6%,52px) 8px;background:#fffaf0;color:#14100c;border:2.5px solid #0b0b0b;border-radius:14px;padding:6px 12px 8px;box-shadow:4px 4px 0 rgba(0,0,0,.85);transform-origin:0 100%}
+.bub{position:relative;pointer-events:auto;flex:0 1 auto;max-width:640px;min-width:120px;margin:0 0 46px 8px;background:#fffaf0;color:#14100c;border:2.5px solid #0b0b0b;border-radius:14px;padding:6px 12px 8px;box-shadow:4px 4px 0 rgba(0,0,0,.85);transform-origin:0 100%}
 .bub::before{content:"";position:absolute;left:-14px;bottom:12px;border:8px solid transparent;border-right:12px solid #0b0b0b}
 .bub::after{content:"";position:absolute;left:-8.5px;bottom:14.5px;border:5.5px solid transparent;border-right:8px solid #fffaf0}
 .bub b{display:block;font:800 .68rem/1 "Source Sans 3",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d26a00;margin:1px 0 3px}
@@ -379,9 +382,9 @@ body.stfull .budf{width:clamp(80px,8%,132px)}
 body.stfull .bub{max-width:760px}
 body.stfull .bub p{font-size:clamp(1rem,1.25vw,1.25rem)}
 @media(max-width:760px){
-  .bud{right:96px;left:2px;bottom:2px}
+  .bud{right:2px;left:2px;bottom:2px}
   .budf{width:58px}
-  .bub{min-width:0;margin-bottom:22px;padding:4px 9px 6px;border-width:2px;border-radius:11px;box-shadow:3px 3px 0 rgba(0,0,0,.85)}
+  .bub{min-width:0;margin-bottom:44px;padding:4px 9px 6px;border-width:2px;border-radius:11px;box-shadow:3px 3px 0 rgba(0,0,0,.85)}
   .bub b{font-size:.58rem;margin-bottom:2px}
   .bub p{font-size:.74rem;line-height:1.25;min-height:0}
   .budb{padding:0 8px;font-size:0}.budb svg{width:17px;height:17px}

@@ -97,39 +97,90 @@
   btn.type = 'button'; btn.className = 'stb budb'; btn.id = 'budBtn'; btn.title = 'Raid buddy on or off';
   btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="6" fill="#f6cba1"/><path d="M3 7 Q4 2 8 2 Q12 2 13 7 Q11 4.5 8 5 Q5 4.5 3 7Z" fill="#6b4428"/><circle cx="6" cy="8.6" r="1.2" fill="#111"/><circle cx="10" cy="8.6" r="1.2" fill="#111"/><path d="M5.5 11.4 Q8 13.6 10.5 11.4" stroke="#111" stroke-width="1.2" fill="none"/></svg>Buddy';
   ctl.insertBefore(btn, ctl.querySelector('#fsBtn'));
+  var synth = window.speechSynthesis, vbtn = null;
+  if (synth && window.SpeechSynthesisUtterance) {
+    vbtn = document.createElement('button'); vbtn.type = 'button'; vbtn.className = 'stb vob'; vbtn.id = 'voBtn';
+    vbtn.title = 'Buddy reads the tips out loud'; vbtn.setAttribute('aria-label', 'Buddy voice');
+    vbtn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 6h3l4-3.2v10.4l-4-3.2h-3z" fill="currentColor"/><path class="vw" d="M10.6 5.4q2 2.6 0 5.2M12.5 3.6q3.5 4.4 0 8.8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="vx" d="M10.8 6l4 4M14.8 6l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    ctl.insertBefore(vbtn, ctl.querySelector('#fsBtn'));
+  }
   document.body.classList.add('hasbud');
 
-  var tmr = 0, quipT = 0, cur = '', on = store() !== '0', timers = [];
+  var tmr = 0, quipT = 0, cur = '', on = store() !== '0', timers = [], typing = false, speaking = false;
+  function vstore(v) { try { if (v == null) return localStorage.getItem('dnBuddyVoice'); localStorage.setItem('dnBuddyVoice', v); } catch (e) { return null; } }
+  var voiceOn = !!vbtn && vstore() === '1', voice = null, unlockedOK = false;
+  function pickVoice() {
+    var vs = synth.getVoices() || [], en = vs.filter(function (v) { return /^en[-_]/i.test(v.lang); });
+    var pref = [/Andrew.*Natural|Guy.*Natural|Brian.*Natural|Christopher.*Natural|Eric.*Natural|Davis.*Natural/i, /\bAaron\b|\bNathan\b|\bAlex\b|\bEvan\b/i, /Microsoft (David|Mark)/i, /Google US English/i, /Daniel|Arthur|Oliver/i];
+    for (var i = 0; i < pref.length; i++) { var m = en.filter(function (v) { return pref[i].test(v.name); })[0]; if (m) return m; }
+    return en.filter(function (v) { return /en[-_]US/i.test(v.lang); })[0] || en[0] || null;
+  }
+  if (vbtn) { voice = pickVoice(); if (synth.addEventListener) synth.addEventListener('voiceschanged', function () { voice = pickVoice(); }); }
+  function spoken(s) {
+    return s.replace(/(\d+):00/g, '$1 minutes').replace(/\b[A-Z]{2,}(?:'[A-Z]+)?\b/g, function (w) { return w.toLowerCase(); });
+  }
+  function hush() { if (synth) { try { synth.cancel(); } catch (e) {} } speaking = false; if (!typing) fig.classList.remove('talk'); }
+  function speak(s) {
+    if (!voiceOn || !on || !synth || !s) return;
+    hush();
+    var u = new SpeechSynthesisUtterance(spoken(s));
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
+    u.rate = 1.06; u.pitch = 1.08;
+    speaking = true; fig.classList.add('talk');
+    u.onstart = function () { speaking = true; fig.classList.add('talk'); };
+    u.onend = u.onerror = function () { speaking = false; if (!typing) fig.classList.remove('talk'); };
+    u.onstart = function () { speaking = true; unlockedOK = true; fig.classList.add('talk'); };
+    try { synth.resume(); synth.speak(u); } catch (e) { speaking = false; }
+  }
+  /* lets Play cycle wait for him to finish talking before the next step */
+  window.DN_BUSY = function () { return !!(on && voiceOn && synth && (speaking || synth.speaking || synth.pending)); };
   function later(f, ms) { timers.push(setTimeout(f, ms)); }
   function type(s) {
-    clearInterval(tmr); fig.classList.remove('talk'); out.textContent = '';
+    clearInterval(tmr); typing = false; if (!speaking) fig.classList.remove('talk'); out.textContent = '';
     if (reduce) { out.textContent = s; return; }
-    var i = 0; fig.classList.add('talk');
+    var i = 0; typing = true; fig.classList.add('talk');
     tmr = setInterval(function () {
       i += s.charAt(i) === ' ' ? 2 : 1; out.textContent = s.slice(0, i);
-      if (i >= s.length) { clearInterval(tmr); fig.classList.remove('talk'); }
+      if (i >= s.length) { clearInterval(tmr); typing = false; if (!speaking) fig.classList.remove('talk'); }
     }, 24);
   }
   function act(c, ms) { if (reduce) return; fig.classList.remove(c); void fig.offsetWidth; fig.classList.add(c); later(function () { fig.classList.remove(c); }, ms); }
   function say(k) {
     var s = L[k] || (window.DN_STEP && window.DN_STEP.t) || ''; cur = s; clearTimeout(quipT);
     bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop');
-    type(s); act('hype', 900);
+    type(s); speak(s); act('hype', 900);
   }
   function setOn(v) {
     on = v; store(v ? '1' : '0');
     document.body.classList.toggle('budon', v); bud.hidden = !v;
     btn.setAttribute('aria-pressed', v ? 'true' : 'false');
     if (v && window.DN_STEP) say(window.DN_STEP.k);
-    if (!v) { clearInterval(tmr); clearTimeout(quipT); }
+    if (!v) { clearInterval(tmr); clearTimeout(quipT); typing = false; hush(); }
   }
   document.addEventListener('dn:step', function (e) { if (on) say(e.detail.k); });
   xb.addEventListener('click', function (e) { e.stopPropagation(); setOn(false); btn.focus(); });
   btn.addEventListener('click', function () { setOn(!on); });
+  function setVoice(v) {
+    voiceOn = v; vstore(v ? '1' : '0'); vbtn.setAttribute('aria-pressed', v ? 'true' : 'false');
+    vbtn.title = v ? 'Mute the buddy' : 'Buddy reads the tips out loud';
+    if (v) speak(out.textContent && cur ? cur : (window.DN_STEP ? (L[window.DN_STEP.k] || '') : '')); else hush();
+  }
+  if (vbtn) {
+    vbtn.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
+    vbtn.addEventListener('click', function () { setVoice(!voiceOn); });
+    window.addEventListener('pagehide', hush);
+    /* browsers block speech until the first tap; once you touch the page he catches up on the current tip */
+    var unlocked = false;
+    document.addEventListener('click', function () {
+      if (unlocked) return; unlocked = true;
+      setTimeout(function () { if (voiceOn && on && !speaking && !(synth.speaking || synth.pending)) speak(cur); }, 0);
+    }, true);
+  }
   function poke() {
     act('spin', 900);
-    var q = QUIPS[Math.floor(Math.random() * QUIPS.length)]; type(q);
-    clearTimeout(quipT); quipT = setTimeout(function () { type(cur); }, 3800);
+    var q = QUIPS[Math.floor(Math.random() * QUIPS.length)]; type(q); speak(q);
+    clearTimeout(quipT);
+    quipT = setTimeout(function back() { if (speaking) { quipT = setTimeout(back, 300); return; } type(cur); }, 3800);
   }
   fig.addEventListener('click', poke);
   fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });
