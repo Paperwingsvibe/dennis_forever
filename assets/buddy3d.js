@@ -21,7 +21,7 @@
   var clock = new K.Clock(), t = 0, hop = 0, nod = 0, spin = 0, lv = 0, ready = false;
   var camY = 1.5, camD = 1.4, camX = 0, camZ = 0;
   var vrm = null, bones = {}, EX = {}, headY = 1.5, scale = 1;                 /* VRM avatars */
-  var root = null, rootRotY = 0, mixer = null, head = null, jawMesh = null;  /* plain GLB avatars */
+  var root = null, rootRotY = 0, mixer = null, head = null, jawMesh = null, blinkIdx = -1;  /* plain GLB avatars */
   var qA = new K.Quaternion(), qB = new K.Quaternion(), vX = new K.Vector3(1, 0, 0), vY = new K.Vector3(0, 1, 0);
 
   function size() {
@@ -111,8 +111,25 @@
       var a = -A * k, df = f0 - hingeF, dy = y - hingeY, ca = Math.cos(a), sa = Math.sin(a);
       d[i * 3 + fi] = hingeF + df * ca - dy * sa - f0; d[i * 3 + 1] = hingeY + df * sa + dy * ca - y;
     }
-    geo.morphTargetsRelative = true; geo.morphAttributes.position = [new K.Float32BufferAttribute(d, 3)];
-    mesh.updateMorphTargets(); mesh.morphTargetInfluences[0] = 0;
+    var targets = [new K.Float32BufferAttribute(d, 3)];
+    /* blink: squash the skin around each eye toward the eye's middle line, so the lids meet over the pupil */
+    var BL = AV.blink;
+    if (BL) {
+      var b2 = new Float32Array(pos.count * 3);
+      for (i = 0; i < pos.count; i++) {
+        w = 0; for (j = 0; j < 4; j++) if (si.getComponent(i, j) === hi) w += sw.getComponent(i, j);
+        if (w < 0.3) continue;
+        var fr = fi === 0 ? pos.getX(i) : pos.getZ(i), sd = fi === 0 ? pos.getZ(i) : pos.getX(i), yy = pos.getY(i);
+        if (fr < BL.fMin) continue;
+        for (var e = 0; e < BL.eyes.length; e++) {
+          var u = (sd - BL.eyes[e][1]) / BL.rs, v = (yy - BL.eyes[e][0]) / BL.ry, q = u * u + v * v;
+          if (q < 1) b2[i * 3 + 1] += (BL.eyes[e][0] - yy) * (1 - q) * (1 - q);
+        }
+      }
+      targets.push(new K.Float32BufferAttribute(b2, 3)); blinkIdx = 1;
+    }
+    geo.morphTargetsRelative = true; geo.morphAttributes.position = targets;
+    mesh.updateMorphTargets(); for (i = 0; i < targets.length; i++) mesh.morphTargetInfluences[i] = 0;
   }
   /* turn a bone a little around a world axis, on top of whatever the animation set this frame */
   function twist(bone, axis, ang) {
@@ -147,6 +164,11 @@
     } else if (root) {
       if (mixer) mixer.update(reduce ? 0 : dt);
       if (jawMesh) jawMesh.morphTargetInfluences[0] = Math.min(1, lv * 1.1);
+      if (jawMesh && blinkIdx > 0) {
+        blinkT -= dt; if (blinkT <= 0) { blinkV = 1; blinkT = 2.2 + Math.random() * 3.2; }
+        blinkV = hold ? 0.5 : Math.max(0, blinkV - dt * 7);
+        jawMesh.morphTargetInfluences[blinkIdx] = blinkV > 0 ? 1 - Math.abs(blinkV - 0.5) * 2 : 0;
+      }
       var amp = reduce ? 0.3 : 1;
       /* nod while talking, a slow look around otherwise, a bigger nod when a new tip starts */
       twist(head, vX, ((talk ? Math.sin(t * 3.1) * 0.06 : Math.sin(t * 0.9) * 0.02) + nod * 0.22) * amp);
@@ -157,6 +179,8 @@
     cam.position.set(camX, camY + 0.04 * camD, camZ + camD); cam.lookAt(camX, camY, camZ);
     r.render(sc, cam);
   }
+  var hold = false;
+  B.blinkNow = function (h) { blinkV = 1; blinkT = 3; hold = !!h; };   /* handy for testing: blinkNow(true) holds the eyes shut */
   document.addEventListener('dn:step', function () { if (!reduce) { hop = 1; nod = 1; } });
   fig.addEventListener('click', function () { if (!reduce) { hop = 1; spin = Math.PI * 2; } });
 })();
