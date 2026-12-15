@@ -320,6 +320,6 @@
       location.href = location.pathname + '?buddy=3d&av=' + asel.value;
     });
     var js = function (src, cb) { var e = document.createElement('script'); e.src = src; e.onload = cb; e.onerror = window.DN_BUD.fail; document.head.appendChild(e); };
-    js('assets/vendor/vrmkit.min.js?v=2', function () { js('assets/buddy3d.js?v=5'); });
+    js('assets/vendor/vrmkit.min.js?v=2', function () { js('assets/buddy3d.js?v=7'); });
   }
 })();

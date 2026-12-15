@@ -21,7 +21,7 @@
   var clock = new K.Clock(), t = 0, hop = 0, nod = 0, spin = 0, lv = 0, ready = false;
   var camY = 1.5, camD = 1.4, camX = 0, camZ = 0;
   var vrm = null, bones = {}, EX = {}, headY = 1.5, scale = 1;                 /* VRM avatars */
-  var root = null, rootRotY = 0, mixer = null, head = null, jawMesh = null, blinkIdx = -1;  /* plain GLB avatars */
+  var root = null, rootRotY = 0, mixer = null, head = null, jawMesh = null, blinkIdx = -1, BN = {};  /* plain GLB avatars */
   var qA = new K.Quaternion(), qB = new K.Quaternion(), vX = new K.Vector3(1, 0, 0), vY = new K.Vector3(0, 1, 0);
 
   function size() {
@@ -85,6 +85,7 @@
     root = g.scene; rootRotY = root.rotation.y; sc.add(root);
     root.traverse(function (o) { if (o.isSkinnedMesh && !jawMesh) jawMesh = o; if (o.isMesh) o.frustumCulled = false; });
     if (jawMesh) head = jawMesh.skeleton.bones.filter(function (b) { return b.name === (AV.head || 'Head'); })[0] || null;
+    if (jawMesh) jawMesh.skeleton.bones.forEach(function (b) { BN[b.name] = b; });
     if (g.animations.length) {
       mixer = new K.AnimationMixer(root);
       var clip = g.animations.filter(function (a) { return a.name === (AV.idle || 'idle'); })[0] || g.animations[0];
@@ -99,7 +100,7 @@
       /* waist-up shot with his whole outline inside the frame, so nothing is cut off by straight edges */
       var h = bb.max.y - bb.min.y, lo = bb.min.y + h * AV.waistUp, hi = bb.max.y + h * 0.03;
       camY = (lo + hi) / 2; camX = (bb.min.x + bb.max.x) / 2; camZ = hp.z;
-      fitW = (bb.max.x - bb.min.x) * 0.5 * 1.12; fitH = (hi - lo) / 2 * 1.04;
+      fitW = (bb.max.x - bb.min.x) * 0.5 * 1.5; fitH = (hi - lo) / 2 * 1.04;
     } else frameShot(bb.max.y, hp.y, hp.x, hp.z);
   }
   var fitW = 0, fitH = 0;
@@ -151,6 +152,66 @@
     bone.quaternion.premultiply(qB);
   }
 
+  /* ---------- body language for rigged GLB avatars (layered on top of the idle animation) ---------- */
+  var axF = new K.Vector3(), axL = new K.Vector3(), axR = new K.Vector3(), axU = new K.Vector3(0, 1, 0), pA = new K.Vector3(), pB = new K.Vector3();
+  function charAxes() { var a = root.rotation.y; axF.set(Math.sin(a), 0, Math.cos(a)); axL.set(Math.cos(a), 0, -Math.sin(a)); axR.copy(axL).negate(); }
+  /* one arm: raise forward, swing out, bend the elbow, turn the palm up, tip the wrist (radians) */
+  function arm(side, v) {
+    var sg = side === 'L' ? 1 : -1, ua = BN[side + '_Upperarm'], fa = BN[side + '_Forearm'], hd = BN[side + '_Hand'];
+    if (!ua || !fa) return;
+    twist(ua, axR, v[0]); twist(ua, axF, sg * v[1]); twist(fa, axR, v[2]);
+    if (hd && v[3]) { fa.getWorldPosition(pA); hd.getWorldPosition(pB); pB.sub(pA).normalize(); twist(hd, pB, -sg * v[3]); }
+    if (hd && v[4]) twist(hd, axR, v[4]);
+  }
+  /* [raise forward, swing out, elbow, palm up, wrist] */
+  var REST = [0.06, 0.12, 0.3, 0.1, 0], TALK = [0.16, 0.14, 0.62, 0.35, 0];
+  var GT = {
+    openR:  { R: [0.34, 0.14, 0.58, 0.7, 0.12], nod: 0.35 },
+    openL:  { L: [0.34, 0.14, 0.58, 0.7, 0.12], nod: 0.35 },
+    spread: { R: [0.3, 0.24, 0.48, 0.75, 0], L: [0.3, 0.24, 0.48, 0.75, 0], shrug: 0.12, nod: 0.25 },
+    point:  { R: [0.85, 0.02, -0.25, 0, 0.1], nod: 0.5 },
+    beat:   { R: [0.22, 0.06, 0.85, 0.3, -0.35], L: [0.22, 0.06, 0.85, 0.3, -0.35], nod: 0.6, sharp: true }
+  };
+  var GK = Object.keys(GT), gest = [], nextG = 0, lastG = '', talkAmt = 0, prevLv = 0, forced = null;
+  function smooth(x) { return x * x * (3 - 2 * x); }
+  function env(g) {
+    var x = (t - g.t0) / g.dur; if (x < 0 || x > 1) return 0;
+    var a = Math.min(1, x / (g.sharp ? 0.18 : 0.28)), d = Math.min(1, (1 - x) / 0.42);
+    return smooth(Math.min(a, d));
+  }
+  function startGesture() {
+    var k = GK[Math.floor(Math.random() * GK.length)]; if (k === lastG) k = GK[(GK.indexOf(k) + 1) % GK.length];
+    lastG = k; gest.push({ k: k, t0: t, dur: 0.9 + Math.random() * 0.8, amp: 0.75 + Math.random() * 0.35, sharp: GT[k].sharp });
+    nod = Math.max(nod, GT[k].nod || 0.3); nextG = t + 0.75 + Math.random() * 1.0;
+  }
+  function body(talk, dt) {
+    if (!BN.L_Upperarm) return;
+    charAxes();
+    talkAmt += ((talk ? 1 : 0) - talkAmt) * Math.min(1, dt * 3);
+    var amp = reduce ? 0.25 : 1;
+    /* start a new gesture on the stronger syllables, or every so often if the volume can't be read */
+    if (talk && !reduce && !forced && t > nextG && (B.level() == null ? true : (lv > 0.45 && lv > prevLv + 0.02))) startGesture();
+    prevLv = lv;
+    gest = gest.filter(function (g) { return t - g.t0 < g.dur; });
+    var side = { L: [], R: [] }, shrug = 0, lean = 0;
+    ['L', 'R'].forEach(function (sd) {
+      for (var i = 0; i < 5; i++) side[sd][i] = REST[i] + (TALK[i] - REST[i]) * talkAmt;
+    });
+    var all = forced ? [{ k: forced, e: 1, amp: 1 }] : gest.map(function (g) { return { k: g.k, e: env(g), amp: g.amp }; });
+    all.forEach(function (g) {
+      var d = GT[g.k], w = g.e * g.amp;
+      ['L', 'R'].forEach(function (sd) { if (d[sd]) for (var i = 0; i < 5; i++) side[sd][i] += d[sd][i] * w; });
+      shrug += (d.shrug || 0) * w; lean += 0.04 * w;
+    });
+    /* weight shift, slight lean in while talking, a little shoulder lift on the shrug */
+    twist(BN.Hip, axU, Math.sin(t * 0.6) * 0.05 * amp);
+    twist(BN.Spine01, axL, (0.04 + 0.05 * talkAmt + lean) * amp);
+    twist(BN.Spine02, axU, Math.sin(t * 0.9) * 0.04 * amp * (0.5 + talkAmt));
+    if (shrug) { twist(BN.L_Clavicle, axF, shrug * amp); twist(BN.R_Clavicle, axF, -shrug * amp); }
+    arm('L', side.L.map(function (v) { return v * amp; }));
+    arm('R', side.R.map(function (v) { return v * amp; }));
+  }
+
   /* ---------- per frame ---------- */
   var blinkT = 2, blinkV = 0;
   function frame() {
@@ -182,9 +243,10 @@
         jawMesh.morphTargetInfluences[blinkIdx] = blinkV > 0 ? 1 - Math.abs(blinkV - 0.5) * 2 : 0;
       }
       var amp = reduce ? 0.3 : 1;
-      /* nod while talking, a slow look around otherwise, a bigger nod when a new tip starts */
-      twist(head, vX, ((talk ? Math.sin(t * 3.1) * 0.06 : Math.sin(t * 0.9) * 0.02) + nod * 0.22) * amp);
-      twist(head, vY, Math.sin(t * 0.55) * 0.12 * amp);
+      body(talk, dt);
+      /* nod while talking, a slow look around otherwise, a bigger nod on each gesture and new tip */
+      twist(head, axL, ((talk ? Math.sin(t * 3.1) * 0.05 : Math.sin(t * 0.9) * 0.02) + nod * 0.2) * amp);
+      twist(head, axU, (Math.sin(t * 0.55) * 0.1 - 0.12) * amp);   /* glance a bit toward the camera */
       root.position.y = bounce * 0.06;
       root.rotation.y = rootRotY + spin;
     }
@@ -192,6 +254,7 @@
     r.render(sc, cam);
   }
   var hold = false;
+  B.poseTest = function (k) { forced = k || null; };   /* testing: hold one gesture at full strength */
   B.blinkNow = function (h) { blinkV = 1; blinkT = 3; hold = !!h; };   /* handy for testing: blinkNow(true) holds the eyes shut */
   document.addEventListener('dn:step', function () { if (!reduce) { hop = 1; nod = 1; } });
   fig.addEventListener('click', function () { if (!reduce) { hop = 1; spin = Math.PI * 2; } });

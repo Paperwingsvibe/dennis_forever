@@ -407,10 +407,10 @@ body.budon .avsel{display:inline-block;max-width:90px}
 .bud.bud3d-ready .bud3dc{display:block}
 .bud.bud3d-ready .budx{top:8px;right:14px}
 body.stfull .bud.bud3d-ready .budf{width:210px}body.stfull .bud3dc{height:262px}
-.bud.bud3d-tall .budf{width:190px}.bud.bud3d-tall .bud3dc{height:270px}
+.bud.bud3d-tall .budf{width:225px}.bud.bud3d-tall .bud3dc{height:270px}
 .bud.bud3d-tall .bud3dc canvas{-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 99%);mask-image:linear-gradient(to bottom,#000 72%,transparent 99%)}
 .bud.bud3d-tall .bud3dc::after{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:26px;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 70%);z-index:-1}
 .bud.bud3d-tall .bud3dc{position:relative}
 .bud.bud3d-tall .budx{top:24px;right:20px}
-body.stfull .bud.bud3d-tall .budf{width:250px}body.stfull .bud.bud3d-tall .bud3dc{height:350px}
-@media(max-width:760px){.bud.bud3d-ready .budf{width:92px}.bud.bud3d-tall .budf{width:104px}.bud.bud3d-tall .bud3dc{height:150px}.bud3dc{height:118px}.bud.bud3d-ready .budx{top:2px;right:2px}}
+body.stfull .bud.bud3d-tall .budf{width:290px}body.stfull .bud.bud3d-tall .bud3dc{height:350px}
+@media(max-width:760px){.bud.bud3d-ready .budf{width:92px}.bud.bud3d-tall .budf{width:120px}.bud.bud3d-tall .bud3dc{height:150px}.bud3dc{height:118px}.bud.bud3d-ready .budx{top:2px;right:2px}}
