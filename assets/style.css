@@ -311,3 +311,11 @@ body.stfull .bl,body.stfull .toc,body.stfull .dennis{visibility:hidden}
 .bfroles li{margin-bottom:4px}
 .bfcons{margin:14px 0 0;color:#a9bfcf;font-size:.9rem}.bfcons b{color:#ffd36a}
 @media(max-width:860px){.bfg{grid-template-columns:1fr}.bfroles{grid-template-columns:1fr 1fr}.bfw dt{white-space:normal}.bfh{flex-direction:column}}
+
+/* loot: notable drops and the Barrow brooch shard */
+.lw{display:flex;flex-direction:column;min-width:0}
+.ln{font-size:.68rem;line-height:1.2;color:#8fa6b8;font-weight:600}
+.lr.nb{background:linear-gradient(90deg,rgba(201,162,39,.12),transparent 70%);border-left:2px solid #c9a227;margin-left:-8px;padding:3px 0 3px 6px;border-radius:0 4px 4px 0}
+.lr.nb .ln{color:#ffd36a}
+.lr.shard{opacity:.55;border-top:1px dashed #22384c;margin-top:4px;padding-top:4px}
+.lr.shard .lt{color:#9aa8b5;font-weight:500}

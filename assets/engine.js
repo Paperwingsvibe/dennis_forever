@@ -36,7 +36,7 @@
     var yb = D.bosses[cur] && D.bosses[cur].yt, ID = function (u) { var m = u && u.match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{11})/); return m && m[1]; };
     var gl = [];
     if (yb && ID(yb[0])) gl.push([yb[0], /shorts\//.test(yb[0]) ? 'Quick' : 'Guide']);
-    if (yb && ID(yb[2])) gl.push([yb[2], /4BrHsKipUDY|rjgiGq1GTy8/.test(yb[2]) ? 'Full raid' : 'Full']);
+    if (yb && ID(yb[2])) gl.push([yb[2], /4BrHsKipUDY|rjgiGq1GTy8|Dhim15Tv2p4/.test(yb[2]) ? 'Full raid' : 'Full']);
     var th = function (u) { return '<img src="https://i.ytimg.com/vi/' + ID(u) + '/mqdefault.jpg" alt="" loading="lazy" decoding="async">'; };
     var kl = window.KILLS && window.KILLS[cur];
     var kill = ID(kl) ? '<button type="button" class="killv" id="killv" data-u="' + kl + '" aria-label="Play our DENNIS kill video">' + th(kl) + '<span class="kt"><b>\u25b6 Our kill</b><small>DENNIS</small></span></button>' : '';
@@ -48,8 +48,9 @@
   function lootHTML(b) {
     if (!b.loot || !b.loot.length) return '';
     return '<h2 style="margin-top:8px">Loot</h2><div class="loot">' + b.loot.map(function (i) {
-      return '<div class="lr"><a class="lt" href="' + (i[1] ? 'https://www.wowhead.com/forever/item=' + i[1] : 'https://www.wowhead.com/forever/search?q=' + encodeURIComponent(i[0])) + '" target="_blank" rel="noopener"' + (i[1] ? ' data-wowhead="item=' + i[1] + '&amp;domain=forever"' : '') + '>' + i[0] + '</a><span class="ls">' + i[2] + (i[3] > 65 ? ' · ilvl ' + i[3] : '') + '</span></div>';
-    }).join('') + '</div><p class="sm" style="margin:4px 0 0">Drops still being discovered.</p>';
+      var shard = /^Corrupted .*Shard$/.test(i[0]), nb = i[4] && !shard;
+      return '<div class="lr' + (nb ? ' nb' : '') + (shard ? ' shard' : '') + '"><span class="lw"><a class="lt" href="' + (i[1] ? 'https://www.wowhead.com/forever/item=' + i[1] : 'https://www.wowhead.com/forever/search?q=' + encodeURIComponent(i[0])) + '" target="_blank" rel="noopener"' + (i[1] ? ' data-wowhead="item=' + i[1] + '&amp;domain=forever"' : '') + '>' + i[0] + '</a>' + (i[4] ? '<small class="ln">' + (nb ? '\u2605 ' : '') + i[4] + '</small>' : '') + '</span><span class="ls">' + (shard ? '' : i[2] + (i[3] > 65 ? (i[2] ? ' · ' : '') + 'ilvl ' + i[3] : '')) + '</span></div>';
+    }).join('') + '</div><p class="sm" style="margin:4px 0 0">\u2605 notable drops first. Item levels include the Dec 14 loot buff. Drops still being discovered.</p>';
   }
   function consHTML(b) {
     if (!b.cons || !b.cons.length) return '';
