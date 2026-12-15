@@ -70,18 +70,19 @@
       '<g class="bhd">' +
         '<circle cx="25" cy="61" r="7" fill="#f6cba1" stroke="#3a2418" stroke-width="1.8"/><circle cx="95" cy="61" r="7" fill="#f6cba1" stroke="#3a2418" stroke-width="1.8"/>' +
         '<ellipse cx="60" cy="58" rx="34" ry="33" fill="#f6cba1" stroke="#3a2418" stroke-width="2.2"/>' +
-        '<path d="M27 47 Q29 23 47 20 L42 7 L55 17 L60 2 L66 17 L79 7 L74 21 Q93 25 93 47 Q85 34 73 32 Q61 39 47 32 Q35 36 27 47Z" fill="#ff8a1e" stroke="#7a3a00" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M27 47 Q29 23 47 20 L42 7 L55 17 L60 2 L66 17 L79 7 L74 21 Q93 25 93 47 Q85 34 73 32 Q61 39 47 32 Q35 36 27 47Z" fill="#6b4428" stroke="#2e1b10" stroke-width="2" stroke-linejoin="round"/>' +
         '<path d="M24 60 Q23 16 60 14 Q97 16 96 60" stroke="#1d2a36" stroke-width="5.5" fill="none"/>' +
         '<rect x="15" y="50" width="13" height="21" rx="5" fill="#1d2a36"/><rect x="92" y="50" width="13" height="21" rx="5" fill="#1d2a36"/>' +
         '<circle class="bled" cx="21.5" cy="60.5" r="2.6" fill="#5ee0c8"/><circle class="bled" cx="98.5" cy="60.5" r="2.6" fill="#5ee0c8"/>' +
         '<path d="M22 70 Q25 85 42 83" stroke="#1d2a36" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="44.5" cy="82.5" r="4.2" fill="#33475a" stroke="#1d2a36" stroke-width="1.2"/>' +
         '<ellipse cx="38" cy="73" rx="6" ry="3.5" fill="#ff8f8f" opacity=".5"/><ellipse cx="82" cy="73" rx="6" ry="3.5" fill="#ff8f8f" opacity=".5"/>' +
-        '<g fill="#c47a48"><circle cx="40" cy="68" r="1.2"/><circle cx="44" cy="71" r="1.2"/><circle cx="36" cy="72" r="1.1"/><circle cx="80" cy="68" r="1.2"/><circle cx="76" cy="71" r="1.2"/><circle cx="84" cy="72" r="1.1"/></g>' +
+        '<path d="M27 58 Q26 92 60 101 Q94 92 93 58 Q90 70 82 73 Q71 69 60 71 Q49 69 38 73 Q30 70 27 58Z" fill="#5b3a24" stroke="#2e1b10" stroke-width="1.8" stroke-linejoin="round"/><path d="M36 84 l3 4 M44 90 l2 4 M76 90 l-2 4 M84 84 l-3 4 M60 96 v4" stroke="#3d2616" stroke-width="1.6" stroke-linecap="round"/>' +
         '<g class="beye"><ellipse cx="47" cy="54" rx="11" ry="12.5" fill="#fff" stroke="#3a2418" stroke-width="2"/><ellipse cx="73" cy="54" rx="11" ry="12.5" fill="#fff" stroke="#3a2418" stroke-width="2"/>' +
           '<g class="bpp"><circle cx="48" cy="56" r="5" fill="#161616"/><circle cx="72" cy="56" r="5" fill="#161616"/><circle cx="49.7" cy="54" r="1.7" fill="#fff"/><circle cx="73.7" cy="54" r="1.7" fill="#fff"/></g></g>' +
-        '<g class="bbr"><path class="bbl" d="M35 38 Q45 31 56 38" stroke="#b34d00" stroke-width="4.2" fill="none" stroke-linecap="round"/><path class="bbrr" d="M64 38 Q75 31 85 38" stroke="#b34d00" stroke-width="4.2" fill="none" stroke-linecap="round"/></g>' +
+        '<g class="bbr"><path class="bbl" d="M35 38 Q45 31 56 38" stroke="#3b2414" stroke-width="4.4" fill="none" stroke-linecap="round"/><path class="bbrr" d="M64 38 Q75 31 85 38" stroke="#3b2414" stroke-width="4.4" fill="none" stroke-linecap="round"/></g>' +
         '<path d="M60 60 q5 6 -1 8.5" stroke="#c98a60" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
         '<g class="bmo"><path d="M47 75 Q60 93 73 75 Z" fill="#5a1620" stroke="#3a2418" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="60" cy="84.5" rx="5" ry="2.4" fill="#ff6b7a"/><rect x="51.5" y="75" width="6.5" height="5.5" rx="1" fill="#fff"/><rect x="62" y="75" width="6.5" height="5.5" rx="1" fill="#fff"/></g>' +
+        '<path d="M44 74 Q52 67 60 71 Q68 67 76 74 Q68 76.5 60 74 Q52 76.5 44 74Z" fill="#5b3a24" stroke="#2e1b10" stroke-width="1.6" stroke-linejoin="round"/>' +
       '</g>' +
     '</g></svg>';
 
@@ -94,7 +95,7 @@
 
   var ctl = stage.querySelector('.stctl'), btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'stb budb'; btn.id = 'budBtn'; btn.title = 'Raid buddy on or off';
-  btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="6" fill="#f6cba1"/><path d="M3 7 Q4 2 8 2 Q12 2 13 7 Q11 4.5 8 5 Q5 4.5 3 7Z" fill="#ff8a1e"/><circle cx="6" cy="8.6" r="1.2" fill="#111"/><circle cx="10" cy="8.6" r="1.2" fill="#111"/><path d="M5.5 11.4 Q8 13.6 10.5 11.4" stroke="#111" stroke-width="1.2" fill="none"/></svg>Buddy';
+  btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="6" fill="#f6cba1"/><path d="M3 7 Q4 2 8 2 Q12 2 13 7 Q11 4.5 8 5 Q5 4.5 3 7Z" fill="#6b4428"/><circle cx="6" cy="8.6" r="1.2" fill="#111"/><circle cx="10" cy="8.6" r="1.2" fill="#111"/><path d="M5.5 11.4 Q8 13.6 10.5 11.4" stroke="#111" stroke-width="1.2" fill="none"/></svg>Buddy';
   ctl.insertBefore(btn, ctl.querySelector('#fsBtn'));
   document.body.classList.add('hasbud');
 

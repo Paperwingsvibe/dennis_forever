@@ -321,7 +321,7 @@ body.stfull .bl,body.stfull .toc,body.stfull .dennis{visibility:hidden}
 .lr.shard .lt{color:#9aa8b5;font-weight:500}
 
 /* ---------- Skeeter, the raid buddy (Barrow stages) ---------- */
-.budb{display:inline-flex}.budb[aria-pressed="true"]{border-color:#ffb35a;background:rgba(255,138,30,.16)}
+.budb{display:inline-flex}.budb[aria-pressed="true"]{border-color:#c79a6a;background:rgba(160,110,60,.2)}
 body.budon #stepText{display:none}
 .bud{position:absolute;left:6px;right:150px;bottom:4px;z-index:5;display:flex;align-items:flex-end;gap:2px;pointer-events:none}
 .bud[hidden]{display:none}
