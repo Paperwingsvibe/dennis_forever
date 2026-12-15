@@ -321,11 +321,12 @@ body.stfull .bl,body.stfull .toc,body.stfull .dennis{visibility:hidden}
 .lr.shard .lt{color:#9aa8b5;font-weight:500}
 
 /* ---------- 3D stage (test: khalith.html?stage=3d) ---------- */
-.s3d{position:absolute;inset:0;overflow:hidden;z-index:0;background:#060507}
-.s3dcss,.s3dgl{position:absolute;left:0;top:0}
-.s3dgl{width:100%!important;height:100%!important;z-index:1}
-.s3dvig{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 55%,rgba(0,0,0,.7) 100%)}
-.s3dlab{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.s3d{position:absolute;inset:0;overflow:hidden;z-index:0;background:#0d0709}
+.s3denv,.s3dcss,.s3dgl{position:absolute;left:0;top:0}
+.s3denv,.s3dgl{width:100%!important;height:100%!important}
+.s3denv{z-index:0}.s3dcss{z-index:1}.s3dgl{z-index:2}
+.s3dvig{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(8,3,6,.62) 100%)}
+.s3dlab{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 .s3dlab>div{position:absolute;left:0;top:0;white-space:nowrap;font:800 13px/1.15 "Source Sans 3",sans-serif;will-change:transform;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 2px 5px rgba(0,0,0,.85)}
 .s3dlab .b{background:#fff;color:#111;border:2px solid #888;border-radius:999px;padding:1px 9px 2px;text-shadow:none;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.55)}
 .s3dlab .cb{width:120px;height:9px;background:#10161e;border:1px solid #000;border-radius:2px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.6)}
