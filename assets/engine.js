@@ -555,8 +555,8 @@
         if (t0 === null) t0 = ts;
         var t = Math.min(1, (ts - t0) / DUR), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         bs.x = f0[0] + (bs.tx - f0[0]) * e; bs.y = f0[1] + (bs.ty - f0[1]) * e;
-        units.forEach(function (u, i) { u.x = fu[i][0] + (u.tx - fu[i][0]) * e; u.y = fu[i][1] + (u.ty - fu[i][1]) * e; });
-        for (var id in mobs) { var m = mobs[id]; m.x = fm[id][0] + (m.tx - fm[id][0]) * e; m.y = fm[id][1] + (m.ty - fm[id][1]) * e; }
+        units.forEach(function (u, i) { if (u.hold) return; u.x = fu[i][0] + (u.tx - fu[i][0]) * e; u.y = fu[i][1] + (u.ty - fu[i][1]) * e; });   /* hold: the Khalith chase is moving them */
+        for (var id in mobs) { var m = mobs[id]; if (m.hold) continue; m.x = fm[id][0] + (m.tx - fm[id][0]) * e; m.y = fm[id][1] + (m.ty - fm[id][1]) * e; }
         draw(); if (t < 1) raf = requestAnimationFrame(f);
       }
       raf = requestAnimationFrame(f);
@@ -901,9 +901,9 @@
         var k = mp('khalith'); pulseRing(k.x, k.y, 6, 30, '#7ecbff', 'rgba(126,203,255,.25)', 900);
         rise(tx(k.x, k.y - 26, 'Slowed', '#9fd8ff'), 1900); sayRole('melee', 'Slow is on her!', 200);
       },
-      fixate: function () { khalithKite({ lap: 8200 }); },
-      fixate2: function () { khalithKite({ lap: 8200, switchAt: 5200 }); },
-      caught: function () { khalithKite({ lap: 8200, slowDrop: 2600 }); },
+      fixate: function (m) { khalithKite({ lap: 8200, cont: m === 'cont' }); },
+      fixate2: function (m) { khalithKite({ lap: 8200, switchAt: 5200, cont: m === 'cont' }); },
+      caught: function (m) { khalithKite({ lap: 8200, slowDrop: 2600, cont: m === 'cont' }); },
       together: function () {
         var k = mp('khalith');
         [0, 900].forEach(function (d) { later(function () { pulseRing(bs.x, bs.y, 10, 60, '#ffd36a', 'none', 900); pulseRing(k.x, k.y, 8, 40, '#ffd36a', 'none', 900); }, d); });
@@ -1090,10 +1090,14 @@
     }
     /* Fixate: the runner circles Arrax through the melee; slowed Khalith chases on a dashed tether.
        o.switchAt: Fixate ends and jumps to someone new. o.slowDrop: the slow falls off and she catches the runner. */
+    /* kiteU: whoever Khalith is chasing right now. Steps marked keepFix carry the chase on (o.cont: no new cast) */
+    var kiteU = null;
+    function homeOf(q) { var a = q.a * Math.PI / 180; return [bs.tx + Math.cos(a) * q.r, bs.ty + Math.sin(a) * q.r]; }
     function khalithKite(o) {
       var k = mobs.khalith; if (!k || !k.vis) return;
       var R = 70, w = 2 * Math.PI / (o.lap || 8200), on = true, last = null, t = 0, caught = false, sw = false, dropped = false, walkers = [];
-      var u = units.filter(function (q) { return q.fixated; })[0] || tgt(), hx = u.x, hy = u.y, ang = Math.atan2(u.y - bs.y, u.x - bs.x), inside = false;
+      var u = (o.cont && kiteU) || units.filter(function (q) { return q.fixated; })[0] || tgt(), hx = u.x, hy = u.y, ang = Math.atan2(u.y - bs.y, u.x - bs.x), inside = false;
+      kiteU = u;
       var fxg = mk('g', {}, FX), teth = mk('line', { stroke: '#f08a3c', 'stroke-width': 3, 'stroke-dasharray': '7 5', 'stroke-linecap': 'round' }, fxg);
       var tgtR = mk('circle', { r: 18, fill: 'none', stroke: '#f08a3c', 'stroke-width': 2.5 }, fxg);
       var reach = mk('circle', { r: 24, fill: 'rgba(240,138,60,.10)', stroke: '#f08a3c', 'stroke-width': 1.5, 'stroke-dasharray': '3 4' }, fxg), gapShown = false, LAG = .82;
@@ -1101,18 +1105,18 @@
       var path = mk('circle', { cx: bs.x, cy: bs.y, r: R, fill: 'none', stroke: '#f08a3c', 'stroke-width': 1.5, 'stroke-dasharray': '3 6', opacity: .55 }, fxg);
       var arw = mk('path', { d: 'M-6,-6 L6,0 L-6,6', fill: 'none', stroke: '#f08a3c', 'stroke-width': 2.5 }, fxg);
       fxg.style.opacity = 0;
-      stoppers.push(function () { on = false; });
-      castBar('FIXATE', '#f08a3c', 1000, k.x, k.y);
-      later(function () { fxg.style.opacity = 1; say(u, 'Fixated! Circling Arrax'); frame0(); }, 1000);
+      stoppers.push(function () { on = false; u.hold = false; k.hold = false; walkers.forEach(function (q) { q.u.hold = false; }); });
+      if (o.cont) { fxg.style.opacity = 1; frame0(); }
+      else { castBar('FIXATE', '#f08a3c', 1000, k.x, k.y); later(function () { fxg.style.opacity = 1; say(u, 'Fixated! Circling Arrax'); frame0(); }, 1000); }
       if (o.switchAt) later(function () { castBar('FIXATE', '#f08a3c', 1000, k.x, k.y); rise(tx(k.x, k.y - 66, '20s up: recast at once', '#ffc58f'), 2000); }, o.switchAt);
       if (o.switchAt) later(function () {
         var cand = units.filter(function (q) { return q !== u && q.k !== 'tank' && q.k !== 'melee' && Math.hypot(q.x - k.x, q.y - k.y) > 90; });
         var nu = cand[Math.floor(Math.random() * cand.length)] || tgt();
-        walkers.push({ u: u, x: hx, y: hy }); say(u, 'Off me, back to my spot');
-        u = nu; hx = u.x; hy = u.y; ang = Math.atan2(u.y - bs.y, u.x - bs.x); inside = false; sw = true; say(u, 'Fixated! My turn to circle');
+        var hm = homeOf(u); walkers.push({ u: u, x: hm[0], y: hm[1] }); say(u, 'Off me, back to my spot');
+        u = nu; kiteU = nu; u.hold = true; hx = u.x; hy = u.y; ang = Math.atan2(u.y - bs.y, u.x - bs.x); inside = false; sw = true; say(u, 'Fixated! My turn to circle');
       }, o.switchAt + 1000);
       if (o.slowDrop) later(function () { dropped = true; rise(tx(k.x, k.y - 30, 'SLOW DROPPED!', '#ff5a5a'), 2000); say(u, 'She is fast! Slow her!'); }, o.slowDrop);
-      function frame0() { requestAnimationFrame(frame); }
+      function frame0() { u.hold = true; k.hold = true; requestAnimationFrame(frame); }
       function frame(ts) {
         if (!on) { if (fxg.parentNode) fxg.parentNode.removeChild(fxg); return; }
         if (last === null) last = ts; var dt = Math.min(48, ts - last); last = ts; t += dt;
@@ -1123,7 +1127,7 @@
           else { inside = true; ang += w * dt; u.x = bs.x + Math.cos(ang) * R; u.y = bs.y + Math.sin(ang) * R; }
           u.tx = u.x; u.ty = u.y;
         }
-        walkers = walkers.filter(function (q) { var dx = q.x - q.u.x, dy = q.y - q.u.y, dd = Math.hypot(dx, dy); if (dd < 2) { q.u.x = q.x; q.u.y = q.y; q.u.tx = q.x; q.u.ty = q.y; return false; } var s = Math.min(dd, .07 * dt); q.u.x += dx / dd * s; q.u.y += dy / dd * s; q.u.tx = q.u.x; q.u.ty = q.u.y; return true; });
+        walkers = walkers.filter(function (q) { var dx = q.x - q.u.x, dy = q.y - q.u.y, dd = Math.hypot(dx, dy); q.u.hold = true; if (dd < 2) { q.u.x = q.x; q.u.y = q.y; q.u.tx = q.x; q.u.ty = q.y; q.u.hold = false; return false; } var s = Math.min(dd, .07 * dt); q.u.x += dx / dd * s; q.u.y += dy / dd * s; q.u.tx = q.u.x; q.u.ty = q.u.y; return true; });
         /* slowed, she trails about 9 yards behind on the inside of the loop: always just out of reach */
         if (!caught && !dropped) {
           var ta = (inside ? ang : Math.atan2(u.y - bs.y, u.x - bs.x)) - LAG, px = bs.x + Math.cos(ta) * (R - 6), py = bs.y + Math.sin(ta) * (R - 6);
@@ -1438,6 +1442,7 @@
         if (b.group && u.k !== 'tank') { var gp = gpos(u); aa = gp[0]; r = gp[1]; if (b.gabs) { ox = BX; oy = BY; } }
         var a = (aa + (MPz ? face : 0)) * Math.PI / 180;
         u.tx = ox + Math.cos(a) * r; u.ty = oy + Math.sin(a) * r; u.l.style.opacity = st.lines ? .8 : 0;
+        if (st.keepFix && u === kiteU) { u.tx = u.x; u.ty = u.y; }
       });
       if (MPz) { arrange(); tankFade(); }
       showGroups();
@@ -1450,7 +1455,7 @@
       });
       for (var id in mobs) {
         var m = mobs[id], p = st.mobs && st.mobs[id];
-        if (p) { if (!m.vis) { m.x = p[0]; m.y = p[1]; (function (px, py, c) { later(function () { pulseRing(px, py, 6, 30, c, 'none', 700); }, 250); })(p[0], p[1], m.def.col); } m.tx = p[0]; m.ty = p[1]; m.vis = 1; } else m.vis = 0;
+        if (p) { if (!m.vis) { m.x = p[0]; m.y = p[1]; (function (px, py, c) { later(function () { pulseRing(px, py, 6, 30, c, 'none', 700); }, 250); })(p[0], p[1], m.def.col); } m.tx = p[0]; m.ty = p[1]; if (st.keepFix && id === 'khalith' && m.vis) { m.tx = m.x; m.ty = m.y; } m.vis = 1; } else m.vis = 0;
         m.g.style.opacity = m.vis;
       }
       var ps = st.pud === true ? (b.puddles || []) : (st.pud || []), pst = b.pudStyle || { fill: 'rgba(122,206,240,.4)', stroke: '#7acef0' };

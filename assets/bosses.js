@@ -151,12 +151,11 @@ window.BD = (function () {
     pudStyle: { fill: 'rgba(235,235,235,.10)', stroke: '#cfd8dc' },
     mobs: [{ id: 'khalith', e: '🕷️', col: '#f08a3c', size: 15 }],
     steps: [
-      { n: 'Set up', t: 'Tank holds Arrax in the middle, never moves it. Melee on its sides and back, ranged outside the loop. Keep Khalith slowed all fight.', mobs: { khalith: [430, 70] }, fx: [['slowK', 600], ['pierce', 2600]], active: ['pierce'] },
-      { n: 'Fixate', dur: 15000, t: 'Khalith chases one player for 20s. They loop Arrax through the melee, Khalith slowed behind. Melee cleave both on every pass.', mobs: { khalith: [430, 70] }, fx: [['fixate', 0]], active: ['fixate'] },
-      { n: 'Next fixate', dur: 15000, t: 'At 20s she recasts on someone new at once. Don\'t stand next to her when it ends. New runner loops; the old one walks back.', mobs: { khalith: [430, 70] }, fx: [['fixate2', 0]], active: ['fixate'] },
-      { n: 'Blight', t: 'Ruinous Blight: raid damage plus a 15s poison, about 8 a kill. Cure it fast. Dreadful Pierce hits the tank every 15 to 17s.', mobs: { khalith: [420, 64] }, fx: [['blight', 0], ['pierce', 5600]], active: ['blight', 'pierce'] },
-      { n: 'Caught', dur: 15000, t: 'Slow drops, she catches the runner: Coiled Gallows (3s) cocoons them. Everyone breaks them out. The web stays: walk around it.', mobs: { khalith: [430, 70] }, fx: [['caught', 0]], active: ['webs', 'fixate'] },
-      { n: 'Together', prog: ['Both spiders', 6], t: 'They share all damage. If one dies first, the other enrages, and Arrax berserks at 5 minutes. Bring both down together.', mobs: { khalith: [368, 96] }, fx: [['together', 0]], active: ['together'] }
+      { n: 'Set up', dur: 15000, t: 'Tank holds Arrax in the middle. All fight, Khalith fixates one player: they loop Arrax through the melee with her slowed behind, so melee cleave both.', mobs: { khalith: [430, 70] }, fx: [['slowK', 600], ['fixate', 1400], ['pierce', 2600]], active: ['fixate', 'pierce'] },
+      { n: 'Next fixate', dur: 15000, keepFix: 1, t: 'At 20s she recasts on someone new at once. Don\'t stand next to her when it ends. New runner loops; the old one walks back.', mobs: { khalith: [430, 70] }, fx: [['fixate2', -950, 'cont']], active: ['fixate'] },
+      { n: 'Blight', dur: 13000, keepFix: 1, t: 'Ruinous Blight: raid damage plus a 15s poison, about 8 a kill. Cure it fast. Dreadful Pierce hits the tank every 15 to 17s.', mobs: { khalith: [420, 64] }, fx: [['fixate', -950, 'cont'], ['blight', 0], ['pierce', 5600]], active: ['blight', 'pierce'] },
+      { n: 'Caught', dur: 15000, keepFix: 1, t: 'Slow drops, she catches the runner: Coiled Gallows (3s) cocoons them. Everyone breaks them out. The web stays: walk around it.', mobs: { khalith: [430, 70] }, fx: [['caught', -950, 'cont']], active: ['webs', 'fixate'] },
+      { n: 'Together', keepFix: 1, prog: ['Both spiders', 6], t: 'They share all damage. If one dies first, the other enrages, and Arrax berserks at 5 minutes. Bring both down together.', mobs: { khalith: [368, 96] }, fx: [['fixate', -950, 'cont'], ['together', 0]], active: ['together'] }
     ]
   };
 

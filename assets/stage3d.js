@@ -172,12 +172,6 @@
       m.rotation.x = -Math.PI / 2; m.position.set(x, 1, z); sc.add(m); var age = 0;
       LIVE.push(function (dt) { age += dt; var q = age / life; if (q >= 1) { sc.remove(m); m.geometry.dispose(); m.material.dispose(); return false; } m.scale.setScalar(4 + r1 * q); m.material.opacity = 0.9 * (1 - q); return true; });
     }
-    /* a glowing bolt on a small arc from a to b */
-    function bolt(a, b, col, dur, size, onHit) {
-      var o = spr(dotT, col, size), tl = spr(dotT, col, size * 0.7, 0.5), age = 0, mid = new T.Vector3().addVectors(a, b).multiplyScalar(0.5); mid.y += 16 + Math.random() * 10;
-      function at(q, v) { var u2 = 1 - q; v.set(u2 * u2 * a.x + 2 * u2 * q * mid.x + q * q * b.x, u2 * u2 * a.y + 2 * u2 * q * mid.y + q * q * b.y, u2 * u2 * a.z + 2 * u2 * q * mid.z + q * q * b.z); }
-      LIVE.push(function (dt) { age += dt; var q = age / dur; if (q >= 1) { kill(o); kill(tl); if (onHit) onHit(); return false; } at(q, o.position); at(Math.max(0, q - 0.12), tl.position); return true; });
-    }
     function pawnOf(u) { for (var i = 0; i < pawns.length; i++) if (pawns[i].u === u) return pawns[i]; return null; }
     var V1 = new T.Vector3(), V2 = new T.Vector3();
 
@@ -202,31 +196,20 @@
       p.kick = big ? 7 : 2.5; p.kx = -V2.x; p.kz = -V2.z;
     }
 
-    /* raiders: melee jab at the nearest spider, ranged fire bolts at Arrax, healers send motes to the tank */
+    /* raiders: a small attack wiggle only (no projectiles): melee and ranged toward the nearest spider, healers toward the tank */
     function raiders(dt) {
       var tk = pawnOf(S.tank());
       pawns.forEach(function (p) {
-        if (p.jab) { p.jab.t += dt; if (p.jab.t > 0.32) p.jab = null; }
+        if (p.jab) { p.jab.t += dt; if (p.jab.t > p.jab.d) p.jab = null; }
         if (p.coc || p.u.k === 'tank' || !p.g.visible) return;
         p.next -= dt; if (p.next > 0 || p.spd > 12) return;
-        var me2 = p.g.position;
-        if (p.u.k === 'melee') {
-          var tg = arrax.g.position; if (khal.g.visible && khal.g.position.distanceTo(me2) < tg.distanceTo(me2)) tg = khal.g.position;
-          V1.copy(tg).sub(me2).setY(0); var dd = V1.length(); V1.normalize();
-          p.jab = { t: 0, x: V1.x, z: V1.z };
-          if (Math.random() < 0.6) { var sx = me2.x + V1.x * Math.min(dd, 14), sz = me2.z + V1.z * Math.min(dd, 14); setTimeout(function () { burst(sx, 15, sz, 0xfff4d0, 4, 40, 2.4, 0.3); }, 140); }
-          p.next = 0.9 + Math.random() * 0.6;
-        } else if (p.u.k === 'range') {
-          var cool = Math.random() < 0.5, c2 = cool ? 0x8fd8ff : 0xc49bff, A0 = new T.Vector3(me2.x, 28, me2.z), B0 = new T.Vector3(arrax.g.position.x, 20, arrax.g.position.z);
-          bolt(A0, B0, c2, 0.45, 6, function () { burst(B0.x, B0.y, B0.z, c2, 5, 45, 2.6, 0.3); });
-          p.next = 1.6 + Math.random() * 1.6;
-        } else if (p.u.k === 'heal' && tk) {
-          for (var i = 0; i < 3; i++) (function (i) { setTimeout(function () {
-            var A1 = new T.Vector3(p.g.position.x, 26, p.g.position.z), B1 = new T.Vector3(tk.g.position.x, 18, tk.g.position.z);
-            bolt(A1, B1, 0x7dff9a, 0.55, 4, i === 2 ? function () { burst(B1.x, B1.y, B1.z, 0x7dff9a, 4, 26, 2.2, 0.3); } : null);
-          }, i * 120); })(i);
-          p.next = 3.6 + Math.random() * 2.4;
-        }
+        var me2 = p.g.position, tg = arrax.g.position;
+        if (p.u.k === 'heal' && tk) tg = tk.g.position;
+        else if (khal.g.visible && khal.g.position.distanceTo(me2) < tg.distanceTo(me2)) tg = khal.g.position;
+        V1.copy(tg).sub(me2).setY(0).normalize();
+        var melee = p.u.k === 'melee';
+        p.jab = { t: 0, d: melee ? 0.32 : 0.4, a: melee ? 5 : 3, x: V1.x, z: V1.z };
+        p.next = melee ? 0.9 + Math.random() * 0.6 : p.u.k === 'range' ? 1.4 + Math.random() * 1.4 : 2.4 + Math.random() * 1.8;
       });
     }
 
@@ -520,7 +503,7 @@
         if (p.lx !== null) p.spd += (Math.hypot(w[0] - p.lx, w[1] - p.lz) / Math.max(dt, 1e-3) - p.spd) * Math.min(1, dt * 6);
         p.lx = w[0]; p.lz = w[1];
         p.kick = Math.max(0, p.kick - dt * 22);
-        var jb = p.jab ? Math.sin(Math.PI * Math.min(1, p.jab.t / 0.32)) * 5 : 0;
+        var jb = p.jab ? Math.sin(Math.PI * Math.min(1, p.jab.t / p.jab.d)) * p.jab.a : 0;
         p.g.position.set(w[0] + p.kx * p.kick + (p.jab ? p.jab.x * jb : 0), 0, w[1] + p.kz * p.kick + (p.jab ? p.jab.z * jb : 0));
         poisonTick(p, dt); cocTick(p, dt);
         p.g.visible = p.u.g.style.opacity !== '0';
