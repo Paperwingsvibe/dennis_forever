@@ -1,4 +1,4 @@
-/* Skeeter, the raid buddy: an original goofy helper who reads the bottom tips out loud on the Barrow Deeps stages.
+/* The raid buddy: an original goofy helper who reads the bottom tips out loud on the Barrow Deeps stages.
    Close him and the normal tip text comes back. The Buddy button in the stage controls brings him back. */
 (function () {
   var LINES = {
@@ -87,9 +87,9 @@
     '</g></svg>';
 
   var bud = document.createElement('div'); bud.className = 'bud'; bud.id = 'bud';
-  bud.innerHTML = '<div class="budf" role="button" tabindex="0" aria-label="Skeeter, raid buddy. Click him for a joke.">' + SVG +
-    '<button type="button" class="budx" aria-label="Close Skeeter and show the normal tips" title="Close Skeeter">×</button></div>' +
-    '<div class="bub" aria-live="polite"><b>Skeeter</b><p></p></div>';
+  bud.innerHTML = '<div class="budf" role="button" tabindex="0" aria-label="Raid buddy. Click him for a joke.">' + SVG +
+    '<button type="button" class="budx" aria-label="Close the raid buddy and show the normal tips" title="Close the raid buddy">×</button></div>' +
+    '<div class="bub" aria-live="polite"><p></p></div>';
   stage.appendChild(bud);
   var fig = bud.querySelector('.budf'), bub = bud.querySelector('.bub'), out = bub.querySelector('p'), xb = bud.querySelector('.budx');
 

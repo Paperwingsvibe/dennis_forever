@@ -320,7 +320,7 @@ body.stfull .bl,body.stfull .toc,body.stfull .dennis{visibility:hidden}
 .lr.shard{opacity:.55;border-top:1px dashed #22384c;margin-top:4px;padding-top:4px}
 .lr.shard .lt{color:#9aa8b5;font-weight:500}
 
-/* ---------- Skeeter, the raid buddy (Barrow stages) ---------- */
+/* ---------- raid buddy (Barrow stages) ---------- */
 .budb{display:inline-flex}.budb[aria-pressed="true"]{border-color:#c79a6a;background:rgba(160,110,60,.2)}
 body.budon #stepText{display:none}
 .bud{position:absolute;left:6px;right:150px;bottom:4px;z-index:5;display:flex;align-items:flex-end;gap:2px;pointer-events:none}
@@ -334,7 +334,7 @@ body.budon #stepText{display:none}
 .bub::before{content:"";position:absolute;left:-14px;bottom:12px;border:8px solid transparent;border-right:12px solid #0b0b0b}
 .bub::after{content:"";position:absolute;left:-8.5px;bottom:14.5px;border:5.5px solid transparent;border-right:8px solid #fffaf0}
 .bub b{display:block;font:800 .68rem/1 "Source Sans 3",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d26a00;margin:1px 0 3px}
-.bub p{margin:0;font:700 clamp(.84rem,1.15vw,1.02rem)/1.32 "Source Sans 3",sans-serif;min-height:2.6em;text-wrap:pretty}
+.bub p{margin:2px 0 0;font:700 clamp(.84rem,1.15vw,1.02rem)/1.32 "Source Sans 3",sans-serif;min-height:2.6em;text-wrap:pretty}
 .bub.pop{animation:bubPop .32s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bubPop{0%{transform:scale(.6) rotate(-4deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 /* parts */
