@@ -110,22 +110,44 @@
   function vstore(v) { try { if (v == null) return localStorage.getItem('dnBuddyVoice'); localStorage.setItem('dnBuddyVoice', v); } catch (e) { return null; } }
   var voiceOn = !!vbtn && vstore() === '1', voice = null, unlockedOK = false;
   /* pick the most natural English voice this device has: Premium / Enhanced / Natural first, never the novelty ones */
-  function pickVoice() {
-    var vs = (synth.getVoices() || []).filter(function (v) { return /^en[-_]/i.test(v.lang); }), best = null, bs = -1e9;
-    vs.forEach(function (v) {
-      var n = v.name, sc = 0;
-      if (/Premium/i.test(n)) sc += 70; else if (/Enhanced|Natural|Neural/i.test(n)) sc += 60;
-      if (/Online|Google/i.test(n) || v.localService === false) sc += 15;
-      if (/en[-_]US/i.test(v.lang)) sc += 12; else if (/en[-_](GB|AU|CA|IE)/i.test(v.lang)) sc += 6;
-      if (/Andrew|Guy|Brian|Christopher|Eric|Davis|Evan|Nathan|Aaron|Tom|Alex|Daniel|Arthur|Jamie|Reed|Rocko/i.test(n)) sc += 8;
-      if (/\bMale\b/i.test(n)) sc += 8;
-      if (/Microsoft (David|Mark|Zira|Hazel|George|Susan)\b(?!.*(Natural|Online))/i.test(n)) sc -= 30;   /* the old robotic Windows voices */
-      if (/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Grandma|Grandpa|Eddy|Flo|Sandy|Shelley/i.test(n)) sc -= 200;
-      if (sc > bs) { bs = sc; best = v; }
-    });
-    return best;
+  function score(v) {
+    var n = v.name, sc = 0;
+    if (/Premium/i.test(n)) sc += 70; else if (/Enhanced|Natural|Neural/i.test(n)) sc += 60;
+    if (/Online|Google/i.test(n) || v.localService === false) sc += 15;
+    if (/en[-_]US/i.test(v.lang)) sc += 12; else if (/en[-_](GB|AU|CA|IE)/i.test(v.lang)) sc += 6;
+    if (/Andrew|Guy|Brian|Christopher|Eric|Davis|Evan|Nathan|Aaron|Tom|Alex|Daniel|Arthur|Jamie|Reed|Rocko|Roger|Steffan/i.test(n)) sc += 8;
+    if (/\bMale\b/i.test(n)) sc += 8;
+    /* he has a beard: keep him off the voices that sound female */
+    if (/Female|Google US English|Zira|Aria|Jenny|Ava|Emma|Michelle|Sonia|Libby|Natasha|Samantha|Karen|Moira|Tessa|Victoria|Zoe|Allison|Susan|Hazel|Catherine|Serena|Martha|Fiona|Veena|Nicky|Joanna|Salli|Kimberly|Ivy|Kendra|Ana\b|Clara|Elizabeth/i.test(n)) sc -= 25;
+    if (/Microsoft (David|Mark|Zira|Hazel|George|Susan)\b(?!.*(Natural|Online))/i.test(n)) sc -= 30;   /* the old robotic Windows voices */
+    if (/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Grandma|Grandpa|Eddy|Flo|Sandy|Shelley/i.test(n)) sc -= 200;
+    return sc;
   }
-  if (vbtn) { voice = pickVoice(); if (synth.addEventListener) synth.addEventListener('voiceschanged', function () { voice = pickVoice(); }); }
+  function enVoices() { return (synth.getVoices() || []).filter(function (v) { return /^en[-_]/i.test(v.lang); }).sort(function (a, b) { return score(b) - score(a); }); }
+  function nstore(v) { try { if (v == null) return localStorage.getItem('dnBuddyVoiceName') || ''; localStorage.setItem('dnBuddyVoiceName', v); } catch (e) { return ''; } }
+  /* the voice you picked in the dropdown, or else the most natural English male voice this device has */
+  function pickVoice() {
+    var vs = enVoices(), want = nstore();
+    if (want) { var m = vs.filter(function (v) { return v.name === want; })[0]; if (m) return m; }
+    return vs[0] || null;
+  }
+  var vsel = null;
+  function shortName(n) { return n.replace(/^Microsoft\s+/i, '').replace(/\s+-\s+English.*$/i, '').replace(/\s*Online\s*\(Natural\)/i, ' (Natural)').replace(/^Google\s+/i, 'Google '); }
+  function fillSel() {
+    if (!vsel) return;
+    var vs = enVoices(), want = nstore();
+    vsel.innerHTML = '<option value="">Auto: ' + (vs[0] ? shortName(vs[0].name) : 'best voice') + '</option>' +
+      vs.map(function (v) { return '<option value="' + v.name.replace(/"/g, '&quot;') + '">' + shortName(v.name) + '</option>'; }).join('');
+    vsel.value = want && vs.some(function (v) { return v.name === want; }) ? want : '';
+  }
+  if (vbtn) {
+    vsel = document.createElement('select'); vsel.className = 'vsel'; vsel.title = 'Pick the buddy\'s voice'; vsel.setAttribute('aria-label', 'Buddy voice');
+    ctl.insertBefore(vsel, vbtn);
+    vsel.addEventListener('change', function () { nstore(vsel.value); voice = pickVoice(); vbtn.title = 'Mute the buddy (' + (voice ? shortName(voice.name) : 'default voice') + ')'; speak(cur); });
+    voice = pickVoice(); fillSel();
+    var vch = function () { voice = pickVoice(); fillSel(); };
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', vch); else synth.onvoiceschanged = vch;
+  }
   function spoken(s) {
     return s.replace(/(\d+):00/g, '$1 minutes').replace(/\b[A-Z]{2,}(?:'[A-Z]+)?\b/g, function (w) { return w.toLowerCase(); });
   }
@@ -182,15 +204,16 @@
   xb.addEventListener('click', function (e) { e.stopPropagation(); setOn(false); btn.focus(); });
   btn.addEventListener('click', function () { setOn(!on); });
   function setVoice(v) {
-    voiceOn = v; vstore(v ? '1' : '0'); vbtn.setAttribute('aria-pressed', v ? 'true' : 'false');
-    vbtn.title = v ? 'Mute the buddy' : 'Buddy reads the tips out loud';
+    voiceOn = v; vstore(v ? '1' : '0'); vbtn.setAttribute('aria-pressed', v ? 'true' : 'false'); document.body.classList.toggle('budvo', v);
+    if (v) { voice = pickVoice() || voice; fillSel(); }
+    vbtn.title = v ? 'Mute the buddy (' + (voice ? shortName(voice.name) : 'default voice') + ')' : 'Buddy reads the tips out loud';
     if (v) {
       speak(out.textContent && cur ? cur : (window.DN_STEP ? (L[window.DN_STEP.k] || '') : ''));
       clearTimeout(startT); startT = setTimeout(function () { if (voiceOn && !unlockedOK) hint(); }, 3000);
     } else hush();
   }
   if (vbtn) {
-    vbtn.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
+    vbtn.setAttribute('aria-pressed', voiceOn ? 'true' : 'false'); document.body.classList.toggle('budvo', voiceOn);
     vbtn.addEventListener('click', function () { setVoice(!voiceOn); });
     window.addEventListener('pagehide', hush);
     /* browsers block speech until the first tap; once you touch the page he catches up on the current tip */

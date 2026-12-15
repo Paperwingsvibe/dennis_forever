@@ -324,6 +324,10 @@ body.stfull .bl,body.stfull .toc,body.stfull .dennis{visibility:hidden}
 .budb{display:inline-flex}.budb[aria-pressed="true"]{border-color:#c79a6a;background:rgba(160,110,60,.2)}
 body.budon #stepText{display:none}
 .vob{display:none;padding:0;width:34px}body.budon .vob{display:inline-flex}
+.vsel{display:none;height:32px;max-width:170px;padding:0 6px;border:1px solid #5b86b3;border-radius:7px;background:rgba(6,12,18,.88);color:#d7ecf8;font:700 .74rem "Source Sans 3",sans-serif;cursor:pointer}
+.vsel:hover{border-color:#9fd8e8}.vsel option{background:#0b1620;color:#e8f2f8}
+body.budon.budvo .vsel{display:inline-block}
+@media(max-width:760px){body.budon.budvo .vsel{display:none}}
 .vob .vw{display:none}.vob[aria-pressed="true"] .vw{display:inline}.vob[aria-pressed="true"] .vx{display:none}
 .vob[aria-pressed="true"]{border-color:#6bd08a;background:rgba(107,208,138,.16);color:#c9f2d2}
 .bud{position:absolute;left:6px;right:8px;bottom:4px;z-index:5;display:flex;align-items:flex-end;gap:2px;pointer-events:none}
