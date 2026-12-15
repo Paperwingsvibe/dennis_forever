@@ -109,28 +109,45 @@
   var tmr = 0, quipT = 0, cur = '', on = store() !== '0', timers = [], typing = false, speaking = false;
   function vstore(v) { try { if (v == null) return localStorage.getItem('dnBuddyVoice'); localStorage.setItem('dnBuddyVoice', v); } catch (e) { return null; } }
   var voiceOn = !!vbtn && vstore() === '1', voice = null, unlockedOK = false;
+  /* pick the most natural English voice this device has: Premium / Enhanced / Natural first, never the novelty ones */
   function pickVoice() {
-    var vs = synth.getVoices() || [], en = vs.filter(function (v) { return /^en[-_]/i.test(v.lang); });
-    var pref = [/Andrew.*Natural|Guy.*Natural|Brian.*Natural|Christopher.*Natural|Eric.*Natural|Davis.*Natural/i, /\bAaron\b|\bNathan\b|\bAlex\b|\bEvan\b/i, /Microsoft (David|Mark)/i, /Google US English/i, /Daniel|Arthur|Oliver/i];
-    for (var i = 0; i < pref.length; i++) { var m = en.filter(function (v) { return pref[i].test(v.name); })[0]; if (m) return m; }
-    return en.filter(function (v) { return /en[-_]US/i.test(v.lang); })[0] || en[0] || null;
+    var vs = (synth.getVoices() || []).filter(function (v) { return /^en[-_]/i.test(v.lang); }), best = null, bs = -1e9;
+    vs.forEach(function (v) {
+      var n = v.name, sc = 0;
+      if (/Premium/i.test(n)) sc += 70; else if (/Enhanced|Natural|Neural/i.test(n)) sc += 60;
+      if (/Online|Google/i.test(n) || v.localService === false) sc += 15;
+      if (/en[-_]US/i.test(v.lang)) sc += 12; else if (/en[-_](GB|AU|CA|IE)/i.test(v.lang)) sc += 6;
+      if (/Andrew|Guy|Brian|Christopher|Eric|Davis|Evan|Nathan|Aaron|Tom|Alex|Daniel|Arthur|Jamie|Reed|Rocko/i.test(n)) sc += 8;
+      if (/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Grandma|Grandpa|Eddy|Flo|Sandy|Shelley/i.test(n)) sc -= 200;
+      if (sc > bs) { bs = sc; best = v; }
+    });
+    return best;
   }
   if (vbtn) { voice = pickVoice(); if (synth.addEventListener) synth.addEventListener('voiceschanged', function () { voice = pickVoice(); }); }
   function spoken(s) {
     return s.replace(/(\d+):00/g, '$1 minutes').replace(/\b[A-Z]{2,}(?:'[A-Z]+)?\b/g, function (w) { return w.toLowerCase(); });
   }
   function hush() { if (synth) { try { synth.cancel(); } catch (e) {} } speaking = false; if (!typing) fig.classList.remove('talk'); }
+  var hinted = false, startT = 0;
+  function hint() {
+    if (hinted) return; hinted = true;
+    type("Can't hear me? Turn your volume up. On iPhone, flip the silent switch off.");
+    clearTimeout(quipT); quipT = setTimeout(function () { type(cur); }, 6000);
+  }
   function speak(s) {
     if (!voiceOn || !on || !synth || !s) return;
+    var busy = synth.speaking || synth.pending;
     hush();
-    var u = new SpeechSynthesisUtterance(spoken(s));
+    var u = new SpeechSynthesisUtterance(spoken(s)); window.__dnU = u;   /* keep a reference so the browser doesn't drop it mid-line */
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
-    u.rate = 1.06; u.pitch = 1.08;
+    u.rate = 1.04; u.pitch = 1;
     speaking = true; fig.classList.add('talk');
-    u.onstart = function () { speaking = true; fig.classList.add('talk'); };
-    u.onend = u.onerror = function () { speaking = false; if (!typing) fig.classList.remove('talk'); };
-    u.onstart = function () { speaking = true; unlockedOK = true; fig.classList.add('talk'); };
-    try { synth.resume(); synth.speak(u); } catch (e) { speaking = false; }
+    u.onend = function () { speaking = false; if (!typing) fig.classList.remove('talk'); };
+    u.onerror = function (e) { speaking = false; if (!typing) fig.classList.remove('talk'); if (e && e.error && !/interrupted|canceled/.test(e.error)) hint(); };
+    u.onstart = function () { speaking = true; unlockedOK = true; clearTimeout(startT); fig.classList.add('talk'); };
+    function go() { try { synth.resume(); synth.speak(u); } catch (e) { speaking = false; } }
+    /* speak right away when nothing is playing (phones need that for the first tap); after a cancel, wait a beat */
+    if (busy) setTimeout(go, 90); else go();
   }
   /* lets Play cycle wait for him to finish talking before the next step */
   window.DN_BUSY = function () { return !!(on && voiceOn && synth && (speaking || synth.speaking || synth.pending)); };
@@ -163,7 +180,10 @@
   function setVoice(v) {
     voiceOn = v; vstore(v ? '1' : '0'); vbtn.setAttribute('aria-pressed', v ? 'true' : 'false');
     vbtn.title = v ? 'Mute the buddy' : 'Buddy reads the tips out loud';
-    if (v) speak(out.textContent && cur ? cur : (window.DN_STEP ? (L[window.DN_STEP.k] || '') : '')); else hush();
+    if (v) {
+      speak(out.textContent && cur ? cur : (window.DN_STEP ? (L[window.DN_STEP.k] || '') : ''));
+      clearTimeout(startT); startT = setTimeout(function () { if (voiceOn && !unlockedOK) hint(); }, 3000);
+    } else hush();
   }
   if (vbtn) {
     vbtn.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
