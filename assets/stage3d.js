@@ -64,11 +64,44 @@
       function add(geo, mat, y) { var o = new T.Mesh(geo, mat); o.position.y = y; o.castShadow = true; g.add(o); return o; }
       add(new T.CylinderGeometry(8.5, 9.5, 3, 28), m, 1.5);
       var rimO = add(new T.TorusGeometry(9.2, 1.1, 8, 32), mg, 3); rimO.rotation.x = Math.PI / 2;
-      add(new T.CylinderGeometry(4.2, 7.2, 14, 22), m, 10);
+      var bd = add(new T.CylinderGeometry(4.2, 7.2, 14, 22), m, 10);
       var hd = add(SPH, m, 21.5); hd.scale.setScalar(5.4);
       var spr = new T.Sprite(new T.SpriteMaterial({ map: iconTex(u), depthWrite: false })); spr.scale.set(19, 19, 1); spr.position.y = 37; g.add(spr);
       sc.add(g);
-      return { u: u, g: g, spr: spr, col: col, trail: trail(col), lx: null, lz: null, mat: m, spd: 0, kick: 0, kx: 0, kz: 0, jab: null, next: 0.5 + Math.random() * 2, poison: 0, bub: 0, coc: null };
+      return { u: u, g: g, spr: spr, col: col, parts: [bd, hd], stand: null, trail: trail(col), lx: null, lz: null, mat: m, spd: 0, kick: 0, kx: 0, kz: 0, jab: null, next: 0.5 + Math.random() * 2, poison: 0, bub: 0, coc: null };
+    });
+
+    /* ---------- real characters (test): a guild member's armory render from Blizzard, standing on their spot ----------
+       The PNG is kept exactly as Blizzard serves it (assets/renders); only the area with the character is shown, by
+       texture coordinates. It turns to face the camera like a cut-out, and the role icon floats above it. */
+    var STANDTINT = 0xfff1e4, STAND = { tank: { src: 'assets/renders/shaysdead-main-raw.png?v=1', h: 60, glow: 0x8fbaff, who: 'Shaysdead' } };
+    var standDone = {};
+    pawns.forEach(function (p) {
+      var cfg = STAND[p.u.k]; if (!cfg || standDone[p.u.k]) return; standDone[p.u.k] = 1;
+      var im = new Image();
+      im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        var cx2 = cv.getContext('2d'); cx2.drawImage(im, 0, 0);
+        var px = cx2.getImageData(0, 0, w, h).data, x0 = w, x1 = 0, y0 = h, y1 = 0;
+        for (var yy = 0; yy < h; yy += 2) for (var xx = 0; xx < w; xx += 2) if (px[(yy * w + xx) * 4 + 3] > 8) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+        x0 = Math.max(0, x0 - 4); y0 = Math.max(0, y0 - 4); x1 = Math.min(w, x1 + 4); y1 = Math.min(h, y1 + 4);
+        var tex = new T.CanvasTexture(im); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+        tex.repeat.set((x1 - x0) / w, (y1 - y0) / h); tex.offset.set(x0 / w, 1 - y1 / h);
+        var H = cfg.h, Wd = H * (x1 - x0) / (y1 - y0), geo = new T.PlaneGeometry(Wd, H); geo.translate(0, H / 2, 0);
+        var m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex, color: STANDTINT, transparent: true, alphaTest: 0.04, side: T.DoubleSide }));
+        m.position.y = 2.2; p.g.add(m); p.stand = m;
+        /* readability on the dark floor: a faint additive copy brightens her a little, and a soft glow sits behind her */
+        var lift = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.35, blending: T.AdditiveBlending, depthWrite: false, alphaTest: 0.04 }));
+        lift.position.z = 0.05; m.add(lift);
+        var gc = document.createElement('canvas'); gc.width = 64; gc.height = 128; var gx = gc.getContext('2d'), gg = gx.createRadialGradient(32, 64, 2, 32, 64, 60);
+        gg.addColorStop(0, 'rgba(255,255,255,.9)'); gg.addColorStop(0.5, 'rgba(255,255,255,.35)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = gg; gx.fillRect(0, 0, 64, 128);
+        var glow = new T.Mesh(new T.PlaneGeometry(Wd * 1.5, H * 1.15), new T.MeshBasicMaterial({ map: new T.CanvasTexture(gc), color: cfg.glow || 0xffffff, transparent: true, opacity: 0.45, blending: T.AdditiveBlending, depthWrite: false }));
+        glow.position.set(0, H * 0.5, -1.5); m.add(glow);
+        p.parts.forEach(function (o) { o.visible = false; });
+        p.spr.position.y = H + 12;
+        var cr = document.createElement('div'); cr.className = 's3dcred'; cr.textContent = cfg.who + ': character render © Blizzard Entertainment'; box.appendChild(cr);
+      };
+      im.src = cfg.src;
     });
 
     /* short fading ribbon behind anyone who moves */
@@ -216,6 +249,7 @@
       if (p.poison <= 0) return;
       p.poison -= dt; var on = p.poison > 0;
       p.mat.emissive.copy(on ? GREEN : BLACK); p.mat.emissiveIntensity = on ? 0.35 + 0.1 * Math.sin(t * 8) : 1;
+      if (p.stand) p.stand.material.color.set(on ? 0xa8ff9e : STANDTINT);
       if (!on || reduce) return;
       p.bub -= dt; if (p.bub > 0) return; p.bub = 0.16;
       var o = spr(dotT, 0x7dff6a, 2.6 + Math.random() * 1.6, 0.9), a = Math.random() * 6.283, age = 0, L = 0.7 + Math.random() * 0.3, x0 = p.g.position.x + Math.cos(a) * 7, z0 = p.g.position.z + Math.sin(a) * 7;
@@ -224,7 +258,7 @@
     }
     /* the cure: sparkles spin up around the player and a ring flashes at their feet */
     function cure(p) {
-      p.poison = 0; p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1;
+      p.poison = 0; p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1; if (p.stand) p.stand.material.color.set(STANDTINT);
       var px = p.g.position.x, pz = p.g.position.z, N = 10, parts = [], age = 0, L = 1.25;
       for (var i = 0; i < N; i++) parts.push(spr(starT, i % 2 ? 0xffffff : 0x9dffc4, 9));
       shock(px, pz, 0x9dffc4, 26, 0.8); burst(px, 30, pz, 0xc8ffe0, 8, 30, 3, 0.7);
@@ -270,7 +304,7 @@
       else if (d.k === 'free' && p) free(p);
     });
     document.addEventListener('dn:step', function () {   /* a new step clears anything still running */
-      pawns.forEach(function (p) { if (p.coc) { p.g.remove(p.coc.g); p.coc = null; p.spr.position.y = 37; } p.poison = 0; p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1; });
+      pawns.forEach(function (p) { if (p.coc) { p.g.remove(p.coc.g); p.coc = null; p.spr.position.y = 37; } p.poison = 0; p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1; if (p.stand) p.stand.material.color.set(STANDTINT); });
     });
 
     /* ---------- upright labels: copies of the floor's text, bubbles and cast bars ---------- */
@@ -500,6 +534,7 @@
         var jb = p.jab ? Math.sin(Math.PI * Math.min(1, p.jab.t / p.jab.d)) * p.jab.a : 0;
         p.g.position.set(w[0] + p.kx * p.kick + (p.jab ? p.jab.x * jb : 0), 0, w[1] + p.kz * p.kick + (p.jab ? p.jab.z * jb : 0));
         poisonTick(p, dt); cocTick(p, dt);
+        if (p.stand) p.stand.rotation.y = Math.atan2(cam.position.x - p.g.position.x, cam.position.z - p.g.position.z);
         p.g.visible = p.u.g.style.opacity !== '0';
         trailUpdate(p.trail, w[0], w[1], now);
       });
