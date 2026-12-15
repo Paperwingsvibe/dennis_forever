@@ -1,9 +1,10 @@
-/* 3D raid buddy (test): a free CC0 gnome avatar from Polygonal Mind's 100Avatars (#047), rendered with three.js + three-vrm.
-   Turned on with ?buddy=3d on a Barrow boss page (?buddy=2d turns it back off). The mouth follows the voice clips. */
+/* 3D raid buddy (test). Turned on with ?buddy=3d on a Barrow boss page (?buddy=2d turns it back off).
+   Avatars: a CC0 gnome from Polygonal Mind's 100Avatars (VRM, has mouth shapes) and the CC0 "Orc Cook" by Almighty
+   (plain GLB with no face rig: his jaw is opened by a morph built here in code). The mouth follows the voice clips. */
 (function () {
   var K = window.VRMKit, B = window.DN_BUD;
   if (!K || !B) return;
-  var fig = B.fig, bud = B.bud, reduce = B.reduce;
+  var fig = B.fig, bud = B.bud, reduce = B.reduce, AV = B.avatar;
   var box = document.createElement('div'); box.className = 'bud3dc'; fig.insertBefore(box, fig.firstChild);
   var cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); box.appendChild(cv);
 
@@ -11,53 +12,63 @@
   try { r = new K.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'low-power' }); }
   catch (e) { B.fail(); return; }
   r.outputColorSpace = K.SRGBColorSpace; r.setClearColor(0x000000, 0);
-  var sc = new K.Scene(), cam = new K.PerspectiveCamera(26, 0.8, 0.05, 30);
+  var sc = new K.Scene(), cam = new K.PerspectiveCamera(26, 0.8, 0.01, 50);
   sc.add(new K.HemisphereLight(0xffffff, 0x3a4a5a, 1.5));
   var key = new K.DirectionalLight(0xfff4e0, 1.7); key.position.set(1.2, 2, 2.5); sc.add(key);
   var rim = new K.DirectionalLight(0x9fd8ff, 0.9); rim.position.set(-2, 1.5, -1.5); sc.add(rim);
   var lookT = new K.Object3D(); sc.add(lookT);
 
-  var vrm = null, bones = {}, EX = {}, headY = 1.5, scale = 1, camY = 1.5, camD = 1.4, clock = new K.Clock(), t = 0;
-  var blinkT = 2, blinkV = 0, hop = 0, nod = 0, spin = 0, lv = 0;
+  var clock = new K.Clock(), t = 0, hop = 0, nod = 0, spin = 0, lv = 0, ready = false;
+  var camY = 1.5, camD = 1.4, camX = 0, camZ = 0;
+  var vrm = null, bones = {}, EX = {}, headY = 1.5, scale = 1;                 /* VRM avatars */
+  var root = null, rootRotY = 0, mixer = null, head = null, jawMesh = null;  /* plain GLB avatars */
+  var qA = new K.Quaternion(), qB = new K.Quaternion(), vX = new K.Vector3(1, 0, 0), vY = new K.Vector3(0, 1, 0);
+
   function size() {
     var w = box.clientWidth || 150, h = box.clientHeight || 190;
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); r.setSize(w, h, false);
     cam.aspect = w / h; cam.updateProjectionMatrix();
   }
   if (window.ResizeObserver) new ResizeObserver(size).observe(box); else window.addEventListener('resize', size);
+  /* head-and-shoulders framing from the top of the model down to just below the neck */
+  function frameShot(top, neck, cx, cz) {
+    var hh = Math.max(0.05, top - neck), lo = neck - hh * 0.95, hi = top + hh * 0.12;
+    var z = AV.zoom || 1;
+    camY = (lo + hi) / 2 - (z - 1) * hh * 0.9; camD = (hi - lo) / 2 / Math.tan(cam.fov * Math.PI / 360) * 1.04 * z; camX = cx; camZ = cz;
+  }
 
   var ld = new K.GLTFLoader(); ld.register(function (p) { return new K.VRMLoaderPlugin(p); });
-  ld.load(B.model, function (g) {
-    vrm = g.userData.vrm; if (!vrm) { B.fail(); return; }
+  ld.load(AV.url, function (g) {
+    if (g.userData.vrm) setupVRM(g); else setupGLB(g);
+    size(); ready = true; frame();
+    bud.classList.add('bud3d-ready');
+  }, undefined, function () { B.fail(); });
+
+  /* ---------- VRM avatar (gnome) ---------- */
+  function setupVRM(g) {
+    vrm = g.userData.vrm;
     K.VRMUtils.removeUnnecessaryVertices(g.scene);
     if (K.VRMUtils.combineSkeletons) K.VRMUtils.combineSkeletons(g.scene);
     K.VRMUtils.rotateVRM0(vrm);
     sc.add(vrm.scene);
-    ['hips', 'spine', 'chest', 'neck', 'head', 'leftUpperArm', 'rightUpperArm', 'leftLowerArm', 'rightLowerArm', 'leftHand', 'rightHand'].forEach(function (n) {
+    ['hips', 'spine', 'chest', 'neck', 'head', 'leftUpperArm', 'rightUpperArm', 'leftLowerArm', 'rightLowerArm'].forEach(function (n) {
       bones[n] = vrm.humanoid.getNormalizedBoneNode(n);
     });
     var em = vrm.expressionManager, names = em ? Object.keys(em.expressionMap) : [];
-    ['aa', 'ih', 'ou', 'ee', 'oh', 'blink', 'blinkLeft', 'blinkRight', 'happy', 'surprised'].forEach(function (n) { EX[n] = names.indexOf(n) > -1; });
-    pose(0); vrm.update(0);
+    ['aa', 'ih', 'ou', 'ee', 'oh', 'blink', 'blinkLeft', 'blinkRight'].forEach(function (n) { EX[n] = names.indexOf(n) > -1; });
+    poseVRM(); vrm.update(0);
     var hp = new K.Vector3(); bones.head.getWorldPosition(hp); headY = hp.y;
     var bb = new K.Box3().setFromObject(vrm.scene), sz = new K.Vector3(); bb.getSize(sz); scale = sz.y / 1.8;
-    /* frame head and shoulders: from just above the top of his head down to his shoulders */
-    var top = bb.max.y, neck = headY, hh = Math.max(0.15, top - neck);
-    var lo = neck - hh * 0.95, hi = top + hh * 0.12, mid = (lo + hi) / 2, half = (hi - lo) / 2;
-    camY = mid; camD = half / Math.tan(cam.fov * Math.PI / 360) * 1.04;
+    frameShot(bb.max.y, headY, 0, 0);
     if (vrm.lookAt) vrm.lookAt.target = lookT;
-    size(); frame();
-    bud.classList.add('bud3d-ready');
-  }, undefined, function () { B.fail(); });
-
+  }
   function ex(n, v) { if (vrm && vrm.expressionManager && EX[n]) vrm.expressionManager.setValue(n, v); }
-  function pose(s) {
+  function poseVRM() {
     var b = bones, talk = B.talking();
-    /* arms relaxed at the sides, a small idle swing; more movement while he talks */
     if (b.leftUpperArm) { b.leftUpperArm.rotation.z = 1.2 + Math.sin(t * 1.3) * 0.03; b.leftUpperArm.rotation.x = 0.05; }
     if (b.rightUpperArm) {
-      var g = talk ? Math.max(0, Math.sin(t * 1.7)) * 0.35 : 0;
-      b.rightUpperArm.rotation.z = -1.2 + Math.sin(t * 1.3 + 1) * 0.03 + g * 0.5; b.rightUpperArm.rotation.x = -g * 0.6;
+      var gst = talk ? Math.max(0, Math.sin(t * 1.7)) * 0.35 : 0;
+      b.rightUpperArm.rotation.z = -1.2 + Math.sin(t * 1.3 + 1) * 0.03 + gst * 0.5; b.rightUpperArm.rotation.x = -gst * 0.6;
     }
     if (b.rightLowerArm) b.rightLowerArm.rotation.y = talk ? -0.4 - Math.max(0, Math.sin(t * 1.7)) * 0.9 : -0.15;
     if (b.leftLowerArm) b.leftLowerArm.rotation.y = 0.15;
@@ -68,29 +79,82 @@
     if (b.head) b.head.rotation.x = (Math.sin(t * (talk ? 3.1 : 0.9)) * (talk ? 0.05 : 0.025) - nod * 0.25) * (reduce ? 0.3 : 1);
     if (b.hips) { b.hips.position.y = hop * 0.12 * scale; b.hips.rotation.y = spin; }
   }
+
+  /* ---------- plain GLB avatar (orc) ---------- */
+  function setupGLB(g) {
+    root = g.scene; rootRotY = root.rotation.y; sc.add(root);
+    root.traverse(function (o) { if (o.isSkinnedMesh && !jawMesh) jawMesh = o; if (o.isMesh) o.frustumCulled = false; });
+    if (jawMesh) head = jawMesh.skeleton.bones.filter(function (b) { return b.name === (AV.head || 'Head'); })[0] || null;
+    if (g.animations.length) {
+      mixer = new K.AnimationMixer(root);
+      var clip = g.animations.filter(function (a) { return a.name === (AV.idle || 'idle'); })[0] || g.animations[0];
+      mixer.clipAction(clip).play(); mixer.update(0);
+    }
+    if (AV.jaw && jawMesh && head) buildJaw(jawMesh, jawMesh.skeleton.bones.indexOf(head), AV.jaw);
+    root.updateMatrixWorld(true);
+    var bb = new K.Box3().setFromObject(root), hp = new K.Vector3();
+    if (head) head.getWorldPosition(hp); else hp.set(0, bb.max.y * 0.85, 0);
+    frameShot(bb.max.y, hp.y, hp.x, hp.z);
+  }
+  /* A jaw-drop shape made in code: points that follow the head bone, sit below the mouth line and toward the
+     front swing down around a hinge near the ears. The lip crease in the texture stretches into the open mouth. */
+  function buildJaw(mesh, hi, J) {
+    var geo = mesh.geometry, pos = geo.attributes.position, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+    var d = new Float32Array(pos.count * 3), fi = (J.front || 'x') === 'x' ? 0 : 2;
+    var hingeF = J.hinge, hingeY = J.mouthY + 0.01, A = J.angle || 0.3;
+    for (var i = 0; i < pos.count; i++) {
+      var w = 0; for (var j = 0; j < 4; j++) if (si.getComponent(i, j) === hi) w += sw.getComponent(i, j);
+      if (w < 0.3) continue;
+      var f0 = fi === 0 ? pos.getX(i) : pos.getZ(i), y = pos.getY(i);
+      if (y > J.mouthY || f0 < J.fMin) continue;
+      var k = Math.min(1, (J.mouthY - y) / 0.01) * Math.min(1, (f0 - J.fMin) / 0.03) * Math.min(1, w);
+      var a = -A * k, df = f0 - hingeF, dy = y - hingeY, ca = Math.cos(a), sa = Math.sin(a);
+      d[i * 3 + fi] = hingeF + df * ca - dy * sa - f0; d[i * 3 + 1] = hingeY + df * sa + dy * ca - y;
+    }
+    geo.morphTargetsRelative = true; geo.morphAttributes.position = [new K.Float32BufferAttribute(d, 3)];
+    mesh.updateMorphTargets(); mesh.morphTargetInfluences[0] = 0;
+  }
+  /* turn a bone a little around a world axis, on top of whatever the animation set this frame */
+  function twist(bone, axis, ang) {
+    if (!bone || !ang) return;
+    bone.parent.getWorldQuaternion(qA);
+    qB.setFromAxisAngle(axis, ang); qB.premultiply(qA.clone().invert()).multiply(qA);
+    bone.quaternion.premultiply(qB);
+  }
+
+  /* ---------- per frame ---------- */
+  var blinkT = 2, blinkV = 0;
   function frame() {
     requestAnimationFrame(frame);
-    if (!vrm || bud.hidden || document.hidden) { clock.getDelta(); return; }
+    if (!ready || bud.hidden || document.hidden) { clock.getDelta(); return; }
     var dt = Math.min(clock.getDelta(), 0.05); t += dt;
-    /* mouth: follow the loudness of the clip when the browser lets us measure it, else a natural flap */
     var talk = B.talking(), L = B.level();
     var target = L != null && B.speaking() ? L : (talk ? 0.45 + 0.45 * Math.sin(t * 17) * Math.sin(t * 5.3 + 1) : 0);
     lv += (target - lv) * (target > lv ? 0.55 : 0.3);
-    var n1 = 0.5 + 0.5 * Math.sin(t * 6.1), n2 = 0.5 + 0.5 * Math.sin(t * 4.3 + 2), n3 = 0.5 + 0.5 * Math.sin(t * 7.7 + 4);
-    ex('aa', Math.min(1, lv * (0.55 + 0.45 * n1))); ex('oh', lv * 0.35 * n2); ex('ee', lv * 0.25 * n3); ex('ih', lv * 0.15 * (1 - n1));
-    /* blinking */
-    blinkT -= dt; if (blinkT <= 0) { blinkV = 1; blinkT = 2.2 + Math.random() * 3.2; }
-    blinkV = Math.max(0, blinkV - dt * 7);
-    var bv = blinkV > 0 ? 1 - Math.abs(blinkV - 0.5) * 2 : 0;   /* closes then opens */
-    if (EX.blink) ex('blink', bv); else { ex('blinkLeft', bv); ex('blinkRight', bv); }
     hop = Math.max(0, hop - dt * 2.6); nod = Math.max(0, nod - dt * 2.2); spin *= Math.pow(0.02, dt);
-    pose(dt);
-    lookT.position.set(cam.position.x + Math.sin(t * 0.4) * 0.3, cam.position.y, cam.position.z);
-    vrm.update(dt);
-    /* head-and-shoulders shot */
-    cam.position.set(0, camY + 0.04 * camD, camD); cam.lookAt(0, camY, 0);
-    var bounce = hop > 0 ? Math.sin((1 - hop) * Math.PI) * 0.12 * scale : 0;
-    vrm.scene.position.y = bounce;
+    var bounce = hop > 0 ? Math.sin((1 - hop) * Math.PI) : 0;
+    if (vrm) {
+      var n1 = 0.5 + 0.5 * Math.sin(t * 6.1), n2 = 0.5 + 0.5 * Math.sin(t * 4.3 + 2), n3 = 0.5 + 0.5 * Math.sin(t * 7.7 + 4);
+      ex('aa', Math.min(1, lv * (0.55 + 0.45 * n1))); ex('oh', lv * 0.35 * n2); ex('ee', lv * 0.25 * n3); ex('ih', lv * 0.15 * (1 - n1));
+      blinkT -= dt; if (blinkT <= 0) { blinkV = 1; blinkT = 2.2 + Math.random() * 3.2; }
+      blinkV = Math.max(0, blinkV - dt * 7);
+      var bv = blinkV > 0 ? 1 - Math.abs(blinkV - 0.5) * 2 : 0;
+      if (EX.blink) ex('blink', bv); else { ex('blinkLeft', bv); ex('blinkRight', bv); }
+      poseVRM();
+      lookT.position.set(cam.position.x + Math.sin(t * 0.4) * 0.3, cam.position.y, cam.position.z);
+      vrm.update(dt);
+      vrm.scene.position.y = bounce * 0.12 * scale;
+    } else if (root) {
+      if (mixer) mixer.update(reduce ? 0 : dt);
+      if (jawMesh) jawMesh.morphTargetInfluences[0] = Math.min(1, lv * 1.1);
+      var amp = reduce ? 0.3 : 1;
+      /* nod while talking, a slow look around otherwise, a bigger nod when a new tip starts */
+      twist(head, vX, ((talk ? Math.sin(t * 3.1) * 0.06 : Math.sin(t * 0.9) * 0.02) + nod * 0.22) * amp);
+      twist(head, vY, Math.sin(t * 0.55) * 0.12 * amp);
+      root.position.y = bounce * 0.06;
+      root.rotation.y = rootRotY + spin;
+    }
+    cam.position.set(camX, camY + 0.04 * camD, camZ + camD); cam.lookAt(camX, camY, camZ);
     r.render(sc, cam);
   }
   document.addEventListener('dn:step', function () { if (!reduce) { hop = 1; nod = 1; } });

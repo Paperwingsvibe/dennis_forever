@@ -293,15 +293,32 @@
   var mode = (location.search.match(/[?&]buddy=(2d|3d)/i) || [])[1];
   try { if (mode) localStorage.setItem('dnBuddyMode', mode.toLowerCase()); mode = localStorage.getItem('dnBuddyMode'); } catch (e) {}
   if (mode === '3d') {
+    /* free test avatars: the orc cook (CC0, Almighty) and the gnome (CC0, 100Avatars #047) */
+    var AVS = {
+      orc: { name: 'Orc', url: 'assets/avatars/orc-cook.glb?v=1', head: 'Head', idle: 'idle', zoom: 1.45,
+             jaw: { front: 'x', mouthY: 0.82, fMin: 0.03, hinge: 0.02, angle: 0.32 } },
+      gnome: { name: 'Gnome', url: 'assets/avatars/gnome.vrm?v=1' }
+    };
+    var av = (location.search.match(/[?&]av=(orc|gnome)/i) || [])[1];
+    try { if (av) localStorage.setItem('dnBuddyAv', av.toLowerCase()); av = localStorage.getItem('dnBuddyAv'); } catch (e) {}
+    if (!AVS[av]) av = 'orc';
     window.DN_BUD = {
-      fig: fig, bud: bud, reduce: reduce, model: 'assets/avatars/gnome.vrm?v=1',
+      fig: fig, bud: bud, reduce: reduce, avatar: AVS[av],
       talking: function () { return fig.classList.contains('talk'); },
       speaking: function () { return speaking; },
       level: function () { return an ? lv : null; },
       fail: function () { bud.classList.remove('bud3d', 'bud3d-ready'); }
     };
     bud.classList.add('bud3d');
+    /* small picker in the stage controls to swap avatars while we test */
+    var asel = document.createElement('select'); asel.className = 'vsel avsel'; asel.title = 'Test avatar'; asel.setAttribute('aria-label', 'Test avatar');
+    asel.innerHTML = Object.keys(AVS).map(function (k) { return '<option value="' + k + '">' + AVS[k].name + '</option>'; }).join('');
+    asel.value = av; ctl.insertBefore(asel, btn);
+    asel.addEventListener('change', function () {
+      try { localStorage.setItem('dnBuddyAv', asel.value); } catch (e) {}
+      location.href = location.pathname + '?buddy=3d&av=' + asel.value;
+    });
     var js = function (src, cb) { var e = document.createElement('script'); e.src = src; e.onload = cb; e.onerror = window.DN_BUD.fail; document.head.appendChild(e); };
-    js('assets/vendor/vrmkit.min.js?v=1', function () { js('assets/buddy3d.js?v=1'); });
+    js('assets/vendor/vrmkit.min.js?v=2', function () { js('assets/buddy3d.js?v=3'); });
   }
 })();
