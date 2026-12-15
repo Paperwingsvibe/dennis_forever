@@ -3,8 +3,7 @@
    - The arena drawing and every effect lie flat on a 3D floor (CSS 3D), so all existing effects show up as they are.
    - Raiders and the two spiders are 3D models (three.js) that glide, leave short trails and cast shadows.
    - Labels, call-out bubbles and cast bars stand upright over the floor so they stay readable.
-   - The camera eases to frame the action; in full screen you can drag to turn it and scroll to zoom.
-   - "Find me" picks a role: those raiders get a gold ring and the camera leans toward them. */
+   - The camera eases to frame the action; drag to turn, scroll to zoom, right-drag to pan (phones: full screen). */
 (function () {
   if (!/[?&]stage=3d\b/i.test(location.search)) return;
   var S = window.DN_STAGE; if (!S || S.b.id !== 'khalith') return;
@@ -68,10 +67,8 @@
       add(new T.CylinderGeometry(4.2, 7.2, 14, 22), m, 10);
       var hd = add(SPH, m, 21.5); hd.scale.setScalar(5.4);
       var spr = new T.Sprite(new T.SpriteMaterial({ map: iconTex(u), depthWrite: false })); spr.scale.set(19, 19, 1); spr.position.y = 37; g.add(spr);
-      var ring = new T.Mesh(new T.RingGeometry(12.5, 16, 40), new T.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }));
-      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.5; g.add(ring);
       sc.add(g);
-      return { u: u, g: g, spr: spr, ring: ring, col: col, trail: trail(col), lx: null, lz: null, mat: m, spd: 0, kick: 0, kx: 0, kz: 0, jab: null, next: 0.5 + Math.random() * 2, poison: 0, bub: 0, coc: null };
+      return { u: u, g: g, spr: spr, col: col, trail: trail(col), lx: null, lz: null, mat: m, spd: 0, kick: 0, kx: 0, kz: 0, jab: null, next: 0.5 + Math.random() * 2, poison: 0, bub: 0, coc: null };
     });
 
     /* short fading ribbon behind anyone who moves */
@@ -277,7 +274,9 @@
     });
 
     /* ---------- upright labels: copies of the floor's text, bubbles and cast bars ---------- */
-    var LM = new Map(), CB = new Map();
+    var LM = new Map(), CB = new Map(), PV = new T.Vector3();
+    /* screen point over Khalith's head, for the Fixate bar and its label */
+    function overKhalith(y, br) { if (!khal.g.visible) return null; PV.set(khal.g.position.x, y, khal.g.position.z).project(cam); return [(PV.x + 1) / 2 * br.width, (1 - PV.y) / 2 * br.height]; }
     function effOpacity(el) { var o = 1, n = el; while (n && n !== svg && o > 0.01) { o *= parseFloat(getComputedStyle(n).opacity); n = n.parentNode; } return o; }
     function syncLabels() {
       var br = box.getBoundingClientRect(), seen = new Set();
@@ -297,35 +296,31 @@
         var rc = t.getBoundingClientRect(), k = d.len ? rc.width / d.len : 1, fs = parseFloat(t.getAttribute('font-size')) || 12;
         var px = Math.max(d.bub ? 10 : 11, Math.min(26, fs * k * (d.bub ? 1.35 : 1.2)));
         d.el.style.fontSize = px.toFixed(1) + 'px'; d.el.style.opacity = o.toFixed(2);
-        d.el.style.transform = 'translate(' + (rc.left + rc.width / 2 - br.left).toFixed(1) + 'px,' + (rc.bottom - br.top).toFixed(1) + 'px) translate(-50%,-100%)';
+        var hk = t.getAttribute('data-at') === 'khalith' ? overKhalith(58, br) : null;
+        if (hk) d.el.style.fontSize = '13px';
+        d.el.style.transform = 'translate(' + (hk ? hk[0] : rc.left + rc.width / 2 - br.left).toFixed(1) + 'px,' + (hk ? hk[1] - 12 : rc.bottom - br.top).toFixed(1) + 'px) translate(-50%,-100%)';
       });
       LM.forEach(function (d, t) { if (!seen.has(t)) { d.el.remove(); LM.delete(t); } });
       /* cast bars: a dark 110 x 9 rect with the coloured fill rect right after it */
       var seenB = new Set();
-      svg.querySelectorAll('#fx > rect[width="110"][height="9"]').forEach(function (bg) {
+      svg.querySelectorAll('#fx rect[width="110"][height="9"]').forEach(function (bg) {
         if (bg.getAttribute('fill') !== '#10161e') return;
         var f = bg.nextElementSibling, d = CB.get(bg);
         bg.classList.add('m3h'); if (f) f.classList.add('m3h');
-        if (!d) { d = document.createElement('div'); d.className = 'cb'; d.innerHTML = '<i></i>'; lab.appendChild(d); CB.set(bg, d); if (f) d.firstChild.style.background = f.getAttribute('fill'); }
+        if (!d) { d = document.createElement('div'); d.className = 'cb'; d.innerHTML = '<i></i>'; lab.appendChild(d); CB.set(bg, d); }
+        if (f && d.firstChild.style.background !== f.getAttribute('fill')) d.firstChild.style.background = f.getAttribute('fill');
         seenB.add(bg);
         var m = f ? getComputedStyle(f).transform : 'none', sx = 1; if (m && m !== 'none') sx = parseFloat(m.split('(')[1]) || 0;
         var rc = bg.getBoundingClientRect();
         d.firstChild.style.transform = 'scaleX(' + Math.max(0, Math.min(1, sx)).toFixed(3) + ')';
         d.style.opacity = effOpacity(bg).toFixed(2);
-        d.style.transform = 'translate(' + (rc.left + rc.width / 2 - br.left).toFixed(1) + 'px,' + (rc.top + rc.height / 2 - br.top).toFixed(1) + 'px) translate(-50%,-50%)';
+        var hk = bg.getAttribute('data-at') === 'khalith' ? overKhalith(58, br) : null;
+        d.style.transform = 'translate(' + (hk ? hk[0] : rc.left + rc.width / 2 - br.left).toFixed(1) + 'px,' + (hk ? hk[1] : rc.top + rc.height / 2 - br.top).toFixed(1) + 'px) translate(-50%,-50%)';
       });
       CB.forEach(function (d, bg) { if (!seenB.has(bg)) { d.remove(); CB.delete(bg); } });
     }
 
-    /* ---------- "Find me": highlight one role ---------- */
-    var me = ''; try { me = localStorage.getItem('dn3dMe') || ''; } catch (e) {}
     var ctl = stage.querySelector('.stctl');
-    if (ctl) {
-      var sel = document.createElement('select'); sel.className = 'stb s3me'; sel.title = 'Find me: highlight your role'; sel.setAttribute('aria-label', 'Find me: highlight your role');
-      sel.innerHTML = '<option value="">Find me</option><option value="tank">Tank</option><option value="heal">Healer</option><option value="melee">Melee</option><option value="range">Ranged</option>';
-      sel.value = me; ctl.insertBefore(sel, ctl.firstChild);
-      sel.addEventListener('change', function () { me = sel.value; try { localStorage.setItem('dn3dMe', me); } catch (e) {} refit = 0; });
-    }
 
     /* ---------- camera: frames the action and eases between steps, until the viewer takes over ----------
        Drag to turn, scroll to zoom, right-drag (or shift-drag) to pan. It can't go under the floor or too flat,
@@ -353,7 +348,6 @@
       var x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
       pts.forEach(function (p) { var w = W(p[0], p[1]); x0 = Math.min(x0, w[0]); x1 = Math.max(x1, w[0]); z0 = Math.min(z0, w[1]); z1 = Math.max(z1, w[1]); });
       var cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ex = (x1 - x0) / 2 + 60, ez = (z1 - z0) / 2 + 60;
-      if (me) { var mm = units.filter(function (u) { return u.k === me; }); if (mm.length) { var mx = 0, mz = 0; mm.forEach(function (u) { var w = W(u.x, u.y); mx += w[0]; mz += w[1]; }); cx += (mx / mm.length - cx) * 0.3; cz += (mz / mm.length - cz) * 0.3; } }
       var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect;
       goal.d = Math.max(360, Math.min(860, Math.max(ex / th, ez * 1.25 / tv) * 0.9));
       goal.x = cx; goal.z = cz + goal.d * 0.1;   /* aim a little nearer so the arena sits higher, clear of the tip text */
@@ -507,8 +501,6 @@
         p.g.position.set(w[0] + p.kx * p.kick + (p.jab ? p.jab.x * jb : 0), 0, w[1] + p.kz * p.kick + (p.jab ? p.jab.z * jb : 0));
         poisonTick(p, dt); cocTick(p, dt);
         p.g.visible = p.u.g.style.opacity !== '0';
-        var on = me && p.u.k === me; p.ring.material.opacity = on ? 0.55 + 0.35 * Math.sin(t * 4) : 0;
-        p.spr.scale.setScalar(on ? 23 : 19);
         trailUpdate(p.trail, w[0], w[1], now);
       });
       var a = W(bs.x, bs.y), tk = S.tank(), tw = tk ? W(tk.x, tk.y) : null;

@@ -1090,66 +1090,97 @@
     }
     /* Fixate: the runner circles Arrax through the melee; slowed Khalith chases on a dashed tether.
        o.switchAt: Fixate ends and jumps to someone new. o.slowDrop: the slow falls off and she catches the runner. */
-    /* kiteU: whoever Khalith is chasing right now. Steps marked keepFix carry the chase on (o.cont: no new cast) */
-    var kiteU = null;
+    /* Khalith's Fixate, all fight. kiteU: whoever she is chasing right now. Steps marked keepFix carry the chase on
+       (o.cont: no fresh start). In the fight Fixate lasts 20s and she recasts it at once (1s) on someone new, also as
+       soon as Coiled Gallows has cocooned her target. The animation runs a shorter channel (FIXCH) that stands for 20s. */
+    var kiteU = null, fixLeft = 0, fixCast = 0, FIXCH = 12000;
     function homeOf(q) { var a = q.a * Math.PI / 180; return [bs.tx + Math.cos(a) * q.r, bs.ty + Math.sin(a) * q.r]; }
     function khalithKite(o) {
       var k = mobs.khalith; if (!k || !k.vis) return;
-      var R = 70, w = 2 * Math.PI / (o.lap || 8200), on = true, last = null, t = 0, caught = false, sw = false, dropped = false, walkers = [];
-      var u = (o.cont && kiteU) || units.filter(function (q) { return q.fixated; })[0] || tgt(), hx = u.x, hy = u.y, ang = Math.atan2(u.y - bs.y, u.x - bs.x), inside = false;
+      var R = 70, w = 2 * Math.PI / (o.lap || 8200), on = true, last = null, t = 0, caught = false, gallows = false, dropped = false, walkers = [], held = [];
+      var u = (o.cont && kiteU) || units.filter(function (q) { return q.fixated; })[0] || tgt(), ang = Math.atan2(u.y - bs.y, u.x - bs.x), inside = false;
       kiteU = u;
+      function hold(q) { q.hold = true; if (held.indexOf(q) < 0) held.push(q); }
       var fxg = mk('g', {}, FX), teth = mk('line', { stroke: '#f08a3c', 'stroke-width': 3, 'stroke-dasharray': '7 5', 'stroke-linecap': 'round' }, fxg);
       var tgtR = mk('circle', { r: 18, fill: 'none', stroke: '#f08a3c', 'stroke-width': 2.5 }, fxg);
       var reach = mk('circle', { r: 24, fill: 'rgba(240,138,60,.10)', stroke: '#f08a3c', 'stroke-width': 1.5, 'stroke-dasharray': '3 4' }, fxg), gapShown = false, LAG = .82;
       var tl = mk('text', { 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 800, fill: '#ffc58f', stroke: '#000', 'stroke-width': 3, 'paint-order': 'stroke' }, fxg); tl.textContent = 'FIXATE';
       var path = mk('circle', { cx: bs.x, cy: bs.y, r: R, fill: 'none', stroke: '#f08a3c', 'stroke-width': 1.5, 'stroke-dasharray': '3 6', opacity: .55 }, fxg);
       var arw = mk('path', { d: 'M-6,-6 L6,0 L-6,6', fill: 'none', stroke: '#f08a3c', 'stroke-width': 2.5 }, fxg);
-      fxg.style.opacity = 0;
-      stoppers.push(function () { on = false; u.hold = false; k.hold = false; walkers.forEach(function (q) { q.u.hold = false; }); });
-      if (o.cont) { fxg.style.opacity = 1; frame0(); }
-      else { castBar('FIXATE', '#f08a3c', 1000, k.x, k.y); later(function () { fxg.style.opacity = 1; say(u, 'Fixated! Circling Arrax'); frame0(); }, 1000); }
-      if (o.switchAt) later(function () { castBar('FIXATE', '#f08a3c', 1000, k.x, k.y); rise(tx(k.x, k.y - 66, '20s up: recast at once', '#ffc58f'), 2000); }, o.switchAt);
-      if (o.switchAt) later(function () {
-        var cand = units.filter(function (q) { return q !== u && q.k !== 'tank' && q.k !== 'melee' && Math.hypot(q.x - k.x, q.y - k.y) > 90; });
-        var nu = cand[Math.floor(Math.random() * cand.length)] || tgt();
-        var hm = homeOf(u); walkers.push({ u: u, x: hm[0], y: hm[1] }); say(u, 'Off me, back to my spot');
-        u = nu; kiteU = nu; u.hold = true; hx = u.x; hy = u.y; ang = Math.atan2(u.y - bs.y, u.x - bs.x); inside = false; sw = true; say(u, 'Fixated! My turn to circle');
-      }, o.switchAt + 1000);
+      /* the Fixate bar over Khalith: the channel drains (it stands for the 20s), or it fills for the 1s cast on a new target */
+      var chg = mk('g', {}, fxg);
+      var chT = mk('text', { 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: '#ffc58f', stroke: '#000', 'stroke-width': 3, 'paint-order': 'stroke', 'data-at': 'khalith' }, chg);
+      var chB = mk('rect', { width: 110, height: 9, rx: 2, fill: '#10161e', stroke: '#000', 'data-at': 'khalith' }, chg);
+      var chF = mk('rect', { width: 110, height: 9, rx: 2, fill: '#f08a3c' }, chg); chF.style.transformBox = 'fill-box'; chF.style.transformOrigin = 'left center';
+      stoppers.push(function () { on = false; k.hold = false; held.forEach(function (q) { q.hold = false; }); fixCast = cast; });
+      /* cast: ms left on the 1s Fixate cast. first: nobody is fixated yet, so nobody moves until it lands */
+      var cast = 0, first = false, act = true;
+      if (o.switchAt) fixLeft = fixLeft > 0 ? Math.min(fixLeft, o.switchAt) : o.switchAt;   /* never refill the bar */
+      if (o.cont && fixCast > 0) { cast = fixCast; fixCast = 0; }
+      else if (!(o.cont && fixLeft > 0)) { cast = 1000; first = true; act = false; }
+      function startCast(msg) { cast = 1000; rise(tx(k.x, k.y - 70, msg || '20s up: recast at once', '#ffc58f'), 2000); }
+      function endCast() {
+        if (!first) {
+          var old = u, cand = units.filter(function (q) { return q !== old && q.k !== 'tank' && q.k !== 'melee' && Math.hypot(q.x - k.x, q.y - k.y) > 90; });
+          var nu = cand[Math.floor(Math.random() * cand.length)] || tgt();
+          if (caught) {   /* the old target stays wrapped; once freed they walk back to their spot */
+            later(function () { var hm = homeOf(old); walkers.push({ u: old, x: hm[0], y: hm[1] }); }, 3400);
+            sayRole('melee', 'Slow is back on her!', 200);
+          } else { var hm = homeOf(old); walkers.push({ u: old, x: hm[0], y: hm[1] }); say(old, 'Off me, back to my spot'); }
+          u = nu; kiteU = nu; ang = Math.atan2(u.y - bs.y, u.x - bs.x); inside = false;
+        }
+        say(u, first ? 'Fixated! Circling Arrax' : 'Fixated! My turn to circle');
+        first = false; act = true; caught = false; gallows = false; dropped = false; fixLeft = FIXCH; hold(u);
+        teth.style.opacity = 1; tl.style.opacity = 1;
+      }
       if (o.slowDrop) later(function () { dropped = true; rise(tx(k.x, k.y - 30, 'SLOW DROPPED!', '#ff5a5a'), 2000); say(u, 'She is fast! Slow her!'); }, o.slowDrop);
-      function frame0() { u.hold = true; k.hold = true; requestAnimationFrame(frame); }
+      requestAnimationFrame(frame); hold(k); if (act) hold(u);
       function frame(ts) {
         if (!on) { if (fxg.parentNode) fxg.parentNode.removeChild(fxg); return; }
         if (last === null) last = ts; var dt = Math.min(48, ts - last); last = ts; t += dt;
         var vr = R * w;
-        if (!caught) {
+        if (cast > 0) { cast -= dt; if (cast <= 0) { cast = 0; endCast(); } }
+        else if (act && !dropped && !caught) { fixLeft -= dt; if (fixLeft <= 0) { fixLeft = 0; startCast(); } }
+        if (act && !caught) {
           var cx = bs.x + Math.cos(ang) * R, cy = bs.y + Math.sin(ang) * R, d = Math.hypot(cx - u.x, cy - u.y);
           if (!inside && d > 4) { var sp = vr * 1.4 * dt; u.x += (cx - u.x) / d * Math.min(sp, d); u.y += (cy - u.y) / d * Math.min(sp, d); ang += w * dt * .35; }
           else { inside = true; ang += w * dt; u.x = bs.x + Math.cos(ang) * R; u.y = bs.y + Math.sin(ang) * R; }
           u.tx = u.x; u.ty = u.y;
         }
-        walkers = walkers.filter(function (q) { var dx = q.x - q.u.x, dy = q.y - q.u.y, dd = Math.hypot(dx, dy); q.u.hold = true; if (dd < 2) { q.u.x = q.x; q.u.y = q.y; q.u.tx = q.x; q.u.ty = q.y; q.u.hold = false; return false; } var s = Math.min(dd, .07 * dt); q.u.x += dx / dd * s; q.u.y += dy / dd * s; q.u.tx = q.u.x; q.u.ty = q.u.y; return true; });
+        walkers = walkers.filter(function (q) { var dx = q.x - q.u.x, dy = q.y - q.u.y, dd = Math.hypot(dx, dy); hold(q.u); if (dd < 2) { q.u.x = q.x; q.u.y = q.y; q.u.tx = q.x; q.u.ty = q.y; q.u.hold = false; return false; } var s = Math.min(dd, .07 * dt); q.u.x += dx / dd * s; q.u.y += dy / dd * s; q.u.tx = q.u.x; q.u.ty = q.u.y; return true; });
         /* slowed, she trails about 9 yards behind on the inside of the loop: always just out of reach */
-        if (!caught && !dropped) {
+        if (act && !caught && !dropped) {
           var ta = (inside ? ang : Math.atan2(u.y - bs.y, u.x - bs.x)) - LAG, px = bs.x + Math.cos(ta) * (R - 6), py = bs.y + Math.sin(ta) * (R - 6);
           var qx = px - k.x, qy = py - k.y, qd = Math.hypot(qx, qy), qs = vr * 1.25 * dt;
           if (qd > .5) { k.x += qx / qd * Math.min(qs, qd); k.y += qy / qd * Math.min(qs, qd); }
           if (!gapShown && inside && t > 2600) { gapShown = true; rise(tx((k.x + u.x) / 2, (k.y + u.y) / 2 + 20, 'Just out of her reach', '#6bd08a'), 2400); }
-        } else if (!caught) {
+        } else if (act && !caught) {
           var kx = u.x - k.x, ky = u.y - k.y, kd = Math.hypot(kx, ky), ks = vr * 1.7 * dt;
           if (kd > 17) { var mv = Math.min(ks, kd - 16); k.x += kx / kd * mv; k.y += ky / kd * mv; kd -= mv; }   /* check again after moving, so slower screens still see the catch */
           if (kd <= 17) {
-            caught = true; teth.style.opacity = 0; tl.style.opacity = 0;
-            castBar('COILED GALLOWS', '#cfd8dc', 3000, k.x, k.y); later(function () { cocoon(u); }, 3000);
+            caught = true; gallows = true; teth.style.opacity = 0; tl.style.opacity = 0;
+            castBar('COILED GALLOWS', '#cfd8dc', 3000, k.x, k.y);
+            later(function () { if (!on) return; cocoon(u); gallows = false; startCast('Cocooned: she recasts at once'); }, 3000);   /* cocooned: she recasts Fixate at once */
           }
         }
         reach.setAttribute('cx', k.x); reach.setAttribute('cy', k.y);
         k.tx = k.x; k.ty = k.y;
         units.forEach(function (m) { if (m.k === 'melee' && Math.hypot(m.x - k.x, m.y - k.y) < 34) say(m, 'Cleaving both!'); });
+        var showT = act && !caught;
+        teth.style.opacity = showT ? 1 : 0; tl.style.opacity = showT ? 1 : 0; tgtR.style.opacity = act ? 1 : 0; path.style.opacity = act ? .55 : 0;
         teth.setAttribute('x1', k.x); teth.setAttribute('y1', k.y); teth.setAttribute('x2', u.x); teth.setAttribute('y2', u.y);
         tgtR.setAttribute('cx', u.x); tgtR.setAttribute('cy', u.y);
         tl.setAttribute('x', (k.x + u.x) / 2); tl.setAttribute('y', (k.y + u.y) / 2 - 6);
         var aa = ang + .55, ax = bs.x + Math.cos(aa) * R, ay = bs.y + Math.sin(aa) * R;
-        arw.setAttribute('transform', 'translate(' + ax + ' ' + ay + ') rotate(' + ((aa + Math.PI / 2) * 180 / Math.PI) + ')'); arw.style.opacity = inside && !caught ? .9 : 0;
+        arw.setAttribute('transform', 'translate(' + ax + ' ' + ay + ') rotate(' + ((aa + Math.PI / 2) * 180 / Math.PI) + ')'); arw.style.opacity = inside && act && !caught ? .9 : 0;
+        /* the bar: hidden while she casts Coiled Gallows */
+        chg.style.opacity = gallows ? 0 : 1;
+        var castOn = cast > 0;
+        chT.textContent = castOn ? 'FIXATE  (1s cast)' : 'FIXATE  (20s)';
+        chF.setAttribute('fill', castOn ? '#ffc58f' : '#f08a3c');
+        chF.style.transform = 'scaleX(' + Math.max(0, Math.min(1, castOn ? 1 - cast / 1000 : fixLeft / FIXCH)).toFixed(3) + ')';
+        chT.setAttribute('x', k.x); chT.setAttribute('y', k.y - 52);
+        chB.setAttribute('x', k.x - 55); chB.setAttribute('y', k.y - 46); chF.setAttribute('x', k.x - 55); chF.setAttribute('y', k.y - 46);
         draw(); requestAnimationFrame(frame);
       }
     }
