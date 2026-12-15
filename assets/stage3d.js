@@ -71,7 +71,7 @@
       var ring = new T.Mesh(new T.RingGeometry(12.5, 16, 40), new T.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }));
       ring.rotation.x = -Math.PI / 2; ring.position.y = 0.5; g.add(ring);
       sc.add(g);
-      return { u: u, g: g, spr: spr, ring: ring, col: col, trail: trail(col), lx: null, lz: null };
+      return { u: u, g: g, spr: spr, ring: ring, col: col, trail: trail(col), lx: null, lz: null, mat: m, spd: 0, kick: 0, kx: 0, kz: 0, jab: null, next: 0.5 + Math.random() * 2, poison: 0, bub: 0, coc: null };
     });
 
     /* short fading ribbon behind anyone who moves */
@@ -148,6 +148,151 @@
       s.body.position.y = reduce ? 0 : Math.sin(t * 2.2) * 0.6 + Math.abs(Math.sin(s.ph)) * 1.2 * a;
     }
 
+    /* ---------- little effects: sparks, bolts, heals, poison, the cure swirl, the cocoon ---------- */
+    function glowTex(star) {
+      var cv = document.createElement('canvas'); cv.width = cv.height = 64; var x = cv.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+      if (star) { x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 3; x.beginPath(); x.moveTo(32, 2); x.lineTo(32, 62); x.moveTo(2, 32); x.lineTo(62, 32); x.stroke(); }
+      var tx2 = new T.CanvasTexture(cv); return tx2;
+    }
+    var dotT = glowTex(false), starT = glowTex(true), LIVE = [];
+    function spr(tex, col, size, op) { var o = new T.Sprite(new T.SpriteMaterial({ map: tex, color: col, blending: T.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, opacity: op == null ? 1 : op })); o.scale.setScalar(size); o.renderOrder = 5; sc.add(o); return o; }
+    function kill(o) { sc.remove(o); o.material.dispose(); }
+    function burst(x, y, z, col, n, spd, size, life) {
+      for (var i = 0; i < n; i++) (function () {
+        var o = spr(dotT, col, size), a = Math.random() * 6.283, v = spd * (0.5 + Math.random() * 0.7), vx = Math.cos(a) * v, vz = Math.sin(a) * v, vy = spd * (0.2 + Math.random() * 0.7), L = life * (0.7 + Math.random() * 0.5), age = 0;
+        o.position.set(x, y, z);
+        LIVE.push(function (dt) { age += dt; if (age >= L) { kill(o); return false; } o.position.x += vx * dt; o.position.y += vy * dt; o.position.z += vz * dt; vy -= 90 * dt; o.material.opacity = 1 - age / L; return true; });
+      })();
+      var f = spr(dotT, col, size * 4, 0.9), fa = 0; f.position.set(x, y, z);
+      LIVE.push(function (dt) { fa += dt; if (fa > 0.2) { kill(f); return false; } f.material.opacity = 0.9 * (1 - fa / 0.2); f.scale.setScalar(size * (4 + fa * 24)); return true; });
+    }
+    function shock(x, z, col, r1, life) {
+      var m = new T.Mesh(new T.RingGeometry(0.7, 1, 48), new T.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false, depthTest: false, side: T.DoubleSide, blending: T.AdditiveBlending })); m.renderOrder = 4;
+      m.rotation.x = -Math.PI / 2; m.position.set(x, 1, z); sc.add(m); var age = 0;
+      LIVE.push(function (dt) { age += dt; var q = age / life; if (q >= 1) { sc.remove(m); m.geometry.dispose(); m.material.dispose(); return false; } m.scale.setScalar(4 + r1 * q); m.material.opacity = 0.9 * (1 - q); return true; });
+    }
+    /* a glowing bolt on a small arc from a to b */
+    function bolt(a, b, col, dur, size, onHit) {
+      var o = spr(dotT, col, size), tl = spr(dotT, col, size * 0.7, 0.5), age = 0, mid = new T.Vector3().addVectors(a, b).multiplyScalar(0.5); mid.y += 16 + Math.random() * 10;
+      function at(q, v) { var u2 = 1 - q; v.set(u2 * u2 * a.x + 2 * u2 * q * mid.x + q * q * b.x, u2 * u2 * a.y + 2 * u2 * q * mid.y + q * q * b.y, u2 * u2 * a.z + 2 * u2 * q * mid.z + q * q * b.z); }
+      LIVE.push(function (dt) { age += dt; var q = age / dur; if (q >= 1) { kill(o); kill(tl); if (onHit) onHit(); return false; } at(q, o.position); at(Math.max(0, q - 0.12), tl.position); return true; });
+    }
+    function pawnOf(u) { for (var i = 0; i < pawns.length; i++) if (pawns[i].u === u) return pawns[i]; return null; }
+    var V1 = new T.Vector3(), V2 = new T.Vector3();
+
+    /* Arrax: a stab with the front legs at the tank every couple of seconds; Dreadful Pierce is a big lunge */
+    var atk = null, nextAtk = 1.5;
+    function strike(big) { atk = { t: big ? 0.15 : 0, dur: big ? 0.75 : 0.55, big: big, hit: false }; }
+    function atkTick(dt) {
+      if (!atk) return;
+      atk.t += dt; var q = atk.t / atk.dur, L = atk.big ? 1 : 0.55;
+      if (q >= 1) { atk = null; arrax.body.position.z = 0; arrax.body.rotation.x = 0; return; }
+      var wind = q < 0.45 ? Math.sin(q / 0.45 * Math.PI / 2) : 0, stab = q >= 0.45 ? 1 - (q - 0.45) / 0.55 : 0;
+      arrax.body.rotation.x = (-0.24 * wind + 0.08 * stab) * L;
+      arrax.body.position.z = (-3 * wind + 9 * stab) * L;
+      [0, 4].forEach(function (i) { arrax.legs[i].up.rotation.z += (q < 0.45 ? 1.15 * wind : 1.15 * Math.max(0, stab * 2 - 1) - 0.3 * stab) * L; });
+      if (!atk.hit && q >= 0.5) { atk.hit = true; impact(atk.big); }
+    }
+    function impact(big) {
+      var p = pawnOf(S.tank()); if (!p) return;
+      V1.copy(p.g.position); V2.copy(arrax.g.position).sub(V1).setY(0).normalize();
+      burst(V1.x - V2.x * 4, 22, V1.z - V2.z * 4, big ? 0xff4a3a : 0xfff0c0, big ? 22 : 8, big ? 100 : 55, big ? 5.5 : 3.4, big ? 0.55 : 0.4);   /* on the tank's near side, so Arrax doesn't hide it */
+      if (big) shock(V1.x, V1.z, 0xff4a3a, 30, 0.7);
+      p.kick = big ? 7 : 2.5; p.kx = -V2.x; p.kz = -V2.z;
+    }
+
+    /* raiders: melee jab at the nearest spider, ranged fire bolts at Arrax, healers send motes to the tank */
+    function raiders(dt) {
+      var tk = pawnOf(S.tank());
+      pawns.forEach(function (p) {
+        if (p.jab) { p.jab.t += dt; if (p.jab.t > 0.32) p.jab = null; }
+        if (p.coc || p.u.k === 'tank' || !p.g.visible) return;
+        p.next -= dt; if (p.next > 0 || p.spd > 12) return;
+        var me2 = p.g.position;
+        if (p.u.k === 'melee') {
+          var tg = arrax.g.position; if (khal.g.visible && khal.g.position.distanceTo(me2) < tg.distanceTo(me2)) tg = khal.g.position;
+          V1.copy(tg).sub(me2).setY(0); var dd = V1.length(); V1.normalize();
+          p.jab = { t: 0, x: V1.x, z: V1.z };
+          if (Math.random() < 0.6) { var sx = me2.x + V1.x * Math.min(dd, 14), sz = me2.z + V1.z * Math.min(dd, 14); setTimeout(function () { burst(sx, 15, sz, 0xfff4d0, 4, 40, 2.4, 0.3); }, 140); }
+          p.next = 0.9 + Math.random() * 0.6;
+        } else if (p.u.k === 'range') {
+          var cool = Math.random() < 0.5, c2 = cool ? 0x8fd8ff : 0xc49bff, A0 = new T.Vector3(me2.x, 28, me2.z), B0 = new T.Vector3(arrax.g.position.x, 20, arrax.g.position.z);
+          bolt(A0, B0, c2, 0.45, 6, function () { burst(B0.x, B0.y, B0.z, c2, 5, 45, 2.6, 0.3); });
+          p.next = 1.6 + Math.random() * 1.6;
+        } else if (p.u.k === 'heal' && tk) {
+          for (var i = 0; i < 3; i++) (function (i) { setTimeout(function () {
+            var A1 = new T.Vector3(p.g.position.x, 26, p.g.position.z), B1 = new T.Vector3(tk.g.position.x, 18, tk.g.position.z);
+            bolt(A1, B1, 0x7dff9a, 0.55, 4, i === 2 ? function () { burst(B1.x, B1.y, B1.z, 0x7dff9a, 4, 26, 2.2, 0.3); } : null);
+          }, i * 120); })(i);
+          p.next = 3.6 + Math.random() * 2.4;
+        }
+      });
+    }
+
+    /* poison: a green glow and rising bubbles until cured or worn off */
+    var GREEN = new T.Color(0x5cff6a), BLACK = new T.Color(0x000000);
+    function poisonTick(p, dt) {
+      if (p.poison <= 0) return;
+      p.poison -= dt; var on = p.poison > 0;
+      p.mat.emissive.copy(on ? GREEN : BLACK); p.mat.emissiveIntensity = on ? 0.35 + 0.1 * Math.sin(t * 8) : 1;
+      if (!on || reduce) return;
+      p.bub -= dt; if (p.bub > 0) return; p.bub = 0.16;
+      var o = spr(dotT, 0x7dff6a, 2.6 + Math.random() * 1.6, 0.9), a = Math.random() * 6.283, age = 0, L = 0.7 + Math.random() * 0.3, x0 = p.g.position.x + Math.cos(a) * 7, z0 = p.g.position.z + Math.sin(a) * 7;
+      o.position.set(x0, 8 + Math.random() * 10, z0);
+      LIVE.push(function (dt2) { age += dt2; if (age >= L) { kill(o); return false; } o.position.y += 24 * dt2; o.position.x = x0 + Math.sin(age * 12 + a) * 1.5; o.material.opacity = 0.9 * (1 - age / L); return true; });
+    }
+    /* the cure: sparkles spin up around the player and a ring flashes at their feet */
+    function cure(p) {
+      p.poison = 0; p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1;
+      var px = p.g.position.x, pz = p.g.position.z, N = 10, parts = [], age = 0, L = 1.25;
+      for (var i = 0; i < N; i++) parts.push(spr(starT, i % 2 ? 0xffffff : 0x9dffc4, 9));
+      shock(px, pz, 0x9dffc4, 26, 0.8); burst(px, 30, pz, 0xc8ffe0, 8, 30, 3, 0.7);
+      LIVE.push(function (dt) {
+        age += dt; var q = age / L;
+        if (q >= 1) { parts.forEach(kill); return false; }
+        var cx = p.g.position.x, cz = p.g.position.z;
+        parts.forEach(function (o, i) {
+          var ang = age * 8 + i / N * 6.283, rad = 17 - 7 * q, y = 4 + q * 46 + (i % 2) * 5;
+          o.position.set(cx + Math.cos(ang) * rad, y, cz + Math.sin(ang) * rad);
+          o.material.opacity = q < 0.12 ? q / 0.12 : 1 - Math.max(0, (q - 0.65) / 0.35); o.scale.setScalar(9 * (1 - q * 0.35));
+        });
+        return true;
+      });
+    }
+    /* Coiled Gallows: silk wraps the player from the feet up; it bursts apart when the raid frees them */
+    var silkM = new T.MeshStandardMaterial({ color: 0xf2ede4, roughness: 0.8, metalness: 0, emissive: 0x3a3530, emissiveIntensity: 0.5 });
+    var strandM = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0 });
+    function cocoon(p) {
+      if (p.coc) return;
+      var g = new T.Group(), body = new T.Mesh(SPH, silkM); body.scale.set(14, 24, 14); body.position.y = 23; body.castShadow = true; g.add(body);
+      for (var i = 0; i < 7; i++) { var rg = new T.Mesh(new T.TorusGeometry(1, 0.05, 6, 32), strandM); rg.position.y = 6 + i * 5.6; rg.scale.setScalar(14.4 * Math.max(0.3, Math.sqrt(Math.max(0, 1 - Math.pow((rg.position.y - 23) / 24, 2))))); rg.rotation.x = Math.PI / 2 + (i % 2 ? 0.25 : -0.25); g.add(rg); }
+      g.scale.set(1, 0.01, 1); p.g.add(g); p.coc = { g: g, age: 0 }; p.spr.position.y = 56;
+    }
+    function free(p) {
+      if (!p.coc) return;
+      var wp = p.g.position; burst(wp.x, 20, wp.z, 0xf4efe9, 18, 70, 3.6, 0.6); shock(wp.x, wp.z, 0xffffff, 24, 0.6);
+      p.g.remove(p.coc.g); p.coc = null; p.spr.position.y = 37;
+    }
+    function cocTick(p, dt) {
+      if (!p.coc) return; var c = p.coc; c.age += dt;
+      var grow = Math.min(1, c.age / 0.7), e = 1 - Math.pow(1 - grow, 3);
+      c.g.scale.set(1 + (reduce ? 0 : Math.sin(c.age * 7) * 0.03), Math.max(0.01, e), 1);
+      c.g.rotation.y = reduce ? 0 : Math.sin(c.age * 3.1) * 0.12 + (1 - e) * 3;   /* wrapping in, then a struggle */
+    }
+    S.dbg3d = function () { return { atk: atk && { t: atk.t, big: atk.big, hit: atk.hit }, live: LIVE.length, next: nextAtk, t: t }; };   /* testing */
+    document.addEventListener('dn:fx', function (ev) {
+      var d = ev.detail || {}, p = d.i >= 0 ? pawns[d.i] : null;
+      if (d.k === 'pierce') { strike(true); nextAtk = t + 2.4; }
+      else if (d.k === 'blight') pawns.forEach(function (q) { q.poison = 3.2; q.bub = Math.random() * 0.2; });
+      else if (d.k === 'cleanse' && p) cure(p);
+      else if (d.k === 'cocoon' && p) cocoon(p);
+      else if (d.k === 'free' && p) free(p);
+    });
+    document.addEventListener('dn:step', function () {   /* a new step clears anything still running */
+      pawns.forEach(function (p) { if (p.coc) { p.g.remove(p.coc.g); p.coc = null; p.spr.position.y = 37; } p.poison = 0; p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1; });
+    });
+
     /* ---------- upright labels: copies of the floor's text, bubbles and cast bars ---------- */
     var LM = new Map(), CB = new Map();
     function effOpacity(el) { var o = 1, n = el; while (n && n !== svg && o > 0.01) { o *= parseFloat(getComputedStyle(n).opacity); n = n.parentNode; } return o; }
@@ -199,12 +344,26 @@
       sel.addEventListener('change', function () { me = sel.value; try { localStorage.setItem('dn3dMe', me); } catch (e) {} refit = 0; });
     }
 
-    /* ---------- camera: frames the action, eases between steps, drifts a little for depth ---------- */
-    var ctr = new T.OrbitControls(cam, r.domElement); ctr.enablePan = false; ctr.enableDamping = true; ctr.dampingFactor = 0.08;
-    ctr.minDistance = 260; ctr.maxDistance = 1100; ctr.maxPolarAngle = 1.35; ctr.enabled = false;
-    var manual = false; ctr.addEventListener('start', function () { manual = true; });
-    document.addEventListener('dn:step', function () { manual = false; refit = 0; });
-    var goal = { x: 0, z: 0, d: 700 }, cur = { x: 0, z: 0, d: 700 }, refit = 0, POL = 0.93;
+    /* ---------- camera: frames the action and eases between steps, until the viewer takes over ----------
+       Drag to turn, scroll to zoom, right-drag (or shift-drag) to pan. It can't go under the floor or too flat,
+       and panning stays over the arena. On phones the controls work in full screen, so the page still scrolls. */
+    var fine = !!(window.matchMedia && matchMedia('(pointer: fine)').matches);
+    var ctr = new T.OrbitControls(cam, r.domElement);
+    ctr.enableDamping = true; ctr.dampingFactor = 0.08; ctr.screenSpacePanning = false; ctr.panSpeed = 0.9; ctr.zoomSpeed = 0.9; ctr.rotateSpeed = 0.6;
+    ctr.minDistance = 200; ctr.maxDistance = 1000; ctr.minPolarAngle = 0.12; ctr.maxPolarAngle = 1.2;
+    var manual = false, rbtn = null;
+    ctr.addEventListener('start', function () { if (!manual) { manual = true; if (rbtn) rbtn.hidden = false; } });
+    if (ctl) {
+      rbtn = document.createElement('button'); rbtn.type = 'button'; rbtn.className = 'stb s3rs'; rbtn.textContent = 'Reset view'; rbtn.title = 'Back to the automatic camera'; rbtn.hidden = true;
+      ctl.insertBefore(rbtn, ctl.firstChild);
+      rbtn.addEventListener('click', function () { resetView(); });
+    }
+    var goal = { x: 0, z: 0, d: 700 }, cur = { x: 0, z: 0, d: 700, pol: 0.93, az: 0 }, refit = 0, POL = 0.93;
+    function resetView() {   /* ease back from wherever the viewer left the camera */
+      var o = V1.copy(cam.position).sub(ctr.target), d = o.length();
+      cur.x = ctr.target.x; cur.z = ctr.target.z; cur.d = d; cur.pol = Math.acos(Math.max(-1, Math.min(1, o.y / d))); cur.az = Math.atan2(o.x, o.z);
+      manual = false; refit = 0; if (rbtn) rbtn.hidden = true;
+    }
     function fit() {
       var pts = [[bs.x, bs.y]]; if (mobs.khalith && mobs.khalith.vis) pts.push([mobs.khalith.x, mobs.khalith.y]);
       units.forEach(function (u) { pts.push([u.x, u.y]); });
@@ -217,13 +376,21 @@
       goal.x = cx; goal.z = cz + goal.d * 0.1;   /* aim a little nearer so the arena sits higher, clear of the tip text */
     }
     function camTick(dt, t) {
-      if (stage.ownerDocument.body.classList.contains('stfull')) { ctr.enabled = true; r.domElement.style.pointerEvents = 'auto'; }
-      else { ctr.enabled = false; manual = false; r.domElement.style.pointerEvents = 'none'; }
-      if (manual) { ctr.update(); return; }
+      var on = fine || document.body.classList.contains('stfull');
+      ctr.enabled = on; r.domElement.style.pointerEvents = on ? 'auto' : 'none';
+      if (!on && manual) resetView();
+      if (manual) {
+        ctr.update();
+        var tg = ctr.target, ox = tg.x, oz = tg.z;   /* keep the view over the arena */
+        tg.x = Math.max(-230, Math.min(230, tg.x)); tg.z = Math.max(-185, Math.min(185, tg.z)); tg.y = 0;
+        cam.position.x += tg.x - ox; cam.position.z += tg.z - oz; cam.position.y = Math.max(cam.position.y, 40);
+        return;
+      }
       refit -= dt; if (refit <= 0) { fit(); refit = 0.6; }
-      var k = 1 - Math.exp(-dt * 1.4); cur.x += (goal.x - cur.x) * k; cur.z += (goal.z - cur.z) * k; cur.d += (goal.d - cur.d) * k;
-      var az = reduce ? 0 : Math.sin(t * 0.09) * 0.13;
-      cam.position.set(cur.x + Math.sin(az) * Math.sin(POL) * cur.d, Math.cos(POL) * cur.d, cur.z + Math.cos(az) * Math.sin(POL) * cur.d);
+      var k = 1 - Math.exp(-dt * 1.4), azg = reduce ? 0 : Math.sin(t * 0.09) * 0.13;
+      cur.x += (goal.x - cur.x) * k; cur.z += (goal.z - cur.z) * k; cur.d += (goal.d - cur.d) * k; cur.pol += (POL - cur.pol) * k;
+      cur.az += Math.atan2(Math.sin(azg - cur.az), Math.cos(azg - cur.az)) * k;
+      cam.position.set(cur.x + Math.sin(cur.az) * Math.sin(cur.pol) * cur.d, Math.cos(cur.pol) * cur.d, cur.z + Math.cos(cur.az) * Math.sin(cur.pol) * cur.d);
       ctr.target.set(cur.x, 0, cur.z); cam.lookAt(cur.x, 0, cur.z);
     }
 
@@ -349,7 +516,13 @@
       if (document.hidden) { last = now; return; }
       var dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
       pawns.forEach(function (p) {
-        var w = W(p.u.x, p.u.y); p.g.position.set(w[0], 0, w[1]);
+        var w = W(p.u.x, p.u.y);
+        if (p.lx !== null) p.spd += (Math.hypot(w[0] - p.lx, w[1] - p.lz) / Math.max(dt, 1e-3) - p.spd) * Math.min(1, dt * 6);
+        p.lx = w[0]; p.lz = w[1];
+        p.kick = Math.max(0, p.kick - dt * 22);
+        var jb = p.jab ? Math.sin(Math.PI * Math.min(1, p.jab.t / 0.32)) * 5 : 0;
+        p.g.position.set(w[0] + p.kx * p.kick + (p.jab ? p.jab.x * jb : 0), 0, w[1] + p.kz * p.kick + (p.jab ? p.jab.z * jb : 0));
+        poisonTick(p, dt); cocTick(p, dt);
         p.g.visible = p.u.g.style.opacity !== '0';
         var on = me && p.u.k === me; p.ring.material.opacity = on ? 0.55 + 0.35 * Math.sin(t * 4) : 0;
         p.spr.scale.setScalar(on ? 23 : 19);
@@ -357,11 +530,21 @@
       });
       var a = W(bs.x, bs.y), tk = S.tank(), tw = tk ? W(tk.x, tk.y) : null;
       spiderTick(arrax, a[0], a[1], tw ? Math.atan2(tw[0] - a[0], tw[1] - a[1]) : null, dt, t);
+      if (!reduce && !atk && t > nextAtk) { strike(false); nextAtk = t + 1.9 + Math.random() * 0.9; }
+      atkTick(dt);
+      if (!reduce) raiders(dt);
+      LIVE = LIVE.filter(function (f) { return f(dt); });
       var km = mobs.khalith;
       khal.g.visible = !!(km && km.vis);
       if (km && km.vis) {
-        var kw = W(km.x, km.y), kv = khal.lx === null ? null : Math.atan2(kw[0] - khal.lx, kw[1] - khal.lz);
-        spiderTick(khal, kw[0], kw[1], kv != null && Math.hypot(kw[0] - khal.lx, kw[1] - khal.lz) > 0.05 ? kv : null, dt, t);
+        var kw = W(km.x, km.y), vic = null;
+        pawns.forEach(function (p) { if (p.coc) vic = p; });
+        /* once she has wrapped someone she steps back a few yards and faces them, so the cocoon is in view */
+        var bx = 0, bz = 0, faceV = null;
+        if (vic) { var vx = kw[0] - vic.g.position.x, vz = kw[1] - vic.g.position.z, vd = Math.hypot(vx, vz) || 1; if (vd < 46) { bx = vx / vd * (46 - vd); bz = vz / vd * (46 - vd); } faceV = Math.atan2(-vx, -vz); }
+        khal.bx = (khal.bx || 0) + (bx - (khal.bx || 0)) * Math.min(1, dt * 4); khal.bz = (khal.bz || 0) + (bz - (khal.bz || 0)) * Math.min(1, dt * 4);
+        var kx2 = kw[0] + khal.bx, kz2 = kw[1] + khal.bz, kv = khal.lx === null ? null : Math.atan2(kx2 - khal.lx, kz2 - khal.lz);
+        spiderTick(khal, kx2, kz2, faceV != null ? faceV : (kv != null && Math.hypot(kx2 - khal.lx, kz2 - khal.lz) > 0.05 ? kv : null), dt, t);
       }
       camTick(dt, t);
       if (env) { env.tick(dt, t); fireL.forEach(function (l, i) { l.intensity = env.fires[i].l.intensity; }); r0.render(env.sc, cam); }

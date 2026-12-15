@@ -530,6 +530,7 @@
     var BF = $('#bface');
     /* shared with the 3D stage test (assets/stage3d.js): it reads these positions every frame */
     window.DN_STAGE = { b: b, units: units, bs: bs, mobs: mobs, svg: svg, stage: stage, tank: function () { return units[activeT]; } };
+    function fxEvt(k, u) { try { document.dispatchEvent(new CustomEvent('dn:fx', { detail: { k: k, i: u ? units.indexOf(u) : -1 } })); } catch (er) {} }   /* tells the 3D stage when a hit or a dispel lands */
     function draw() {
       bossG.setAttribute('transform', 'translate(' + bs.x + ' ' + bs.y + ')');
       if (!BF || !BF.isConnected) BF = $('#bface');
@@ -875,7 +876,7 @@
       pierce: function () {
         castBar('DREADFUL PIERCE', '#e5655a', 2000); sayRole('heal', 'Shield on the tank!', 300);
         later(function () {
-          var t = units[0]; say(t, 'Defensive up!');
+          var t = units[0]; say(t, 'Defensive up!'); fxEvt('pierce', t);
           var l = E('line', { x1: bs.x, y1: bs.y, x2: t.x, y2: t.y, stroke: '#e5655a', 'stroke-width': 5, 'stroke-linecap': 'round' });
           go(l, [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 700 });
           pulseRing(t.x, t.y, 6, 30, '#e5655a', 'rgba(229,101,90,.3)', 700);
@@ -885,12 +886,13 @@
       blight: function () {
         castBar('RUINOUS BLIGHT', '#8fe07a', 1500);
         later(function () {
+          fxEvt('blight');
           units.forEach(function (u) {
             go(E('circle', { cx: u.x, cy: u.y, r: 21, fill: 'rgba(120,210,90,.4)', stroke: '#8fe07a', 'stroke-width': 2 }), [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .2 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 3200 });
           });
           rise(tx(bs.x, bs.y - 44, '2,100 + poison for 15s', '#b6f2a4'), 2200);
           later(function () {
-            units.filter(function (u) { return u.k !== 'heal'; }).slice(0, 6).forEach(function (u, i) { later(function () { pulseRing(u.x, u.y, 4, 24, '#ffffff', 'rgba(255,255,255,.25)', 600); }, i * 220); });
+            units.filter(function (u) { return u.k !== 'heal'; }).slice(0, 6).forEach(function (u, i) { later(function () { pulseRing(u.x, u.y, 4, 24, '#ffffff', 'rgba(255,255,255,.25)', 600); fxEvt('cleanse', u); }, i * 220); });
             rise(tx(bs.x, bs.y - 44, 'Cleansed', '#6bd08a'), 1800);
           }, 1800);
         }, 1500);
@@ -1068,7 +1070,7 @@
     /* Coiled Gallows cocoon on one player, broken out by the raid */
     function cocoon(u) {
       var x = u.x, y = u.y + 2;
-      say(u, 'Webbed! Free me!');
+      say(u, 'Webbed! Free me!'); fxEvt('cocoon', u);
       go(E('circle', { cx: x, cy: y, r: 22, fill: 'rgba(235,235,235,.35)', stroke: '#e6eef2', 'stroke-width': 2.5 }), [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)', offset: .1 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: 3400 });
       [0, 60, 120].forEach(function (d) { var r = d * Math.PI / 180, dx = Math.cos(r) * 22, dy = Math.sin(r) * 22;
         go(E('line', { x1: x - dx, y1: y - dy, x2: x + dx, y2: y + dy, stroke: '#e6eef2', 'stroke-width': 1.5 }), [{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: 3400 }); });
@@ -1079,7 +1081,7 @@
         sayRole('range', 'Breaking you out!', 0);
       }, 700);
       later(function () {
-        pulseRing(x, y, 10, 34, '#fff', 'none', 700); rise(tx(x, y - 28, 'Free', '#e6eef2'), 1700);
+        pulseRing(x, y, 10, 34, '#fff', 'none', 700); rise(tx(x, y - 28, 'Free', '#e6eef2'), 1700); fxEvt('free', u);
         /* the web stays on the floor: walk around it */
         var w = E('g', {}); mk('circle', { cx: x, cy: y, r: 26, fill: 'rgba(235,235,235,.12)', stroke: '#cfd8dc', 'stroke-dasharray': '3 4' }, w);
         for (var k = 0; k < 4; k++) { var a = k * Math.PI / 4; mk('line', { x1: x - Math.cos(a) * 26, y1: y - Math.sin(a) * 26, x2: x + Math.cos(a) * 26, y2: y + Math.sin(a) * 26, stroke: '#cfd8dc', 'stroke-width': 1, opacity: .6 }, w); }
@@ -1130,8 +1132,8 @@
           if (!gapShown && inside && t > 2600) { gapShown = true; rise(tx((k.x + u.x) / 2, (k.y + u.y) / 2 + 20, 'Just out of her reach', '#6bd08a'), 2400); }
         } else if (!caught) {
           var kx = u.x - k.x, ky = u.y - k.y, kd = Math.hypot(kx, ky), ks = vr * 1.7 * dt;
-          if (kd > 17) { k.x += kx / kd * Math.min(ks, kd - 16); k.y += ky / kd * Math.min(ks, kd - 16); }
-          else {
+          if (kd > 17) { var mv = Math.min(ks, kd - 16); k.x += kx / kd * mv; k.y += ky / kd * mv; kd -= mv; }   /* check again after moving, so slower screens still see the catch */
+          if (kd <= 17) {
             caught = true; teth.style.opacity = 0; tl.style.opacity = 0;
             castBar('COILED GALLOWS', '#cfd8dc', 3000, k.x, k.y); later(function () { cocoon(u); }, 3000);
           }
