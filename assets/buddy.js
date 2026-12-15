@@ -288,4 +288,20 @@
     (function goof() { setTimeout(function () { if (on && !fig.classList.contains('talk')) act(['scratch', 'hop', 'brows', 'wiggle'][Math.floor(Math.random() * 4)], 1300); goof(); }, 7000 + Math.random() * 6000); })();
   }
   setOn(on);
+
+  /* ---- 3D test mode: ?buddy=3d turns it on (remembered), ?buddy=2d turns it off ---- */
+  var mode = (location.search.match(/[?&]buddy=(2d|3d)/i) || [])[1];
+  try { if (mode) localStorage.setItem('dnBuddyMode', mode.toLowerCase()); mode = localStorage.getItem('dnBuddyMode'); } catch (e) {}
+  if (mode === '3d') {
+    window.DN_BUD = {
+      fig: fig, bud: bud, reduce: reduce, model: 'assets/avatars/bizdude.vrm?v=1',
+      talking: function () { return fig.classList.contains('talk'); },
+      speaking: function () { return speaking; },
+      level: function () { return an ? lv : null; },
+      fail: function () { bud.classList.remove('bud3d', 'bud3d-ready'); }
+    };
+    bud.classList.add('bud3d');
+    var js = function (src, cb) { var e = document.createElement('script'); e.src = src; e.onload = cb; e.onerror = window.DN_BUD.fail; document.head.appendChild(e); };
+    js('assets/vendor/vrmkit.min.js?v=1', function () { js('assets/buddy3d.js?v=1'); });
+  }
 })();

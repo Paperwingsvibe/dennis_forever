@@ -397,3 +397,13 @@ body.stfull .bub p{font-size:clamp(1rem,1.25vw,1.25rem)}
   body.stfull .bud{right:150px}
 }
 @media(prefers-reduced-motion:reduce){.bud *,.bud{animation:none!important;transition:none!important}}
+
+/* ---------- 3D raid buddy (test, ?buddy=3d) ---------- */
+.bud3dc{display:none;width:100%;height:200px;pointer-events:none}
+.bud3dc canvas{display:block;width:100%;height:100%}
+.bud.bud3d-ready .budf{width:160px}
+.bud.bud3d-ready .budf>svg{display:none}
+.bud.bud3d-ready .bud3dc{display:block}
+.bud.bud3d-ready .budx{top:8px;right:14px}
+body.stfull .bud.bud3d-ready .budf{width:210px}body.stfull .bud3dc{height:262px}
+@media(max-width:760px){.bud.bud3d-ready .budf{width:92px}.bud3dc{height:118px}.bud.bud3d-ready .budx{top:2px;right:2px}}
