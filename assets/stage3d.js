@@ -10,7 +10,7 @@
   if (!/[?&]stage=3d\b/i.test(location.search)) return;
   var S = window.DN_STAGE, ID = S && S.b && S.b.id;
   if (!S || ['khalith', 'chillhowl', 'tangleclaw', 'well', 'amethrax'].indexOf(ID) < 0) return;
-  var sc0 = document.createElement('script'); sc0.src = 'assets/vendor/three3d.min.js?v=2'; sc0.onload = init; document.head.appendChild(sc0);
+  var sc0 = document.createElement('script'); sc0.src = 'assets/vendor/three3d.min.js?v=3'; sc0.onload = init; document.head.appendChild(sc0);
 
   function init() {
     var T = window.T3; if (!T) return;
@@ -30,7 +30,7 @@
     function css3(c) { return '#' + ('00000' + c.toString(16)).slice(-6); }
 
     /* ---------- layers: the room (WebGL) under the flat floor effects (CSS 3D) under the 3D models (WebGL) under the upright labels ---------- */
-    var box = document.createElement('div'); box.className = 's3d'; box.style.background = css3(TH.clear); stage.insertBefore(box, stage.firstChild);
+    var box = document.createElement('div'), box3d = box; box.className = 's3d'; box.style.background = css3(TH.clear); stage.insertBefore(box, stage.firstChild);
     document.body.classList.add('st3d');
     var r0; try { r0 = new T.WebGLRenderer({ antialias: true }); } catch (e) { r0 = null; }
     if (r0) { r0.domElement.className = 's3denv'; box.appendChild(r0.domElement); r0.outputColorSpace = T.SRGBColorSpace; r0.setClearColor(TH.clear, 1); }
@@ -86,37 +86,7 @@
       return { u: u, g: g, spr: spr, col: col, parts: [bd, hd], stand: null, trail: trail(col), lx: null, lz: null, mat: m, spd: 0, kick: 0, kx: 0, kz: 0, jab: null, next: 0.5 + Math.random() * 2, poison: 0, bub: 0, coc: null };
     });
 
-    /* ---------- real characters (test, Khalith only): a guild member's armory render from Blizzard, standing on their spot ----------
-       The PNG is kept exactly as Blizzard serves it (assets/renders); only the area with the character is shown, by
-       texture coordinates. It turns to face the camera like a cut-out, and the role icon floats above it. */
-    var STANDTINT = 0xfff1e4, STAND = ID === 'khalith' ? { tank: { src: 'assets/renders/shaysdead-main-raw.png?v=1', h: 60, glow: 0x8fbaff, who: 'Shaysdead' } } : {};
-    var standDone = {};
-    pawns.forEach(function (p) {
-      var cfg = STAND[p.u.k]; if (!cfg || standDone[p.u.k]) return; standDone[p.u.k] = 1;
-      var im = new Image();
-      im.onload = function () {
-        var w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-        var cx2 = cv.getContext('2d'); cx2.drawImage(im, 0, 0);
-        var px = cx2.getImageData(0, 0, w, h).data, x0 = w, x1 = 0, y0 = h, y1 = 0;
-        for (var yy = 0; yy < h; yy += 2) for (var xx = 0; xx < w; xx += 2) if (px[(yy * w + xx) * 4 + 3] > 8) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
-        x0 = Math.max(0, x0 - 4); y0 = Math.max(0, y0 - 4); x1 = Math.min(w, x1 + 4); y1 = Math.min(h, y1 + 4);
-        var tex = new T.CanvasTexture(im); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-        tex.repeat.set((x1 - x0) / w, (y1 - y0) / h); tex.offset.set(x0 / w, 1 - y1 / h);
-        var H = cfg.h, Wd = H * (x1 - x0) / (y1 - y0), geo = new T.PlaneGeometry(Wd, H); geo.translate(0, H / 2, 0);
-        var m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex, color: STANDTINT, transparent: true, alphaTest: 0.04, side: T.DoubleSide }));
-        m.position.y = 2.2; p.g.add(m); p.stand = m;
-        var lift = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.35, blending: T.AdditiveBlending, depthWrite: false, alphaTest: 0.04 }));
-        lift.position.z = 0.05; m.add(lift);
-        var gc = document.createElement('canvas'); gc.width = 64; gc.height = 128; var gx = gc.getContext('2d'), gg = gx.createRadialGradient(32, 64, 2, 32, 64, 60);
-        gg.addColorStop(0, 'rgba(255,255,255,.9)'); gg.addColorStop(0.5, 'rgba(255,255,255,.35)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = gg; gx.fillRect(0, 0, 64, 128);
-        var glow = new T.Mesh(new T.PlaneGeometry(Wd * 1.5, H * 1.15), new T.MeshBasicMaterial({ map: new T.CanvasTexture(gc), color: cfg.glow || 0xffffff, transparent: true, opacity: 0.45, blending: T.AdditiveBlending, depthWrite: false }));
-        glow.position.set(0, H * 0.5, -1.5); m.add(glow);
-        p.parts.forEach(function (o) { o.visible = false; });
-        p.spr.position.y = H + 12;
-        var cr = document.createElement('div'); cr.className = 's3dcred'; cr.textContent = cfg.who + ': character render © Blizzard Entertainment'; box.appendChild(cr);
-      };
-      im.src = cfg.src;
-    });
+    var STANDTINT = 0xfff1e4;
 
     /* short fading ribbon behind anyone who moves */
     function trail(col) {
@@ -468,6 +438,47 @@
     function pawnOf(u) { for (var i = 0; i < pawns.length; i++) if (pawns[i].u === u) return pawns[i]; return null; }
     var V1 = new T.Vector3(), V2 = new T.Vector3();
 
+    /* ---------- the main tank as a real WoW character (test, Khalith only) ----------
+       A male Tauren exported from Corey's own WoW Forever install with wow.export, trimmed to the animations a tank needs.
+       He faces the boss, swings every couple of seconds, blocks some hits, flinches on Dreadful Pierce and runs when he moves. */
+    var TK3 = null;
+    if (ID === 'khalith' && T.GLTFLoader) new T.GLTFLoader().load('assets/models/tauren-tank.glb?v=1', function (gl) {
+      var p = pawnOf(S.tank()); if (!p) return;
+      var m = gl.scene, hold = new T.Group(), inner = new T.Group(); inner.add(m); hold.add(inner); p.g.add(hold);
+      inner.rotation.y = -Math.PI / 2;   /* the game's models face +x; turn him to face +z like the other models */
+      var box = new T.Box3().setFromObject(m), k = 54 / Math.max(1e-3, box.max.y - box.min.y);
+      inner.scale.setScalar(k); inner.position.y = 2.6 - box.min.y * k;
+      var mats = [];
+      m.traverse(function (o) { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (mt) { mt.metalness = 0; mt.roughness = 0.75; if (mt.emissive) mats.push(mt); }); });
+      p.parts.forEach(function (o) { o.visible = false; }); p.sprY = 70; p.spr.position.y = 70; p.mats3 = mats;
+      var mixer = new T.AnimationMixer(m), A = {};
+      gl.animations.forEach(function (c) { A[c.name] = mixer.clipAction(c); });
+      TK3 = { p: p, hold: hold, mixer: mixer, A: A, cur: null, yaw: 0, busy: 0, swing: 1.2, lx: null, lz: null, dx: 0, dz: 1 };
+      tkPlay('Ready1H');
+      var cr = document.createElement('div'); cr.className = 's3dcred'; cr.textContent = 'Tank model from World of Warcraft \u00a9 Blizzard Entertainment'; box3d.appendChild(cr);
+    });
+    function tkPlay(n, once) {
+      var a = TK3.A[n]; if (!a) return;
+      if (!once && TK3.cur === a) return;
+      a.reset(); a.setLoop(once ? T.LoopOnce : T.LoopRepeat, Infinity); a.clampWhenFinished = !!once; a.setEffectiveWeight(1); a.play();
+      if (TK3.cur && TK3.cur !== a) TK3.cur.crossFadeTo(a, 0.18, false);
+      TK3.cur = a; TK3.busy = once ? Math.max(0.2, a.getClip().duration - 0.12) : 0;
+    }
+    function tankTick(dt) {
+      if (!TK3) return; var P = TK3.p, gp = P.g.position;
+      TK3.mixer.update(reduce ? 0 : dt);
+      if (TK3.lx !== null) { var mx = gp.x - TK3.lx, mz = gp.z - TK3.lz, ml = Math.hypot(mx, mz); if (ml > 0.05) { TK3.dx = mx / ml; TK3.dz = mz / ml; } }
+      TK3.lx = gp.x; TK3.lz = gp.z;
+      var moving = P.spd > 18, bp = BOSS.g.position;
+      var face = moving ? Math.atan2(TK3.dx, TK3.dz) : Math.atan2(bp.x - gp.x, bp.z - gp.z);
+      TK3.yaw = angTo(TK3.yaw, face, Math.min(1, dt * 7)); TK3.hold.rotation.y = TK3.yaw;
+      if (TK3.busy > 0) { TK3.busy -= dt; if (!moving) return; }
+      if (moving) { tkPlay('Run'); return; }
+      tkPlay('Ready1H');
+      TK3.swing -= dt;
+      if (TK3.swing <= 0 && !reduce) { var r2 = Math.random(); tkPlay(r2 < 0.38 ? 'Attack1H' : r2 < 0.76 ? 'Attack1H_1' : r2 < 0.92 ? 'ShieldBash' : 'Special1H', true); TK3.swing = 1.5 + Math.random() * 1.1; }
+    }
+
     /* ---------- the boss and the adds ---------- */
     var BOSS = ID === 'khalith' ? spider(24, 0x55426a, 0xb06bff, 0xff3b30) : ID === 'chillhowl' ? yeti() : ID === 'tangleclaw' ? furbolg() : ID === 'well' ? waterLord() : golem();
     halo(BOSS, TH.ring, ID === 'khalith' ? 62 : ID === 'well' ? 58 : 52);
@@ -523,6 +534,7 @@
       burst(V1.x - V2.x * 4, 22, V1.z - V2.z * 4, big ? TH.hit : 0xfff0c0, big ? 22 : 8, big ? 100 : 55, big ? 5.5 : 3.4, big ? 0.55 : 0.4);   /* on the tank's near side, so the boss doesn't hide it */
       if (big) shock(V1.x, V1.z, TH.hit, 30, 0.7);
       p.kick = big ? 7 : 2.5; p.kx = -V2.x; p.kz = -V2.z;
+      if (TK3 && TK3.p === p) { if (big) tkPlay('CombatWound', true); else if (!TK3.busy && Math.random() < 0.35) tkPlay('ShieldBlock', true); }
     }
 
     /* raiders: a small attack wiggle only (no projectiles): melee and ranged toward the nearest enemy, healers toward the tank */
@@ -549,6 +561,7 @@
       p.poison -= dt; var on = p.poison > 0;
       p.mat.emissive.copy(on ? GREEN : BLACK); p.mat.emissiveIntensity = on ? 0.35 + 0.1 * Math.sin(t * 8) : 1;
       if (p.stand) p.stand.material.color.set(on ? 0xa8ff9e : STANDTINT);
+      if (p.mats3) p.mats3.forEach(function (m) { m.emissive.copy(on ? GREEN : BLACK); m.emissiveIntensity = on ? 0.3 : 1; });
       if (!on || reduce) return;
       p.bub -= dt; if (p.bub > 0) return; p.bub = 0.16;
       var o = spr(dotT, 0x7dff6a, 2.6 + Math.random() * 1.6, 0.9), a = Math.random() * 6.283, age = 0, L = 0.7 + Math.random() * 0.3, x0 = p.g.position.x + Math.cos(a) * 7, z0 = p.g.position.z + Math.sin(a) * 7;
@@ -558,6 +571,7 @@
     /* the cure: sparkles spin up around the player and a ring flashes at their feet */
     function cure(p) {
       p.poison = 0; p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1; if (p.stand) p.stand.material.color.set(STANDTINT);
+      if (p.mats3) p.mats3.forEach(function (m) { m.emissive.copy(BLACK); });
       var px = p.g.position.x, pz = p.g.position.z, N = 10, parts = [], age = 0, L = 1.25;
       for (var i = 0; i < N; i++) parts.push(spr(starT, i % 2 ? 0xffffff : 0x9dffc4, 9));
       shock(px, pz, 0x9dffc4, 26, 0.8); burst(px, 30, pz, 0xc8ffe0, 8, 30, 3, 0.7);
@@ -636,7 +650,7 @@
       else if (d.k === 'free' && p) free(p);
     });
     document.addEventListener('dn:step', function () {   /* a new step clears anything still running */
-      pawns.forEach(function (p) { if (p.coc) { p.g.remove(p.coc.g); p.coc = null; p.spr.position.y = 37; } p.poison = 0; p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1; if (p.stand) p.stand.material.color.set(STANDTINT); });
+      pawns.forEach(function (p) { if (p.coc) { p.g.remove(p.coc.g); p.coc = null; p.spr.position.y = p.sprY || 37; } p.poison = 0; p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1; if (p.mats3) p.mats3.forEach(function (m) { m.emissive.copy(BLACK); }); });
       scanT = 0;
     });
 
@@ -1139,7 +1153,7 @@
       var a = W(bs.x, bs.y), tk = S.tank(), tw = tk ? W(tk.x, tk.y) : null, face = tw ? Math.atan2(tw[0] - a[0], tw[1] - a[1]) : null;
       if (BOSS.kind === 'spider') spiderTick(BOSS, a[0], a[1], face, dt, t); else rigTick(BOSS, a[0], a[1], face, dt, t);
       if (!reduce && !atk && !BOSS.jump && !(BOSS.cast > 0) && t > nextAtk) { strike(false); nextAtk = t + 1.9 + Math.random() * 0.9; }
-      atkTick(dt);
+      atkTick(dt); tankTick(dt);
       if (BOSS.kind === 'rig') rigPost(BOSS, dt, t);
       if (!reduce) raiders(dt);
       LIVE = LIVE.filter(function (f) { return f(dt); });
