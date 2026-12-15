@@ -118,6 +118,8 @@
       if (/Online|Google/i.test(n) || v.localService === false) sc += 15;
       if (/en[-_]US/i.test(v.lang)) sc += 12; else if (/en[-_](GB|AU|CA|IE)/i.test(v.lang)) sc += 6;
       if (/Andrew|Guy|Brian|Christopher|Eric|Davis|Evan|Nathan|Aaron|Tom|Alex|Daniel|Arthur|Jamie|Reed|Rocko/i.test(n)) sc += 8;
+      if (/\bMale\b/i.test(n)) sc += 8;
+      if (/Microsoft (David|Mark|Zira|Hazel|George|Susan)\b(?!.*(Natural|Online))/i.test(n)) sc -= 30;   /* the old robotic Windows voices */
       if (/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Grandma|Grandpa|Eddy|Flo|Sandy|Shelley/i.test(n)) sc -= 200;
       if (sc > bs) { bs = sc; best = v; }
     });
@@ -138,6 +140,7 @@
     if (!voiceOn || !on || !synth || !s) return;
     var busy = synth.speaking || synth.pending;
     hush();
+    if (!voice || /Microsoft (David|Mark|Zira)\b/i.test(voice.name)) voice = pickVoice() || voice;   /* Chrome loads its better voices a moment late */
     var u = new SpeechSynthesisUtterance(spoken(s)); window.__dnU = u;   /* keep a reference so the browser doesn't drop it mid-line */
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
     u.rate = 1.04; u.pitch = 1;
@@ -148,6 +151,7 @@
     function go() { try { synth.resume(); synth.speak(u); } catch (e) { speaking = false; } }
     /* speak right away when nothing is playing (phones need that for the first tap); after a cancel, wait a beat */
     if (busy) setTimeout(go, 90); else go();
+    setTimeout(function () { if (window.__dnU === u && speaking) { speaking = false; if (!typing) fig.classList.remove('talk'); } }, 2500 + s.length * 75);
   }
   /* lets Play cycle wait for him to finish talking before the next step */
   window.DN_BUSY = function () { return !!(on && voiceOn && synth && (speaking || synth.speaking || synth.pending)); };
