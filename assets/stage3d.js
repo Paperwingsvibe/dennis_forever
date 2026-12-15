@@ -442,7 +442,7 @@
        A male Tauren exported from Corey's own WoW Forever install with wow.export, trimmed to the animations a tank needs.
        He faces the boss, swings every couple of seconds, blocks some hits, flinches on Dreadful Pierce and runs when he moves. */
     var TK3 = null;
-    if (ID === 'khalith' && T.GLTFLoader) new T.GLTFLoader().load('assets/models/tauren-tank.glb?v=1', function (gl) {
+    if (ID === 'khalith' && T.GLTFLoader) new T.GLTFLoader().load('assets/models/tauren-tank.glb?v=2', function (gl) {
       var p = pawnOf(S.tank()); if (!p) return;
       var m = gl.scene, hold = new T.Group(), inner = new T.Group(); inner.add(m); hold.add(inner); p.g.add(hold);
       inner.rotation.y = -Math.PI / 2;   /* the game's models face +x; turn him to face +z like the other models */
