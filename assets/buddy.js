@@ -295,7 +295,7 @@
   if (mode === '3d') {
     /* free test avatars: the orc cook (CC0, Almighty) and the gnome (CC0, 100Avatars #047) */
     var AVS = {
-      orc: { name: 'Orc', url: 'assets/avatars/orc-cook.glb?v=1', head: 'Head', idle: 'idle', zoom: 1.45,
+      orc: { name: 'Orc', url: 'assets/avatars/orc-cook.glb?v=1', head: 'Head', idle: 'idle', waistUp: 0.42, turn: 0.38,
              jaw: { front: 'x', mouthY: 0.82, fMin: 0.03, hinge: 0.02, angle: 0.32 },
              blink: { eyes: [[0.8805, 0.0276], [0.8805, -0.021]], rs: 0.018, ry: 0.015, fMin: 0.06 } },
       gnome: { name: 'Gnome', url: 'assets/avatars/gnome.vrm?v=1' }
@@ -320,6 +320,6 @@
       location.href = location.pathname + '?buddy=3d&av=' + asel.value;
     });
     var js = function (src, cb) { var e = document.createElement('script'); e.src = src; e.onload = cb; e.onerror = window.DN_BUD.fail; document.head.appendChild(e); };
-    js('assets/vendor/vrmkit.min.js?v=2', function () { js('assets/buddy3d.js?v=4'); });
+    js('assets/vendor/vrmkit.min.js?v=2', function () { js('assets/buddy3d.js?v=5'); });
   }
 })();

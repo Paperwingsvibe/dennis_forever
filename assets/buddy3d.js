@@ -27,7 +27,7 @@
   function size() {
     var w = box.clientWidth || 150, h = box.clientHeight || 190;
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); r.setSize(w, h, false);
-    cam.aspect = w / h; cam.updateProjectionMatrix();
+    cam.aspect = w / h; cam.updateProjectionMatrix(); if (typeof fitCam === 'function') fitCam();
   }
   if (window.ResizeObserver) new ResizeObserver(size).observe(box); else window.addEventListener('resize', size);
   /* head-and-shoulders framing from the top of the model down to just below the neck */
@@ -40,8 +40,8 @@
   var ld = new K.GLTFLoader(); ld.register(function (p) { return new K.VRMLoaderPlugin(p); });
   ld.load(AV.url, function (g) {
     if (g.userData.vrm) setupVRM(g); else setupGLB(g);
-    size(); ready = true; frame();
-    bud.classList.add('bud3d-ready');
+    if (AV.waistUp) bud.classList.add('bud3d-tall');
+    bud.classList.add('bud3d-ready'); size(); fitCam(); ready = true; frame();
   }, undefined, function () { B.fail(); });
 
   /* ---------- VRM avatar (gnome) ---------- */
@@ -91,10 +91,22 @@
       mixer.clipAction(clip).play(); mixer.update(0);
     }
     if (AV.jaw && jawMesh && head) buildJaw(jawMesh, jawMesh.skeleton.bones.indexOf(head), AV.jaw);
-    root.updateMatrixWorld(true);
+    rootRotY += AV.turn || 0;            /* a three-quarter turn toward the speech bubble reads as 3D */
+    root.rotation.y = rootRotY; root.updateMatrixWorld(true);
     var bb = new K.Box3().setFromObject(root), hp = new K.Vector3();
     if (head) head.getWorldPosition(hp); else hp.set(0, bb.max.y * 0.85, 0);
-    frameShot(bb.max.y, hp.y, hp.x, hp.z);
+    if (AV.waistUp) {
+      /* waist-up shot with his whole outline inside the frame, so nothing is cut off by straight edges */
+      var h = bb.max.y - bb.min.y, lo = bb.min.y + h * AV.waistUp, hi = bb.max.y + h * 0.03;
+      camY = (lo + hi) / 2; camX = (bb.min.x + bb.max.x) / 2; camZ = hp.z;
+      fitW = (bb.max.x - bb.min.x) * 0.5 * 1.12; fitH = (hi - lo) / 2 * 1.04;
+    } else frameShot(bb.max.y, hp.y, hp.x, hp.z);
+  }
+  var fitW = 0, fitH = 0;
+  function fitCam() {   /* distance that fits both the height and the width of the shot */
+    if (!fitH) return;
+    var tn = Math.tan(cam.fov * Math.PI / 360);
+    camD = Math.max(fitH / tn, fitW / (tn * cam.aspect));
   }
   /* A jaw-drop shape made in code: points that follow the head bone, sit below the mouth line and toward the
      front swing down around a hinge near the ears. The lip crease in the texture stretches into the open mouth. */
@@ -176,7 +188,7 @@
       root.position.y = bounce * 0.06;
       root.rotation.y = rootRotY + spin;
     }
-    cam.position.set(camX, camY + 0.04 * camD, camZ + camD); cam.lookAt(camX, camY, camZ);
+    cam.position.set(camX, camY + 0.06 * camD, camZ + camD); cam.lookAt(camX, camY, camZ);
     r.render(sc, cam);
   }
   var hold = false;
