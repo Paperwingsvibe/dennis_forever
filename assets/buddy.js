@@ -149,7 +149,8 @@
   /* ---- recorded clips with the mouth following the loudness of the audio ---- */
   var aud = null, actx = null, an = null, abuf = null, raf = 0, lv = 0, clipN = 0, wd = 0, lastText = '', curKey = '';
   var mo = bud.querySelector('.bmo');
-  function clipURL(key) { return 'assets/voice/' + key + '.mp3?v=' + CLIPV; }
+  var VOICEDIR = 'assets/voice/';   /* the 3D orc swaps in his own deeper, growly voice */
+  function clipURL(key) { return VOICEDIR + key + '.mp3?v=' + CLIPV; }
   function endClip() { clearTimeout(wd); speaking = false; stopLips(); if (!typing) fig.classList.remove('talk'); }
   function lipsInit() {   /* call from a tap: browsers only start audio processing after one */
     if (reduce || !aud) return;
@@ -295,7 +296,7 @@
   if (mode === '3d') {
     /* free test avatars: the orc cook (CC0, Almighty) and the gnome (CC0, 100Avatars #047) */
     var AVS = {
-      orc: { name: 'Orc', url: 'assets/avatars/orc-cook.glb?v=1', head: 'Head', idle: 'idle', waistUp: 0.42, turn: 0.38,
+      orc: { name: 'Orc', url: 'assets/avatars/orc-cook.glb?v=1', voice: 'assets/voice-orc/', voicev: 'orc1', head: 'Head', idle: 'idle', waistUp: 0.42, turn: 0.38,
              jaw: { front: 'x', mouthY: 0.82, fMin: 0.03, hinge: 0.02, angle: 0.32 },
              blink: { eyes: [[0.8805, 0.0276], [0.8805, -0.021]], rs: 0.018, ry: 0.015, fMin: 0.06 } },
       gnome: { name: 'Gnome', url: 'assets/avatars/gnome.vrm?v=1' }
@@ -303,6 +304,7 @@
     var av = (location.search.match(/[?&]av=(orc|gnome)/i) || [])[1];
     try { if (av) localStorage.setItem('dnBuddyAv', av.toLowerCase()); av = localStorage.getItem('dnBuddyAv'); } catch (e) {}
     if (!AVS[av]) av = 'orc';
+    if (AVS[av].voice) { VOICEDIR = AVS[av].voice; CLIPV = AVS[av].voicev || CLIPV; }
     window.DN_BUD = {
       fig: fig, bud: bud, reduce: reduce, avatar: AVS[av],
       talking: function () { return fig.classList.contains('talk'); },
