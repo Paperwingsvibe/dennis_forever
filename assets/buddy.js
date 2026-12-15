@@ -147,7 +147,7 @@
     return s.replace(/(\d+):00/g, '$1 minutes').replace(/\b[A-Z]{2,}(?:'[A-Z]+)?\b/g, function (w) { return w.toLowerCase(); });
   }
   /* ---- recorded clips with the mouth following the loudness of the audio ---- */
-  var aud = null, actx = null, an = null, abuf = null, raf = 0, lv = 0, clipN = 0, wd = 0, lastText = '', curKey = '';
+  var aud = null, actx = null, an = null, abuf = null, fbuf = null, raf = 0, lv = 0, tone = 0.5, sib = 0, clipN = 0, wd = 0, lastText = '', curKey = '';
   var mo = bud.querySelector('.bmo');
   var VOICEDIR = 'assets/voice/';   /* the 3D orc swaps in his own deeper, growly voice */
   function clipURL(key) { return VOICEDIR + key + '.mp3?v=' + CLIPV; }
@@ -158,7 +158,7 @@
     try { if (!actx) actx = new AC(); } catch (e) { actx = null; return; }
     var hook = function () {
       if (an || actx.state !== 'running') return;
-      try { var src = actx.createMediaElementSource(aud); an = actx.createAnalyser(); an.fftSize = 512; src.connect(an); an.connect(actx.destination); abuf = new Uint8Array(an.fftSize); } catch (e) { an = null; }
+      try { var src = actx.createMediaElementSource(aud); an = actx.createAnalyser(); an.fftSize = 512; src.connect(an); an.connect(actx.destination); abuf = new Uint8Array(an.fftSize); fbuf = new Uint8Array(an.frequencyBinCount); } catch (e) { an = null; }
     };
     if (actx.state === 'running') hook(); else if (actx.resume) actx.resume().then(hook, function () {});
   }
@@ -168,6 +168,12 @@
     var sum = 0; for (var i = 0; i < abuf.length; i++) { var d = (abuf[i] - 128) / 128; sum += d * d; }
     var t = Math.min(1, Math.max(0, (Math.sqrt(sum / abuf.length) - 0.012) * 7));
     lv += (t - lv) * (t > lv ? 0.65 : 0.3);
+    /* how bright the sound is: low for "oo/oh", high for "ee", and how much hiss there is for "s/sh/f" (3D mouth shapes) */
+    an.getByteFrequencyData(fbuf);
+    var hz = actx.sampleRate / an.fftSize, e = 0, c = 0, hi = 0;
+    for (i = 2; i < fbuf.length; i++) { var m = fbuf[i] * fbuf[i], f = i * hz; if (f < 9500) { e += m; c += m * f; } if (f > 4000) hi += m; }
+    var cen = e > 0 ? c / e : 1200, tn = Math.min(1, Math.max(0, (cen - 650) / 2200)), sb = e > 0 ? Math.min(1, Math.max(0, hi / (e + 1) * 3 - 0.15)) : 0;
+    tone += (tn - tone) * 0.35; sib += (sb - sib) * 0.4;
     mo.style.transform = 'scaleY(' + (0.3 + lv * 0.85).toFixed(3) + ')';
     raf = requestAnimationFrame(lipLoop);
   }
@@ -294,22 +300,30 @@
   var mode = (location.search.match(/[?&]buddy=(2d|3d)/i) || [])[1];
   try { if (mode) localStorage.setItem('dnBuddyMode', mode.toLowerCase()); mode = localStorage.getItem('dnBuddyMode'); } catch (e) {}
   if (mode === '3d') {
-    /* free test avatars: the orc cook (CC0, Almighty) and the gnome (CC0, 100Avatars #047) */
+    /* test avatars: a realistic human from Avatar SDK's MetaPerson Creator (full face rig), the orc cook (CC0, Almighty)
+       and the gnome (CC0, 100Avatars #047) */
     var AVS = {
+      human: { name: 'Human', url: 'assets/avatars/human.glb?v=1', head: 'Head', waistUp: 0.45, turn: 0.32, arkit: true,
+               rest: { arm: 1.5, curl: [0.35, 0.5, 0.35] }, gest: [1.2, 0.4, 1.35, 0.8, 1],
+               act: { think: { k: 'idle', R: [0.72, -0.25, 2.02, 0.35, 0.3], L: [0.28, -0.3, 1.25, 0.2, 0], head: [0.1, -0.22, 0.1], dur: [3.6, 4.6] } },
+               bones: { Hip: 'Hips', Spine01: 'Spine1', Spine02: 'Spine2', L_Clavicle: 'LeftShoulder', R_Clavicle: 'RightShoulder',
+                        L_Upperarm: 'LeftArm', R_Upperarm: 'RightArm', L_Forearm: 'LeftForeArm', R_Forearm: 'RightForeArm', L_Hand: 'LeftHand', R_Hand: 'RightHand' } },
       orc: { name: 'Orc', url: 'assets/avatars/orc-cook.glb?v=1', voice: 'assets/voice-orc/', voicev: 'orc1', head: 'Head', idle: 'idle', waistUp: 0.42, turn: 0.38,
              jaw: { front: 'x', mouthY: 0.82, fMin: 0.03, hinge: 0.02, angle: 0.32 },
              blink: { eyes: [[0.8805, 0.0276], [0.8805, -0.021]], rs: 0.018, ry: 0.015, fMin: 0.06 } },
       gnome: { name: 'Gnome', url: 'assets/avatars/gnome.vrm?v=1' }
     };
-    var av = (location.search.match(/[?&]av=(orc|gnome)/i) || [])[1];
+    var av = (location.search.match(/[?&]av=(human|orc|gnome)/i) || [])[1];
     try { if (av) localStorage.setItem('dnBuddyAv', av.toLowerCase()); av = localStorage.getItem('dnBuddyAv'); } catch (e) {}
-    if (!AVS[av]) av = 'orc';
+    if (!AVS[av]) av = 'human';
     if (AVS[av].voice) { VOICEDIR = AVS[av].voice; CLIPV = AVS[av].voicev || CLIPV; }
     window.DN_BUD = {
       fig: fig, bud: bud, reduce: reduce, avatar: AVS[av],
       talking: function () { return fig.classList.contains('talk'); },
       speaking: function () { return speaking; },
       level: function () { return an ? lv : null; },
+      tone: function () { return an ? tone : null; },
+      sib: function () { return an ? sib : null; },
       fail: function () { bud.classList.remove('bud3d', 'bud3d-ready'); }
     };
     bud.classList.add('bud3d');
@@ -322,6 +336,6 @@
       location.href = location.pathname + '?buddy=3d&av=' + asel.value;
     });
     var js = function (src, cb) { var e = document.createElement('script'); e.src = src; e.onload = cb; e.onerror = window.DN_BUD.fail; document.head.appendChild(e); };
-    js('assets/vendor/vrmkit.min.js?v=2', function () { js('assets/buddy3d.js?v=9'); });
+    js('assets/vendor/vrmkit.min.js?v=3', function () { js('assets/buddy3d.js?v=10'); });
   }
 })();

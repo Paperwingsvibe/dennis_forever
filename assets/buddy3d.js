@@ -1,6 +1,7 @@
 /* 3D raid buddy (test). Turned on with ?buddy=3d on a Barrow boss page (?buddy=2d turns it back off).
    Avatars: a CC0 gnome from Polygonal Mind's 100Avatars (VRM, has mouth shapes) and the CC0 "Orc Cook" by Almighty
-   (plain GLB with no face rig: his jaw is opened by a morph built here in code). The mouth follows the voice clips. */
+   (plain GLB with no face rig: his jaw is opened by a morph built here in code), and a realistic human from Avatar SDK's
+   MetaPerson Creator with a full face rig (the standard 52 face shapes, trimmed to the ones used here). The mouth follows the voice clips. */
 (function () {
   var K = window.VRMKit, B = window.DN_BUD;
   if (!K || !B) return;
@@ -22,6 +23,7 @@
   var camY = 1.5, camD = 1.4, camX = 0, camZ = 0;
   var vrm = null, bones = {}, EX = {}, headY = 1.5, scale = 1;                 /* VRM avatars */
   var root = null, rootRotY = 0, mixer = null, head = null, jawMesh = null, blinkIdx = -1, BN = {};  /* plain GLB avatars */
+  var BASE = [], FM = [], FV = {}, EYES = [];   /* base pose, meshes with face shapes, face shape values, eyes */
   var qA = new K.Quaternion(), qB = new K.Quaternion(), vX = new K.Vector3(1, 0, 0), vY = new K.Vector3(0, 1, 0);
 
   function size() {
@@ -38,6 +40,7 @@
   }
 
   var ld = new K.GLTFLoader(); ld.register(function (p) { return new K.VRMLoaderPlugin(p); });
+  if (K.MeshoptDecoder) ld.setMeshoptDecoder(K.MeshoptDecoder);
   ld.load(AV.url, function (g) {
     if (g.userData.vrm) setupVRM(g); else setupGLB(g);
     if (AV.waistUp) bud.classList.add('bud3d-tall');
@@ -83,17 +86,31 @@
   /* ---------- plain GLB avatar (orc) ---------- */
   function setupGLB(g) {
     root = g.scene; rootRotY = root.rotation.y; sc.add(root);
-    root.traverse(function (o) { if (o.isSkinnedMesh && !jawMesh) jawMesh = o; if (o.isMesh) o.frustumCulled = false; });
-    if (jawMesh) head = jawMesh.skeleton.bones.filter(function (b) { return b.name === (AV.head || 'Head'); })[0] || null;
-    if (jawMesh) jawMesh.skeleton.bones.forEach(function (b) { BN[b.name] = b; });
+    root.traverse(function (o) {
+      if (o.isSkinnedMesh && !jawMesh) jawMesh = o;
+      if (o.isMesh) { o.frustumCulled = false; if (o.morphTargetDictionary && AV.arkit) FM.push(o); }
+      if (o.isBone && !BN[o.name]) BN[o.name] = o;
+    });
+    head = BN[AV.head || 'Head'] || null;
+    if (AV.bones) for (var bk in AV.bones) if (BN[AV.bones[bk]]) BN[bk] = BN[AV.bones[bk]];
     if (g.animations.length) {
       mixer = new K.AnimationMixer(root);
       var clip = g.animations.filter(function (a) { return a.name === (AV.idle || 'idle'); })[0] || g.animations[0];
       mixer.clipAction(clip).play(); mixer.update(0);
     }
     if (AV.jaw && jawMesh && head) buildJaw(jawMesh, jawMesh.skeleton.bones.indexOf(head), AV.jaw);
+    if (!mixer) {   /* no idle animation in the file: settle him out of the T-pose, then remember that as his base pose */
+      charAxes();
+      if (AV.rest) restPose(AV.rest);
+      root.traverse(function (o) { if (o.isBone) BASE.push([o, o.quaternion.clone()]); });
+      ['LeftEye', 'RightEye'].forEach(function (n) {
+        var b = BN[n]; if (!b) return;
+        b.getWorldQuaternion(qA); EYES.push({ b: b, f: new K.Vector3(0, 0, 1).applyQuaternion(qA.invert()) });
+      });
+    }
     rootRotY += AV.turn || 0;            /* a three-quarter turn toward the speech bubble reads as 3D */
     root.rotation.y = rootRotY; root.updateMatrixWorld(true);
+    root.traverse(function (o) { if (o.isSkinnedMesh && o.computeBoundingBox) o.computeBoundingBox(); });
     var bb = new K.Box3().setFromObject(root), hp = new K.Vector3();
     if (head) head.getWorldPosition(hp); else hp.set(0, bb.max.y * 0.85, 0);
     if (AV.waistUp) {
@@ -144,6 +161,69 @@
     geo.morphTargetsRelative = true; geo.morphAttributes.position = targets;
     mesh.updateMorphTargets(); for (i = 0; i < targets.length; i++) mesh.morphTargetInfluences[i] = 0;
   }
+  /* out of the T-pose: curl the fingers a little, then lower the arms to his sides */
+  function restPose(P) {
+    ['L', 'R'].forEach(function (sd) {
+      var sg = sd === 'L' ? 1 : -1, F = sd === 'L' ? 'Left' : 'Right', c = P.curl || [0.2, 0.3, 0.2];
+      ['Index', 'Middle', 'Ring', 'Pinky'].forEach(function (fg, fi) {
+        for (var j = 1; j <= 3; j++) twist(BN[F + 'Hand' + fg + j], axF, -sg * c[j - 1] * (1 + fi * 0.12));
+      });
+      twist(BN[F + 'HandThumb2'], axF, -sg * 0.15);
+      twist(BN[F + 'Arm'], axF, -sg * P.arm);
+    });
+  }
+  /* face shapes for avatars with the standard face rig: every mesh that has a shape gets the same value */
+  function face(n, v) { FV[n] = v < 0 ? 0 : v > 1 ? 1 : v; }
+  function both(n, v, w) { face(n + 'Left', v * (w == null ? 1 : w)); face(n + 'Right', v * (w == null ? 1 : 2 - w)); }
+  function applyFace() {
+    for (var i = 0; i < FM.length; i++) { var m = FM[i], d = m.morphTargetDictionary; for (var k in FV) { var j = d[k]; if (j !== undefined) m.morphTargetInfluences[j] = FV[k]; } }
+  }
+  var tn = 0.5, sb = 0, brow = 0, smile = 0.16, gazeT = 0, gaze = [0, 0], gazeTo = [0, 0], eyeV = new K.Vector3(), eyeP = new K.Vector3();
+  function arkitFace(talk, dt, bv) {
+    var T = B.tone ? B.tone() : null, S = B.sib ? B.sib() : null;
+    if (T == null) { T = 0.5 + 0.4 * Math.sin(t * 4.3) * Math.sin(t * 2.1 + 1); S = Math.max(0, Math.sin(t * 3.1) - 0.7); }
+    tn += (T - tn) * 0.4; sb += (S - sb) * 0.45;
+    var open = lv * (1 - 0.65 * sb);
+    /* mouth: open on loud sounds, round on dark ones ("oo/oh"), wide on bright ones ("ee"), teeth together on hiss ("s") */
+    face('jawOpen', open * 0.55);
+    face('mouthFunnel', open * 0.55 * Math.max(0, 0.55 - tn) * 1.8);
+    face('mouthPucker', open * 0.4 * Math.max(0, 0.35 - tn) * 2.8);
+    both('mouthStretch', open * 0.32 * tn + sb * 0.3);
+    both('mouthLowerDown', open * 0.4);
+    both('mouthUpperUp', open * 0.18 * tn + sb * 0.22);
+    face('mouthClose', talk ? Math.max(0, 0.12 - lv) * 0.8 : 0);
+    /* brows lift on strong words and each new tip; a soft resting smile */
+    var lift = Math.min(1, nod * 0.7 + (lv > 0.62 ? 0.35 : 0));
+    brow += (lift - brow) * (1 - Math.exp(-dt * (lift > brow ? 9 : 3)));
+    smile += ((talk ? 0.12 : 0.2) - smile) * (1 - Math.exp(-dt * 2));
+    var th = FW.think || 0, sc2 = FW.scratch || 0;
+    face('browInnerUp', brow * 0.55 + sc2 * 0.45 + th * 0.15);
+    both('browOuterUp', brow * 0.45 + th * 0.35, 1 - th * 0.9);   /* thinking: one brow up */
+    both('browDown', th * 0.35, 1 + th * 0.9);
+    both('mouthSmile', smile + open * 0.1 * tn - th * 0.12, 1 + sc2 * 0.5);
+    both('mouthPress', th * 0.35 + sc2 * 0.15);
+    face('mouthRollLower', th * 0.2);
+    both('cheekSquint', smile * 0.35);
+    both('eyeSquint', smile * 0.25 + sc2 * 0.2);
+    both('eyeBlink', bv);
+    /* eyes: hold eye contact with small darts; look up and away while thinking */
+    gazeT -= dt;
+    if (gazeT <= 0) { gazeTo = [(Math.random() - 0.5) * 0.12, (Math.random() - 0.5) * 0.06]; gazeT = talk ? 0.7 + Math.random() * 1.6 : 1.2 + Math.random() * 2.5; }
+    var gx = gazeTo[0] - th * 0.28 + sc2 * 0.15, gy = gazeTo[1] + th * 0.22 - sc2 * 0.05;
+    gaze[0] += (gx - gaze[0]) * Math.min(1, dt * 18); gaze[1] += (gy - gaze[1]) * Math.min(1, dt * 18);
+    both('eyeLookUp', Math.max(0, gaze[1]) * 2.2); both('eyeLookDown', Math.max(0, -gaze[1]) * 2.2);
+    applyFace();
+  }
+  /* turn each eye toward the camera, plus the gaze offset, limited so the eyes never roll too far */
+  function aimEyes() {
+    for (var i = 0; i < EYES.length; i++) {
+      var e = EYES[i]; e.b.getWorldPosition(eyeP); eyeV.copy(cam.position).sub(eyeP).normalize();
+      eyeV.applyAxisAngle(axU, gaze[0]); eyeV.y += gaze[1]; eyeV.normalize();
+      e.b.getWorldQuaternion(qA); pA.copy(e.f).applyQuaternion(qA);
+      var ang = Math.min(pA.angleTo(eyeV), 0.4); if (ang < 1e-4) continue;
+      pB.crossVectors(pA, eyeV).normalize(); twist(e.b, pB, ang);
+    }
+  }
   /* turn a bone a little around a world axis, on top of whatever the animation set this frame */
   function twist(bone, axis, ang) {
     if (!bone || !ang) return;
@@ -159,6 +239,7 @@
   function arm(side, v) {
     var sg = side === 'L' ? 1 : -1, ua = BN[side + '_Upperarm'], fa = BN[side + '_Forearm'], hd = BN[side + '_Hand'];
     if (!ua || !fa) return;
+    var g = AV.gest; if (g) v = v.map(function (x, i) { return x * g[i]; });   /* per-avatar: e.g. keep a person's hands in front of the body */
     twist(ua, axR, v[0]); twist(ua, axF, sg * v[1]); twist(fa, axR, v[2]);
     if (hd && v[3]) { fa.getWorldPosition(pA); hd.getWorldPosition(pB); pB.sub(pA).normalize(); twist(hd, pB, -sg * v[3]); }
     if (hd && v[4]) twist(hd, axR, v[4]);
@@ -175,9 +256,10 @@
     think:   { k: 'idle', R: [0.45, -0.18, 1.7, 0.3, 0.2], L: [0.28, -0.3, 1.25, 0.2, 0], head: [0.1, -0.22, 0.1], dur: [3.6, 4.6] },
     scratch: { k: 'idle', R: [1.6, 0.5, 2.3, 0.4, 0.3], head: [0.1, 0.1, -0.2], scratch: 1, dur: [2.6, 3.2] }
   };
+  if (AV.act) for (var ak in AV.act) ACT[ak] = AV.act[ak];   /* per-avatar versions of a pose */
   var TALKK = Object.keys(ACT).filter(function (k) { return ACT[k].k === 'talk'; }), IDLEK = ['think', 'scratch'];
   var acts = [], nextG = 0, nextIdle = 6, lastG = '', lastIdle = '', talkAmt = 0, prevLv = 0, forced = null;
-  var CUR = { L: REST.slice(), R: REST.slice() }, curLean = 0, curShrug = 0, headAdd = [0, 0, 0];
+  var CUR = { L: REST.slice(), R: REST.slice() }, curLean = 0, curShrug = 0, headAdd = [0, 0, 0]; var FW = {};
   function smooth(x) { return x * x * (3 - 2 * x); }
   function env(a) {
     var x = t - a.t0; if (x < 0 || x > a.dur) return 0;
@@ -205,21 +287,25 @@
     }
     prevLv = lv;
     acts = acts.filter(function (a) { return t - a.t0 < a.dur; });
-    var tgt = { L: [], R: [] }, shrug = 0, lean = 0, hd = [0, 0, 0], scr = 0;
+    var tgt = { L: [], R: [] }, shrug = 0, lean = 0, hd = [0, 0, 0], scr = 0; var fw = {};
     ['L', 'R'].forEach(function (sd) { for (var i = 0; i < 5; i++) tgt[sd][i] = REST[i] + (TALK[i] - REST[i]) * talkAmt; });
     var list = forced ? [{ k: forced, w: 1 }] : acts.map(function (a) { return { k: a.k, w: env(a) * a.amp }; });
     list.forEach(function (a) {
       var d = ACT[a.k], w = a.w;
-      ['L', 'R'].forEach(function (sd) { if (d[sd]) for (var i = 0; i < 5; i++) tgt[sd][i] += (d.k === 'idle' ? d[sd][i] - tgt[sd][i] : d[sd][i]) * w; });
+      /* idle moves are exact poses, so undo the per-avatar gesture scaling that arm() applies */
+      var G = AV.gest || [1, 1, 1, 1, 1];
+      ['L', 'R'].forEach(function (sd) { if (d[sd]) for (var i = 0; i < 5; i++) tgt[sd][i] += (d.k === 'idle' ? d[sd][i] / G[i] - tgt[sd][i] : d[sd][i]) * w; });
       shrug += (d.shrug || 0) * w; lean += (d.k === 'talk' ? 0.03 : 0) * w;
       if (d.head) for (var h = 0; h < 3; h++) hd[h] += d.head[h] * w;
       if (d.scratch) scr = Math.max(scr, w);
+      if (d.k === 'idle') fw[a.k] = Math.max(fw[a.k] || 0, w);
     });
     /* glide every joint toward its target instead of snapping */
     var kf = forced ? 1 : 1 - Math.exp(-dt * 4.5);
     ['L', 'R'].forEach(function (sd) { for (var i = 0; i < 5; i++) CUR[sd][i] += (tgt[sd][i] - CUR[sd][i]) * kf; });
     curLean += (lean - curLean) * kf; curShrug += (shrug - curShrug) * kf;
     for (var h = 0; h < 3; h++) headAdd[h] += (hd[h] - headAdd[h]) * kf;
+    ['think', 'scratch'].forEach(function (k) { FW[k] = (FW[k] || 0) + ((fw[k] || 0) - (FW[k] || 0)) * kf; });
     twist(BN.Hip, axU, Math.sin(t * 0.45) * 0.045 * amp);
     twist(BN.Spine01, axL, (0.04 + 0.04 * talkAmt + curLean) * amp);
     twist(BN.Spine02, axU, Math.sin(t * 0.7) * 0.035 * amp * (0.5 + talkAmt));
@@ -254,11 +340,17 @@
       vrm.scene.position.y = bounce * 0.12 * scale;
     } else if (root) {
       if (mixer) mixer.update(reduce ? 0 : dt);
-      if (jawMesh) jawMesh.morphTargetInfluences[0] = Math.min(1, lv * 1.1);
+      for (var bi = 0; bi < BASE.length; bi++) BASE[bi][0].quaternion.copy(BASE[bi][1]);
+      if (jawMesh && AV.jaw) jawMesh.morphTargetInfluences[0] = Math.min(1, lv * 1.1);
       if (jawMesh && blinkIdx > 0) {
         blinkT -= dt; if (blinkT <= 0) { blinkV = 1; blinkT = 2.2 + Math.random() * 3.2; }
         blinkV = hold ? 0.5 : Math.max(0, blinkV - dt * 7);
         jawMesh.morphTargetInfluences[blinkIdx] = blinkV > 0 ? 1 - Math.abs(blinkV - 0.5) * 2 : 0;
+      }
+      if (FM.length) {
+        blinkT -= dt; if (blinkT <= 0) { blinkV = 1; blinkT = 2.2 + Math.random() * 3.2; }
+        blinkV = hold ? 0.5 : Math.max(0, blinkV - dt * 7);
+        arkitFace(talk, dt, blinkV > 0 ? 1 - Math.abs(blinkV - 0.5) * 2 : 0);
       }
       var amp = reduce ? 0.3 : 1;
       body(talk, dt);
@@ -266,13 +358,16 @@
       twist(head, axL, ((talk ? Math.sin(t * 2.2) * 0.035 : Math.sin(t * 0.8) * 0.02) + nod * 0.16 + headAdd[0]) * amp);
       twist(head, axU, (Math.sin(t * 0.45) * 0.09 - 0.12 + headAdd[1]) * amp);   /* glance a bit toward the camera */
       if (headAdd[2]) twist(head, axF, headAdd[2] * amp);
+      if (EYES.length && !reduce) { root.updateMatrixWorld(true); aimEyes(); }
       root.position.y = bounce * 0.06;
       root.rotation.y = rootRotY + spin;
     }
-    cam.position.set(camX, camY + 0.06 * camD, camZ + camD); cam.lookAt(camX, camY, camZ);
+    if (dbgCam) { var bn = BN[dbgCam[0]]; if (bn) { bn.getWorldPosition(pA); cam.position.set(pA.x + dbgCam[2], pA.y + 0.02, pA.z + dbgCam[1]); cam.lookAt(pA); } }
+    else { cam.position.set(camX, camY + 0.06 * camD, camZ + camD); cam.lookAt(camX, camY, camZ); }
     r.render(sc, cam);
   }
-  var hold = false;
+  var hold = false, dbgCam = null;
+  B.dbgCam = function (bone, d, x) { dbgCam = bone ? [bone, d || 0.4, x || 0] : null; };   /* testing: point the camera at one bone */
   B.poseTest = function (k) { forced = k || null; };
   B.tune = function (k, d) { ACT[k] = d; };   /* testing: try new values for a pose */   /* testing: hold one gesture at full strength */
   B.blinkNow = function (h) { blinkV = 1; blinkT = 3; hold = !!h; };   /* handy for testing: blinkNow(true) holds the eyes shut */
