@@ -1,57 +1,47 @@
-/* The raid buddy: an original goofy helper who reads the bottom tips out loud on the Barrow Deeps stages.
+/* The raid buddy: an original helper who reads the bottom tips out loud on the Barrow Deeps stages.
    Close him and the normal tip text comes back. The Buddy button in the stage controls brings him back. */
 (function () {
   var LINES = {
-    chillhowl: [
-      "Spread out, 5 yards, buddy! Melee in the back! Spikes hit two people, then a boulder comes for one of 'em. Wait for the windup, THEN step. Trust me.",
-      "Every 10 seconds: slam plus two spikes. Every 24: boulder. If it's on YOU, walk AWAY from your friends. Not into 'em! Why would you bring it to us?!",
-      "Tanks! Swap at like 8 to 10 Bitter Cold. Those stacks NEVER go away. Like glitter. Pop a defensive at the end of your turn.",
-      "Big suck! Every 51 seconds he vacuums everybody in for 10 seconds. RUN. Run the whole time, tanks too! Be past 20 yards when it stops.",
-      "He's jumping! HE'S JUMPING! 2,500 Frost inside 20 yards. Snow lands where he hits and under some people. Get off the snow. Snow bad.",
-      "Tank, drag him clockwise to the next wall. Clean floor! Raid stays in front, spread back out. Then we do it all again every 51. I love it here."
+    "chillhowl": [
+      "Spread out at least 5 yards apart, with melee behind him. Two ice spikes hit two players, and a boulder often follows on one of them. Wait for the cast, then step off.",
+      "Every 10 seconds he slams the tank and sends two spikes. Every 24 seconds he throws a boulder. If a spike or a boulder is on you, move away from the group, never into it.",
+      "Swap tanks at 8 to 10 stacks of Bitter Cold. The stacks never fall off, so the tanks take turns. Use a defensive at the end of each turn.",
+      "Every 51 seconds, Frigid Squall pulls everyone in for 10 seconds while Blizzard ticks. Keep running away the whole time, tanks included. Be past 20 yards when it ends.",
+      "Furious Smash. He jumps and deals about 2,500 Frost damage within 20 yards. Snow lands where he hits and under a few players. Step off it right away.",
+      "Tank, drag him clockwise to the next stretch of wall with clean floor. The raid stays in front and spreads out again. The cycle repeats every 51 seconds."
     ],
-    tangleclaw: [
-      "North wall, melee behind him. Ranged, spread 5 yards and use the whole room! Chain Lightning every 5 seconds jumps to buddies within 5. Don't be a buddy.",
-      "Two totems pop at his feet. ONE target at a time, no cleave! Fire first, it grows 20%. Then Wind. Tank, hit a cooldown on Wind, big guy.",
-      "Bubbles first! Killing Water does NOT pop 'em, I checked. Tank grabs the Rumblers. Then Water, then Earth, and the Rumblers go poof.",
-      "30%! ALL FOUR come back and anything still up heals to full. Cooldowns! Bubbles, then Fire, Wind, Water, Earth. Say it with me!"
+    "tangleclaw": [
+      "Pull him to the north wall, with melee behind. Ranged, use the room and stay at least 5 yards apart. Chain Lightning every 5 seconds jumps to anyone within 5 yards.",
+      "Two random totems appear at his feet. Single-target damage only. Kill Fire first, because Flame Nova grows 20 percent each time. Then Wind. Tank, use a cooldown during Wind.",
+      "Break the bubbles first, because killing the Water totem does not free them. The tank picks up the Rumblers. Then kill Water, then Earth. The Rumblers vanish with Earth.",
+      "At about 30 percent, all four totems return and any still alive heal to full. Use cooldowns. Break the bubbles, then kill Fire, Wind, Water, and Earth."
     ],
-    khalith: [
-      "Tank parks Arrax, the big one, in the middle. Never move it! Melee on the sides and the back. Ranged outside the loop. Keep the little one SLOWED.",
-      "Uh oh, she likes you. 20 seconds! Loop Arrax through the melee, she follows behind all slowed. Melee, whack both every pass. Teamwork!",
-      "Time's up, she picks a new friend instantly. Don't stand next to her when it ends! New runner loops, old runner strolls back. Casual.",
-      "Raid damage plus a 15 second poison, about 8 a kill. Cure it FAST! Tank gets stabbed every 15 to 17 seconds. Healers, love on the tank.",
-      "Slow fell off and she GOT 'em! Coiled Gallows, 3 seconds, burrito. Everybody smack 'em out! The web stays, so walk around it.",
-      "They share ALL the damage. One dies first? The other one freaks out. Arrax goes berserk at 5 minutes. Bring 'em down together!"
+    "khalith": [
+      "The tank holds Arrax in the middle and never moves it. Melee stand on its sides and back. Ranged stay outside the loop. Keep Khalith slowed the whole fight.",
+      "Khalith fixates one player for 20 seconds. That player loops around Arrax through the melee, with Khalith slowed behind them. Melee hit both spiders on every pass.",
+      "After 20 seconds she fixates someone new right away. Don't stand next to her when it ends. The new target starts the loop, and the old one walks back.",
+      "Ruinous Blight hits the raid and leaves a 15 second poison, about 8 per kill. Cure it fast. Dreadful Pierce hits the tank every 15 to 17 seconds.",
+      "If the slow drops, she catches her target and casts Coiled Gallows for 3 seconds, which cocoons them. Everyone breaks them out. The web stays, so walk around it.",
+      "The spiders share all damage. If one dies first, the other enrages, and Arrax goes berserk at 5 minutes. Bring both down together."
     ],
-    well: [
-      "Tank in front. Melee ALWAYS in range behind it, or Violent Swell smacks everybody. Everyone else 5 yards apart. Press on the tank every 19.",
-      "Three people get Power Overwhelming every 30 seconds! Free spells! More haste! But a Frost pulse hits 8 yards, so step away from us and PUMP.",
-      "Every 28 seconds: Merciless Flood, 2 second cast, hits everyone, can't dodge it. Healers, top us off BEFORE it lands. Please. I'm scared.",
-      "Every 40 seconds three Tears go running at the healers! Tank taunts 'em. Kill 'em apart. Each one leaves a green pool, and that pool matters.",
-      "When healers call it, carriers hop in a pool. Stacks gone, immune 30 seconds. One per pool! Don't clear early, it's not bath time yet.",
-      "Under 30%! Stop clearing and BURN. Carriers stay 8 yards from everybody. At 4:00 he enrages and spams Violent Swell. So, don't be at 4:00."
+    "well": [
+      "Tank in front. Melee stay behind and always in range, or Violent Swell hits everyone. Everyone else stays at least 5 yards apart. Hydraulic Press hits the tank every 19 seconds.",
+      "Every 30 seconds, three players get Power Overwhelming. Free spells and more haste, but a Frost pulse hits everyone within 8 yards. Step away from the group and keep casting.",
+      "Every 28 seconds he casts Merciless Flood, a 2 second cast that hits the whole raid. It can't be avoided, so top everyone up before it lands.",
+      "Every 40 seconds, three Corrupted Tears run at the healers. The tank taunts them. Kill them apart from each other, because each one leaves a green pool.",
+      "When the healers call it, players with Power Overwhelming step into a pool. Their stacks clear and they are immune for 30 seconds. One player per pool. Don't clear too early.",
+      "Below 30 percent, stop clearing stacks and burn the boss. Carriers stay at least 8 yards from everyone. At 4 minutes he enrages and casts Violent Swell over and over."
     ],
-    amethrax: [
-      "Start at 1 and walk him counter-clockwise, one number a minute. Raid behind him, only the tank in front with its back to the wall. It's a parade!",
-      "Geode Pulse twice a minute: raid hit plus 5 seconds of ticks. Cooldowns! Then Attunement means punches and a crystal are next.",
-      "Three punches! Each one knocks the tank back and drops aggro, so other tank TAUNTS right away. And each punch is 50% harder. Yikes.",
-      "Amethyst Expulsion, 3 second cast, and a GIANT crystal pops where he stands. Walk him to the next number and stay away from the big rock.",
-      "Spot 2, same minute! Pulses, Attunement, three punches, Expulsion. The old crystal stays put. Then we go to 3.",
-      "Spot 3. Two crystals now! Same deal, then move to 4. Stay behind him, away from every crystal. Rocks are not your friends.",
-      "Crystals never leave and the room fills up. Keep walking him counter-clockwise. Kill him before we run outta room. Go go GO!"
+    "amethrax": [
+      "Start at spot 1 and walk him counter-clockwise, one spot each minute. The raid stays behind him. Only the tank is in front, with their back to the wall.",
+      "Geode Pulse hits the raid twice a minute, followed by 5 seconds of damage. Use raid cooldowns. Amethyst Attunement warns that punches and a crystal are next.",
+      "Crystal Breaker is three punches. Each one knocks the tank back and drops threat, so the other tank taunts right away. Each punch hits 50 percent harder than the last.",
+      "Amethyst Expulsion is a 3 second cast that raises a giant crystal where he stands. Walk him to the next spot and stay away from the crystal.",
+      "Spot 2 is the same minute. Pulses, Attunement, three punches, Expulsion. The old crystal stays. Then move to spot 3.",
+      "Spot 3 has two crystals. Same minute again, then move to spot 4. Stay behind him and away from every crystal.",
+      "Crystals stay for the whole fight and fill the room. Keep walking him counter-clockwise, and kill him before the room is full."
     ]
   };
-  var QUIPS = [
-    "I read the whole guide! Well. The pictures.",
-    "Is this the raid? I brought snacks.",
-    "I'm not lost, I'm scouting.",
-    "Somebody pass me a mana potion. For hydration.",
-    "Okay I'm focused. I'm SO focused. What are we doing?",
-    "Did somebody say loot? I heard loot.",
-    "I put my keybinds on the number pad. All of them.",
-    "Is it bad if my health bar is blinking?"
-  ];
 
   var boss = document.body.dataset.boss, L = LINES[boss], stage = document.getElementById('stage');
   if (!L || !stage) return;
@@ -87,7 +77,7 @@
     '</g></svg>';
 
   var bud = document.createElement('div'); bud.className = 'bud'; bud.id = 'bud';
-  bud.innerHTML = '<div class="budf" role="button" tabindex="0" aria-label="Raid buddy. Click him for a joke.">' + SVG +
+  bud.innerHTML = '<div class="budf" role="button" tabindex="0" aria-label="Raid buddy. Click him to hear the tip again.">' + SVG +
     '<button type="button" class="budx" aria-label="Close the raid buddy and show the normal tips" title="Close the raid buddy">×</button></div>' +
     '<div class="bub" aria-live="polite"><p></p></div>';
   stage.appendChild(bud);
@@ -97,8 +87,10 @@
   btn.type = 'button'; btn.className = 'stb budb'; btn.id = 'budBtn'; btn.title = 'Raid buddy on or off';
   btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="6" fill="#f6cba1"/><path d="M3 7 Q4 2 8 2 Q12 2 13 7 Q11 4.5 8 5 Q5 4.5 3 7Z" fill="#6b4428"/><circle cx="6" cy="8.6" r="1.2" fill="#111"/><circle cx="10" cy="8.6" r="1.2" fill="#111"/><path d="M5.5 11.4 Q8 13.6 10.5 11.4" stroke="#111" stroke-width="1.2" fill="none"/></svg>Buddy';
   ctl.insertBefore(btn, ctl.querySelector('#fsBtn'));
+  /* recorded clips (assets/voice/<boss>-<step>.mp3, quip-<n>.mp3), made with the open Kokoro voice model; the browser voice is only a fallback */
+  var CLIPS = true, CLIPV = 'michael1';
   var synth = window.speechSynthesis, vbtn = null;
-  if (synth && window.SpeechSynthesisUtterance) {
+  if (CLIPS || (synth && window.SpeechSynthesisUtterance)) {
     vbtn = document.createElement('button'); vbtn.type = 'button'; vbtn.className = 'stb vob'; vbtn.id = 'voBtn';
     vbtn.title = 'Buddy reads the tips out loud'; vbtn.setAttribute('aria-label', 'Buddy voice');
     vbtn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 6h3l4-3.2v10.4l-4-3.2h-3z" fill="currentColor"/><path class="vw" d="M10.6 5.4q2 2.6 0 5.2M12.5 3.6q3.5 4.4 0 8.8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="vx" d="M10.8 6l4 4M14.8 6l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -123,7 +115,7 @@
     if (/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Grandma|Grandpa|Eddy|Flo|Sandy|Shelley/i.test(n)) sc -= 200;
     return sc;
   }
-  function enVoices() { return (synth.getVoices() || []).filter(function (v) { return /^en[-_]/i.test(v.lang); }).sort(function (a, b) { return score(b) - score(a); }); }
+  function enVoices() { if (!synth) return []; return (synth.getVoices() || []).filter(function (v) { return /^en[-_]/i.test(v.lang); }).sort(function (a, b) { return score(b) - score(a); }); }
   function nstore(v) { try { if (v == null) return localStorage.getItem('dnBuddyVoiceName') || ''; localStorage.setItem('dnBuddyVoiceName', v); } catch (e) { return ''; } }
   /* the voice you picked in the dropdown, or else the most natural English male voice this device has */
   function pickVoice() {
@@ -140,25 +132,82 @@
       vs.map(function (v) { return '<option value="' + v.name.replace(/"/g, '&quot;') + '">' + shortName(v.name) + '</option>'; }).join('');
     vsel.value = want && vs.some(function (v) { return v.name === want; }) ? want : '';
   }
-  if (vbtn) {
+  if (vbtn && synth) {
+    voice = pickVoice();
+    var vch = function () { voice = pickVoice(); fillSel(); };
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', vch); else synth.onvoiceschanged = vch;
+  }
+  if (vbtn && synth && !CLIPS) {
     vsel = document.createElement('select'); vsel.className = 'vsel'; vsel.title = 'Pick the buddy\'s voice'; vsel.setAttribute('aria-label', 'Buddy voice');
     ctl.insertBefore(vsel, vbtn);
     vsel.addEventListener('change', function () { nstore(vsel.value); voice = pickVoice(); vbtn.title = 'Mute the buddy (' + (voice ? shortName(voice.name) : 'default voice') + ')'; speak(cur); });
-    voice = pickVoice(); fillSel();
-    var vch = function () { voice = pickVoice(); fillSel(); };
-    if (synth.addEventListener) synth.addEventListener('voiceschanged', vch); else synth.onvoiceschanged = vch;
+    fillSel();
   }
   function spoken(s) {
     return s.replace(/(\d+):00/g, '$1 minutes').replace(/\b[A-Z]{2,}(?:'[A-Z]+)?\b/g, function (w) { return w.toLowerCase(); });
   }
-  function hush() { if (synth) { try { synth.cancel(); } catch (e) {} } speaking = false; if (!typing) fig.classList.remove('talk'); }
+  /* ---- recorded clips with the mouth following the loudness of the audio ---- */
+  var aud = null, actx = null, an = null, abuf = null, raf = 0, lv = 0, clipN = 0, wd = 0, lastText = '', curKey = '';
+  var mo = bud.querySelector('.bmo');
+  function clipURL(key) { return 'assets/voice/' + key + '.mp3?v=' + CLIPV; }
+  function endClip() { clearTimeout(wd); speaking = false; stopLips(); if (!typing) fig.classList.remove('talk'); }
+  function lipsInit() {   /* call from a tap: browsers only start audio processing after one */
+    if (reduce || !aud) return;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { if (!actx) actx = new AC(); } catch (e) { actx = null; return; }
+    var hook = function () {
+      if (an || actx.state !== 'running') return;
+      try { var src = actx.createMediaElementSource(aud); an = actx.createAnalyser(); an.fftSize = 512; src.connect(an); an.connect(actx.destination); abuf = new Uint8Array(an.fftSize); } catch (e) { an = null; }
+    };
+    if (actx.state === 'running') hook(); else if (actx.resume) actx.resume().then(hook, function () {});
+  }
+  function lipLoop() {
+    if (!an || !speaking) { stopLips(); return; }
+    an.getByteTimeDomainData(abuf);
+    var sum = 0; for (var i = 0; i < abuf.length; i++) { var d = (abuf[i] - 128) / 128; sum += d * d; }
+    var t = Math.min(1, Math.max(0, (Math.sqrt(sum / abuf.length) - 0.012) * 7));
+    lv += (t - lv) * (t > lv ? 0.65 : 0.3);
+    mo.style.transform = 'scaleY(' + (0.3 + lv * 0.85).toFixed(3) + ')';
+    raf = requestAnimationFrame(lipLoop);
+  }
+  function startLips() { if (!an || reduce) return; fig.classList.add('lips'); cancelAnimationFrame(raf); raf = requestAnimationFrame(lipLoop); }
+  function stopLips() { cancelAnimationFrame(raf); fig.classList.remove('lips'); if (mo) mo.style.transform = ''; lv = 0; }
+  function getAud() {
+    if (aud) return aud;
+    aud = new Audio(); aud.preload = 'auto';
+    aud.addEventListener('playing', function () { speaking = true; unlockedOK = true; clearTimeout(startT); fig.classList.add('talk'); if (actx && actx.state !== 'running' && actx.resume) actx.resume(); startLips(); });
+    aud.addEventListener('loadedmetadata', function () { clearTimeout(wd); wd = setTimeout(endClip, ((aud.duration || 12) + 1.5) * 1000); });
+    aud.addEventListener('ended', endClip);
+    aud.addEventListener('error', function () { var n = clipN; endClip(); if (aud.getAttribute('src') && n === clipN) ttsSpeak(lastText); });
+    return aud;
+  }
+  function playClip(key, s) {
+    hush(); getAud(); var my = ++clipN; lastText = s;
+    aud.src = clipURL(key);
+    speaking = true; fig.classList.add('talk');
+    var p; try { p = aud.play(); } catch (e) { p = null; }
+    if (p && p.catch) p.catch(function (err) {
+      if (my !== clipN) return; endClip();
+      if (!err || err.name !== 'NotAllowedError') { if (err && err.name !== 'AbortError') ttsSpeak(s); }
+    });
+  }
+  function hush() {
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+    if (aud) { try { aud.pause(); } catch (e) {} }
+    clearTimeout(wd); speaking = false; stopLips(); if (!typing) fig.classList.remove('talk');
+  }
   var hinted = false, startT = 0;
   function hint() {
     if (hinted) return; hinted = true;
     type("Can't hear me? Turn your volume up. On iPhone, flip the silent switch off.");
     clearTimeout(quipT); quipT = setTimeout(function () { type(cur); }, 6000);
   }
-  function speak(s) {
+  function speak(s, key) {
+    if (!voiceOn || !on || !s) return;
+    if (CLIPS && key) { playClip(key, s); return; }
+    ttsSpeak(s);
+  }
+  function ttsSpeak(s) {
     if (!voiceOn || !on || !synth || !s) return;
     var busy = synth.speaking || synth.pending;
     hush();
@@ -176,7 +225,7 @@
     setTimeout(function () { if (window.__dnU === u && speaking) { speaking = false; if (!typing) fig.classList.remove('talk'); } }, 2500 + s.length * 75);
   }
   /* lets Play cycle wait for him to finish talking before the next step */
-  window.DN_BUSY = function () { return !!(on && voiceOn && synth && (speaking || synth.speaking || synth.pending)); };
+  window.DN_BUSY = function () { return !!(on && voiceOn && (speaking || (synth && (synth.speaking || synth.pending)))); };
   function later(f, ms) { timers.push(setTimeout(f, ms)); }
   function type(s) {
     clearInterval(tmr); typing = false; if (!speaking) fig.classList.remove('talk'); out.textContent = '';
@@ -189,9 +238,9 @@
   }
   function act(c, ms) { if (reduce) return; fig.classList.remove(c); void fig.offsetWidth; fig.classList.add(c); later(function () { fig.classList.remove(c); }, ms); }
   function say(k) {
-    var s = L[k] || (window.DN_STEP && window.DN_STEP.t) || ''; cur = s; clearTimeout(quipT);
+    var s = L[k] || (window.DN_STEP && window.DN_STEP.t) || ''; cur = s; curKey = L[k] ? boss + '-' + k : ''; clearTimeout(quipT);
     bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop');
-    type(s); speak(s); act('hype', 900);
+    type(s); speak(s, curKey); act('hype', 900);
   }
   function setOn(v) {
     on = v; store(v ? '1' : '0');
@@ -205,10 +254,11 @@
   btn.addEventListener('click', function () { setOn(!on); });
   function setVoice(v) {
     voiceOn = v; vstore(v ? '1' : '0'); vbtn.setAttribute('aria-pressed', v ? 'true' : 'false'); document.body.classList.toggle('budvo', v);
-    if (v) { voice = pickVoice() || voice; fillSel(); }
-    vbtn.title = v ? 'Mute the buddy (' + (voice ? shortName(voice.name) : 'default voice') + ')' : 'Buddy reads the tips out loud';
+    if (v && synth) { voice = pickVoice() || voice; fillSel(); }
+    vbtn.title = v ? (CLIPS ? 'Mute the buddy' : 'Mute the buddy (' + (voice ? shortName(voice.name) : 'default voice') + ')') : 'Buddy reads the tips out loud';
     if (v) {
-      speak(out.textContent && cur ? cur : (window.DN_STEP ? (L[window.DN_STEP.k] || '') : ''));
+      getAud(); lipsInit();
+      speak(cur || (window.DN_STEP ? (L[window.DN_STEP.k] || '') : ''), curKey);
       clearTimeout(startT); startT = setTimeout(function () { if (voiceOn && !unlockedOK) hint(); }, 3000);
     } else hush();
   }
@@ -218,16 +268,14 @@
     window.addEventListener('pagehide', hush);
     /* browsers block speech until the first tap; once you touch the page he catches up on the current tip */
     var unlocked = false;
-    document.addEventListener('click', function () {
+    document.addEventListener('click', function (e) {
       if (unlocked) return; unlocked = true;
-      setTimeout(function () { if (voiceOn && on && !speaking && !(synth.speaking || synth.pending)) speak(cur); }, 0);
+      if (voiceOn && on && !speaking && !(vbtn.contains(e.target))) { getAud(); lipsInit(); speak(cur, curKey); }
     }, true);
   }
   function poke() {
-    act('spin', 900);
-    var q = QUIPS[Math.floor(Math.random() * QUIPS.length)]; type(q); speak(q);
-    clearTimeout(quipT);
-    quipT = setTimeout(function back() { if (speaking) { quipT = setTimeout(back, 300); return; } type(cur); }, 3800);
+    act('hop', 700);
+    if (cur) { clearTimeout(quipT); type(cur); if (voiceOn) { getAud(); lipsInit(); } speak(cur, curKey); }
   }
   fig.addEventListener('click', poke);
   fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });

@@ -357,6 +357,7 @@ body.budon.budvo .vsel{display:inline-block}
 @keyframes budLed{50%{opacity:.25}}
 /* talking */
 .budf.talk .bmo{animation:budTalk .17s ease-in-out infinite alternate}
+.budf.lips .bmo,.budf.talk.lips .bmo{animation:none!important;transition:transform .05s linear}
 @keyframes budTalk{from{transform:scaleY(.3)}to{transform:scaleY(1.05)}}
 .budf.talk .bal{animation:budGest 1.1s ease-in-out infinite}
 @keyframes budGest{0%,100%{transform:rotate(0)}40%{transform:rotate(28deg)}70%{transform:rotate(8deg)}}
