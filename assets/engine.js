@@ -700,10 +700,10 @@
       var a = units.filter(function (u) { return u.k === role; }); return a[Math.floor(Math.random() * a.length)];
     }
     function sayRole(role, text, ms) { later(function () { say(roleUnit(role), text); }, ms || 0); }
-    function castBar(txt, col, ms, cx, cy) {
+    function castBar(txt, col, ms, cx, cy, at) {   /* at: whose head it floats over in 3D (the boss unless an add's id is given) */
       var X = cx != null ? cx : bs.x, Y = cy != null ? cy : bs.y, x = X - 55, y = Y - 56, els = [];
-      els.push(tx(X, y - 6, txt, '#fff'));
-      els.push(E('rect', { x: x, y: y, width: 110, height: 9, rx: 2, fill: '#10161e', stroke: '#000' }));
+      var lt = tx(X, y - 6, txt, '#fff'); lt.setAttribute('data-at', at || 'boss'); els.push(lt);
+      els.push(E('rect', { x: x, y: y, width: 110, height: 9, rx: 2, fill: '#10161e', stroke: '#000', 'data-at': at || 'boss' }));
       var f = E('rect', { x: x, y: y, width: 110, height: 9, rx: 2, fill: col }); f.style.transformOrigin = 'left center'; els.push(f);
       var a = f.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: reduce ? 1 : ms, fill: 'both' });
       later(function () { els.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); }, ms + 250);
@@ -1160,7 +1160,7 @@
           if (kd > 17) { var mv = Math.min(ks, kd - 16); k.x += kx / kd * mv; k.y += ky / kd * mv; kd -= mv; }   /* check again after moving, so slower screens still see the catch */
           if (kd <= 17) {
             caught = true; gallows = true; teth.style.opacity = 0; tl.style.opacity = 0;
-            castBar('COILED GALLOWS', '#cfd8dc', 3000, k.x, k.y);
+            castBar('COILED GALLOWS', '#cfd8dc', 3000, k.x, k.y, 'khalith');
             later(function () { if (!on) return; cocoon(u); gallows = false; startCast('Cocooned: she recasts at once'); }, 3000);   /* cocooned: she recasts Fixate at once */
           }
         }

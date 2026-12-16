@@ -344,8 +344,8 @@
       R.head.rotation.y = reduce ? 0 : Math.sin(t * 0.6) * 0.12;
       if (R.cast > 0) {   /* Tangleclaw lifts his staff while Chain Lightning charges */
         R.cast = Math.max(0, R.cast - dt); var e = Math.min(1, (3 - R.cast) / 0.4, R.cast / 0.3), sa = R.arms[1];
-        sa.sh.rotation.x = -0.35 + (-2.6 + 0.35) * e; sa.el.rotation.x = -1.0 + 0.8 * e;
-        R.torso.rotation.x -= 0.12 * e;
+        sa.sh.rotation.x = -0.35 + (-1.35 + 0.35) * e; sa.el.rotation.x = -1.0 + 0.35 * e;
+        R.torso.rotation.x -= 0.05 * e;
         R.orb.emissiveIntensity = 1.2 + 2.6 * e * (reduce ? 1 : 0.8 + 0.2 * Math.sin(t * 31));
         R.orbG.material.opacity = 0.55 + 0.45 * e; R.orbG.scale.setScalar(26 + 34 * e);
         if (!reduce && e > 0.6 && Math.random() < dt * 14) { R.orbP.getWorldPosition(V1); burst(V1.x, V1.y, V1.z, 0xbfe6ff, 2, 40, 2.4, 0.3); }
@@ -483,10 +483,11 @@
     /* ---------- the boss and the adds ---------- */
     var BOSS = ID === 'khalith' ? spider(24, 0x55426a, 0xb06bff, 0xff3b30) : ID === 'chillhowl' ? yeti() : ID === 'tangleclaw' ? furbolg() : ID === 'well' ? waterLord() : golem();
     halo(BOSS, TH.ring, ID === 'khalith' ? 62 : ID === 'well' ? 58 : 52);
+    BOSS.top = { khalith: 46, chillhowl: 70, tangleclaw: 72, well: 80, amethrax: 76 }[ID];   /* top of the head, for cast bars */
     var MOB = {};
     (S.b.mobs || []).forEach(function (d) {
       var mm = d.id === 'khalith' ? spider(17, 0x6a3a18, 0xff9a40, 0xffd060) : TOTEM[d.id] ? totem(d) : orb(d);
-      if (d.id === 'khalith') { halo(mm, 0xff9a40, 44); mm.top = 46; }
+      if (d.id === 'khalith') { halo(mm, 0xff9a40, 44); mm.top = 34; }
       mm.id = d.id; mm.def = d; mm.on = false; mm.rise = 1; mm.g.visible = false; MOB[d.id] = mm;
     });
     var khal = MOB.khalith || null;
@@ -658,7 +659,10 @@
     /* ---------- upright labels: copies of the floor's text, bubbles and cast bars ---------- */
     var LM = new Map(), CB = new Map(), PV = new T.Vector3(), TAGS = {};
     /* screen point over an add's head (Khalith's Fixate bar and its label use this) */
-    function overMob(id, y, br) { var mm = MOB[id]; if (!mm || !mm.g.visible) return null; PV.set(mm.g.position.x, y == null ? mm.top + 12 : y, mm.g.position.z).project(cam); return [(PV.x + 1) / 2 * br.width, (1 - PV.y) / 2 * br.height]; }
+    function overMob(id, y, br) {   /* a screen point just above a boss's or an add's head */
+      var mm = id === 'boss' ? BOSS : MOB[id]; if (!mm || !mm.g.visible) return null;
+      var top = mm.top + (mm.jump ? mm.body.position.y * mm.g.scale.y : 0);
+      PV.set(mm.g.position.x, y == null ? top + 14 : y, mm.g.position.z).project(cam); return [(PV.x + 1) / 2 * br.width, (1 - PV.y) / 2 * br.height]; }
     function effOpacity(el) { var o = 1, n = el; while (n && n !== svg && o > 0.01) { o *= parseFloat(getComputedStyle(n).opacity); n = n.parentNode; } return o; }
     function syncLabels() {
       var br = box.getBoundingClientRect(), seen = new Set();
@@ -678,7 +682,7 @@
         var rc = t.getBoundingClientRect(), k = d.len ? rc.width / d.len : 1, fs = parseFloat(t.getAttribute('font-size')) || 12;
         var px = Math.max(d.bub ? 10 : 11, Math.min(26, fs * k * (d.bub ? 1.35 : 1.2)));
         d.el.style.fontSize = px.toFixed(1) + 'px'; d.el.style.opacity = o.toFixed(2);
-        var at = t.getAttribute('data-at'), hk = at ? overMob(at, 58, br) : null;
+        var at = t.getAttribute('data-at'), hk = at ? overMob(at, null, br) : null;
         if (hk) d.el.style.fontSize = '13px';
         d.el.style.transform = 'translate(' + (hk ? hk[0] : rc.left + rc.width / 2 - br.left).toFixed(1) + 'px,' + (hk ? hk[1] - 12 : rc.bottom - br.top).toFixed(1) + 'px) translate(-50%,-100%)';
       });
@@ -696,7 +700,7 @@
         var rc = bg.getBoundingClientRect();
         d.firstChild.style.transform = 'scaleX(' + Math.max(0, Math.min(1, sx)).toFixed(3) + ')';
         d.style.opacity = effOpacity(bg).toFixed(2);
-        var at = bg.getAttribute('data-at'), hk = at ? overMob(at, 58, br) : null;
+        var at = bg.getAttribute('data-at'), hk = at ? overMob(at, null, br) : null;
         d.style.transform = 'translate(' + (hk ? hk[0] : rc.left + rc.width / 2 - br.left).toFixed(1) + 'px,' + (hk ? hk[1] : rc.top + rc.height / 2 - br.top).toFixed(1) + 'px) translate(-50%,-50%)';
       });
       CB.forEach(function (d, bg) { if (!seenB.has(bg)) { d.remove(); CB.delete(bg); } });
@@ -1044,7 +1048,7 @@
         for (var by0 = 0, br0 = 0; by0 < H4; by0 += 30, br0++) { var bx1 = br0 % 2 ? -40 : 0; while (bx1 < W4) { var bw = 60 + rnd() * 50, v2 = rnd(); xw4.fillStyle = 'rgb(' + (66 + v2 * 24 | 0) + ',' + (78 + v2 * 24 | 0) + ',' + (86 + v2 * 22 | 0) + ')'; xw4.fillRect(bx1 + 2, by0 + 2, bw - 4, 26); xw4.fillStyle = 'rgba(255,255,255,.08)'; xw4.fillRect(bx1 + 2, by0 + 2, bw - 4, 3); bx1 += bw; } }
         for (var ms = 0; ms < 90; ms++) { var mx2 = rnd() * W4, ml = 30 + rnd() * 120; wrap(W4, function (o) { var mg = xw4.createLinearGradient(0, H4 - ml, 0, H4); mg.addColorStop(0, 'rgba(60,120,100,0)'); mg.addColorStop(1, 'rgba(60,120,100,.4)'); xw4.fillStyle = mg; xw4.fillRect(mx2 + o, H4 - ml, 3 + rnd() * 6, ml); }); }
         var dmp = xw4.createLinearGradient(0, 0, 0, H4); dmp.addColorStop(0, 'rgba(5,10,14,.55)'); dmp.addColorStop(0.4, 'rgba(5,10,14,0)'); xw4.fillStyle = dmp; xw4.fillRect(0, 0, W4, H4);
-        var BW = band({ pt: function (th) { return [232 * Math.cos(th), 232 * Math.sin(th)]; }, prm: function (th) { return { Wd: 20 + 4 * fbm(th * 2 + 1, 3.3), Hm: 92 + 8 * fbm(th * 3 + 2, 1.4) }; }, near: 0.5, out: 2, lump: 2, A: 240, rep: 8,
+        var BW = band({ pt: function (th) { return [232 * Math.cos(th), 232 * Math.sin(th)]; }, prm: function (th) { return { Wd: 16 + 4 * fbm(th * 2 + 1, 3.3), Hm: 40 + 6 * fbm(th * 3 + 2, 1.4) }; }, near: 0.6, out: 2.4, lump: 2, A: 240, rep: 8,
           mat: new T.MeshStandardMaterial({ map: ctex(w4.c, true, true), roughness: 0.85, metalness: 0, side: T.DoubleSide }) });
         /* eight pillars against the wall: the ones on the near side are broken stumps */
         var pil = new T.MeshStandardMaterial({ color: 0x6d7f8a, roughness: 0.8, flatShading: true }), pil2 = new T.MeshStandardMaterial({ color: 0x55656e, roughness: 0.85, flatShading: true });
