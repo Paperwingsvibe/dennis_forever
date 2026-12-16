@@ -264,19 +264,191 @@ window.BD = (function () {
     ]
   };
 
+
+  /* ============ the prison wing (bosses 6-8). Timings and numbers from the first kill logs, Dec 15-16 ============ */
+  /* unit placed at an absolute spot (x, y), stored relative to the boss at (bx, by) */
+  function rel(k, x, y, bx, by, o) { var r = { k: k, a: Math.atan2(y - by, x - bx) * 180 / Math.PI, r: Math.hypot(x - bx, y - by), px: x, py: y }; for (var q in o || {}) r[q] = o[q]; return r; }
+
+  /* ------------------------------------------------------------ Del'lynar Songwood */
+  var DIMG = { img1: [125, 30], img2: [475, 30], img3: [160, 258], img4: [440, 258] };
+  bosses.dellynar = {
+    id: 'dellynar', bg: 'prison', acc: '#8ab4ff', bx: 300, by: 150, n: 6, file: 'dellynar-songwood.html', name: 'Del\'lynar Songwood', short: 'Del\'lynar',
+    e: '🔮', col: '#14203a',
+    pos: [0.5901, 0.3295],
+    kind: 'Caster (arcane)', area: '',
+    meta: '1 tank, 2 healers, 7 damage', time: '',
+    gist: 'Soak the Arcane Orbs in two groups. Stay away from his images.',
+    desc: 'Del\'lynar Songwood, Barrow Deeps boss 6: soak Arcane Orb in two groups that take turns, stay 8 yards from his images, top up before Time Stop.',
+    overview: [
+      'Del\'lynar is an arcane caster. Arcane Orb does about 40% of all damage, so the fight is about soaking it.',
+      'Every 30 seconds an orb flies at the tank with 4 charges. Each player it passes through takes a charge; the charges left hit the whole raid.',
+      'Soakers get Arcane Vulnerability for 30 seconds, so two soak groups take turns.',
+      'About once a minute he teleports to a wall with his four images. Wait in the middle, then run to the far wall together.',
+      'Below 10% he casts Time Stop: everyone is stunned for 12 seconds. When it ends, so does the fight.'
+    ],
+    todo: ['Know your soak group. Soak every other orb.', 'Stay 8 yards from his images. Never hit them.', 'Runic Tempest on you? Stand alone.', 'Before 10%: everyone to full health.'],
+    roles: {
+      tank: ['One tank is enough. With two, trade after each orb.', 'Keep him in the middle, away from the images.', 'Use a cooldown when an orb reaches you.'],
+      healer: ['Arcane Orb is about 40% of all damage. Heal the soakers.', 'Get everyone to full before 10%: you are stunned too.', 'Arcane resistance helps.'],
+      melee: ['Know your soak group. Step into the orb\'s path on your turn.', 'Arcane Vulnerability on you: skip the next orb.', 'Never hit the images.'],
+      ranged: ['Stay 8+ yards from every image.', 'Runic Tempest on you: 5+ yards from everyone for 12 seconds.', 'Teleport: wait in the middle, then run to the far wall together.']
+    },
+    cheat: [['Always', '8 yards from images'], ['Arcane Orb', 'Your group soaks'], ['Arcane Vulnerability', 'Skip the next orb'], ['Runic Tempest', 'Stand alone'], ['Teleport', 'Middle, then far wall'], ['10%', 'Full health before Time Stop']],
+    abilities: [
+      { name: 'Arcane Orb', tag: 'At the tank, every 30s', fx: 'orb', i: 'spell_mage_arcaneorb', e: '🔵', d: '3.5s cast, from 0:20 then every 30 seconds. Flies at the tank with 4 charges. Each player it passes takes about 780 and removes a charge (1 always stays). When it lands, the raid is hit once per charge left.' },
+      { name: 'Arcane Vulnerability', tag: 'Soakers, 30s', fx: 'vuln', i: 'spell_arcane_arcanetorrent', e: '🟣', d: 'Soaking gives +500% damage from orbs for 30 seconds. That is why two groups take turns.' },
+      { name: 'Arcane Cascade', tag: 'Images, 8 yards', fx: 'cascade', i: 'spell_magic_lesserinvisibilty', e: '🧙', d: 'Four images that can\'t be hurt. About 1,250 every 2 seconds to anyone within 8 yards of one. Keep away and don\'t attack them.' },
+      { name: 'Inexorable Advance', tag: 'About once a minute', fx: 'advance', i: 'spell_arcane_blink', e: '💫', d: 'He teleports to a wall with his images: about 2,800 to anyone within 10 yards of him or an image. Overflowing Mana pools follow: about 620 every half second for 6 seconds.' },
+      { name: 'Runic Tempest', tag: '1 player, about once a minute', fx: 'rune', i: 'spell_arcane_arcane02', e: '🌀', d: 'About 620 to everyone within 5 yards of the player, for 12 seconds. Stand alone until it ends.' },
+      { name: 'Time Stop', tag: 'Below 10%', fx: 'timestop', i: 'inv_misc_pocketwatch_01', e: '⏱️', d: 'Everyone is stunned for 12 seconds, healers too. He casts Open Portal (5s) and nothing comes through. When the stun ends, the fight is over.' }
+    ],
+    mobs: [
+      { id: 'img1', e: '🧙', col: '#8ab4ff', size: 13 }, { id: 'img2', e: '🧙', col: '#8ab4ff', size: 13 },
+      { id: 'img3', e: '🧙', col: '#8ab4ff', size: 13 }, { id: 'img4', e: '🧙', col: '#8ab4ff', size: 13 }
+    ],
+    units: [
+      { k: 'tank', a: 90, r: 84 },
+      { k: 'heal', a: -140, r: 120 }, { k: 'heal', a: -40, r: 120 },
+      { k: 'melee', a: -60, r: 44, sg: 1 }, { k: 'melee', a: -120, r: 44, sg: 1 }, { k: 'melee', a: -90, r: 50, sg: 2 },
+      { k: 'range', a: -165, r: 140, sg: 1 }, { k: 'range', a: -15, r: 140, sg: 2 }, { k: 'range', a: -110, r: 160, sg: 2 }, { k: 'range', a: -70, r: 160 }
+    ],
+    inside: function (x, y) { return Math.hypot(x - 300, y - 150) < 222; },
+    rings: [],
+    puddles: [[125, 30, 48], [475, 30, 48], [160, 258, 48], [440, 258, 48]],
+    pudStyle: { fill: 'rgba(138,180,255,.16)', stroke: '#8ab4ff' },
+    steps: [
+      { n: 'Set up', pud: true, mobs: DIMG, t: 'Tank him in the middle. Everyone stays 8+ yards from his four images and never hits them.', fx: [['cascade', 0]], active: ['cascade'] },
+      { n: 'Orb 1', pud: true, dur: 11500, mobs: DIMG, t: 'Arcane Orb flies at the tank with 4 charges. Group 1 stands in its path: each soaker takes a charge. Charges left hit the raid.', fx: [['orb', 0, 1]], active: ['orb', 'vuln'] },
+      { n: 'Orb 2', pud: true, dur: 11500, mobs: DIMG, t: '30s later, the next orb. Group 1 still has Arcane Vulnerability (+500% orb damage), so group 2 soaks. Keep taking turns.', fx: [['orb', 0, 2]], active: ['orb', 'vuln'] },
+      { n: 'Tempest', pud: true, dur: 10000, mobs: DIMG, t: 'About once a minute a player gets Runic Tempest: 5-yard damage for 12 seconds. Walk out and stand alone until it ends.', fx: [['rune', 0]], active: ['rune'] },
+      { n: 'Teleport', pud: true, mobs: DIMG, dur: 14500, rad: function (u) { return u.k === 'tank' ? u.r : Math.min(u.r, 46); }, t: 'About once a minute: wait in the middle. He teleports to a wall with his images. Run to the far wall together, clear of the mana pools.', fx: [['advance', 0]], active: ['advance'] },
+      { n: 'Time Stop', pud: true, mobs: DIMG, dur: 16500, prog: ['Del\'lynar', 10], t: 'Below 10%: heal everyone to full. Time Stop stuns the whole raid for 12 seconds. When it ends, the fight is over.', fx: [['timestop', 0]], active: ['timestop'] }
+    ]
+  };
+
+  /* ------------------------------------------------------------ Ravus and Darlissa */
+  var RV = [170, -20], RVM = { darlissa: [430, -20] }, RV2 = [170, 40];
+  function parkA(u) { return u.park ? Math.atan2(u.py - RV2[1], u.px - RV2[0]) * 180 / Math.PI : u.a; }
+  function parkR(u) { return u.park ? Math.hypot(u.px - RV2[0], u.py - RV2[1]) : u.r; }
+  bosses.ravus = {
+    id: 'ravus', bg: 'prison', room: 'hall', acc: '#ff6fb5', bx: RV[0], by: RV[1], n: 7, file: 'ravus-and-darlissa.html', name: 'Ravus and Darlissa', short: 'Ravus & Darlissa',
+    e: '😈', col: '#2a1022',
+    pos: [0.5981, 0.6555],
+    kind: 'Demons (shadow)', area: '',
+    meta: '2 tanks, 3 healers, 5 damage', time: '',
+    gist: 'One tank each, 30 yards apart. Control the charmed players.',
+    desc: 'Ravus and Darlissa, Barrow Deeps boss 7: two demons with shared health. Tank them apart, drop Out With a Bang pools at the back, control charmed players.',
+    overview: [
+      'An incubus and a succubus with one shared health bar. Each needs its own tank, at least 30 yards from the other.',
+      'Start them at the back of the room. Out With a Bang leaves pools, so walk them forward as the back fills up.',
+      'Primal Attraction charms the player farthest from each boss. Park a chosen player (a third healer or a warlock) in the far corner from each one.',
+      'A charmed player walks toward the bosses and attacks people. Root, stun, slow or fear them; they break free at half health.',
+      'A third healer helps. Shadow resistance helps.'
+    ],
+    todo: ['Tanks hold them 30+ yards apart.', 'Only tanks stand in front: Ravish one-shots anyone else.', 'Out With a Bang on you? Run out, drop it at the back.', 'Charmed player: root, stun, slow or fear them. No DoTs.'],
+    roles: {
+      tank: ['One boss each, 30+ yards apart, starting at the back.', 'Ravish hits for about 9,500 every 13 seconds. Defensives up.', 'Walk them forward together when the back fills with pools.'],
+      healer: ['Tanks take Ravish every 13 seconds. Keep them topped.', 'Passion Nova hits everyone within 30 yards of a boss.', 'A third healer can park in a far corner for Primal Attraction.'],
+      melee: ['Never stand in front of a boss.', 'Out With a Bang on you: run out of the raid before it goes off.', 'Stun or slow a charmed player if they reach you.'],
+      ranged: ['Stand 30+ yards from both bosses if you can.', 'Root, fear or slow charmed players. No DoTs on them.', 'Parked player: stay the farthest from your boss. Move when the raid moves.']
+    },
+    cheat: [['Always', 'Bosses 30+ yards apart'], ['Ravish', 'Only tanks in front'], ['Out With a Bang', 'Run out, pool at the back'], ['Primal Attraction', 'Parked player gets it'], ['Charmed', 'Root, stun, slow, fear'], ['Back full', 'Walk them forward']],
+    abilities: [
+      { name: 'Ravish', tag: 'Tanks, every 13s', fx: 'ravish', i: 'ability_warrior_decisivestrike', e: '🗡️', d: '2s cast, about every 13 seconds from each boss: 9,200 to 10,200 physical on its tank. It would kill anyone else.' },
+      { name: 'Passion Nova', tag: '30 yards, every 20s', fx: 'nova', i: 'spell_shadow_shadowfury', e: '💜', d: '2s cast, about every 20 seconds from each boss: about 2,500 Shadow to everyone within 30 yards of it.' },
+      { name: 'Out With a Bang', tag: '1 player each, every 30s', fx: 'bang', i: 'spell_fire_selfdestruct', e: '💥', d: 'At 0:10, then every 30 seconds, one player per boss. After 6 seconds: about 2,800 to everyone within 15 yards, and a Wicked Discharge pool (about 860 a second) stays.' },
+      { name: 'Primal Attraction', tag: 'Farthest player, every 40s', fx: 'charm', i: 'spell_shadow_mindsteal', e: '💘', d: 'At 0:20, then every 40 seconds, each boss charms the player farthest from it. They walk toward the bosses attacking people and break free at half health. Within 15 yards of a boss they die (Heartbreak).' }
+    ],
+    mobs: [{ id: 'darlissa', e: '💋', col: '#ff6fb5', size: 25 }],
+    units: [
+      rel('tank', 170, 22, RV[0], RV[1]), rel('tank', 430, 22, RV[0], RV[1]),
+      rel('heal', 300, 190, RV[0], RV[1]), rel('heal', 205, 205, RV[0], RV[1]), rel('heal', 565, 262, RV[0], RV[1], { park: 'ravus' }),
+      rel('melee', 126, -12, RV[0], RV[1]), rel('melee', 474, -12, RV[0], RV[1]),
+      rel('range', 300, 140, RV[0], RV[1]), rel('range', 395, 200, RV[0], RV[1]), rel('range', 35, 262, RV[0], RV[1], { park: 'darlissa' })
+    ],
+    inside: function (x, y) { return x > -2 && x < 602 && y > -66 && y < 368; },
+    rings: [],
+    steps: [
+      { n: 'Set up', mobs: RVM, t: 'Tank them 30+ yards apart at the back. They share one health bar. A chosen player parks in each far corner.', fx: [['link', 0]], active: [] },
+      { n: 'Ravish', mobs: RVM, t: 'Each boss casts Ravish (2s) about every 13 seconds: about 9,500 physical on its tank. It kills anyone else, so only tanks in front.', fx: [['ravish', 0]], active: ['ravish'] },
+      { n: 'Bang', mobs: RVM, t: 'Every 30s, one player per boss. Run out of the raid: after 6s it blasts 15 yards and leaves a pool. Drop it at the back.', fx: [['bang', 0]], active: ['bang'] },
+      { n: 'Charm', mobs: RVM, dur: 13500, t: 'Every 40s each boss charms the player farthest from it: the parked player. Root, stun, slow or fear them until they break free.', fx: [['charm', 0]], active: ['charm'] },
+      { n: 'Nova', mobs: RVM, t: 'About every 20s from each boss: 2s cast, about 2,500 Shadow to everyone within 30 yards. Heal through it. Shadow resistance helps.', fx: [['nova', 0]], active: ['nova'] },
+      { n: 'Move up', bx: RV2[0], by: RV2[1], mobs: { darlissa: [430, RV2[1]] }, ang: parkA, rad: parkR, t: 'Pools fill the back. Tanks walk both bosses forward together; the raid follows and the parked players stay farthest away.', fx: [['moveup', 0]], active: ['bang', 'charm'] }
+    ]
+  };
+
+  /* ------------------------------------------------------------ Sonya Darkhallow */
+  var SY = [300, 120], SYM = { eff1: [225, -62], eff2: [375, -62] };
+  var SAV = { 1: [390, 84], 4: [362, 166], 5: [418, 166], 6: [390, 174] };   /* Avatar phase: second tank and the melee on the Avatar */
+  function avA(u, i) { var p = SAV[i]; return p ? Math.atan2(p[1] - SY[1], p[0] - SY[0]) * 180 / Math.PI : u.a; }
+  function avR(u, i) { var p = SAV[i]; return p ? Math.hypot(p[0] - SY[0], p[1] - SY[1]) : u.r; }
+  bosses.sonya = {
+    id: 'sonya', bg: 'prison', acc: '#9b7bff', shy: 52, bx: SY[0], by: SY[1], n: 8, file: 'sonya-darkhallow.html', name: 'Sonya Darkhallow', short: 'Sonya',
+    e: '🗡️', col: '#1c1230',
+    pos: [0.6827, 0.4921],
+    kind: 'Fallen Warden (shadow)', area: '',
+    meta: '2 tanks, 2 healers, 6 damage', time: '',
+    gist: 'Tank swaps on Shadow Strike. At 20%, kill the Avatar, then burn her.',
+    desc: 'Sonya Darkhallow, Barrow Deeps boss 8: tank swaps on Shadow Strike, bait the ambushes to the wall, hide from the effigies, kill the Avatar of Vengeance at 20%.',
+    overview: [
+      'Sonya is a rogue-style warden. Shadow Strike wrecks the tank\'s armor, so two tanks trade.',
+      'Enveloping Shadows is about a third of all damage: a shadow on everyone, then three ambushes that knock back and leave pools. Bait them to the wall.',
+      'Mark of the Raven: two Guardian Effigies beam a player. Break line of sight behind a pillar.',
+      'At about 20% the Avatar of Vengeance comes. She takes 99% less damage until it dies, so kill it fast.',
+      'Bring Shadow Protection and Concentration Aura. If you die in her room, run back down the stairs.'
+    ],
+    todo: ['Tank her mid-room. Swap on Shadow Strike.', 'Bait the ambushes at the wall.', 'Raven on you? Hide behind a pillar.', 'At 20%: kill the Avatar, then burn her.'],
+    roles: {
+      tank: ['Keep her in the middle: Forceful Kick knocks you back.', 'Trade after each Shadow Strike. Wait for the debuff to drop.', 'Second tank: pick up the Avatar at 20%, right beside her.'],
+      healer: ['Shadows is about a third of all damage. Cooldowns for it.', 'Shadow Strike leaves a bleed and -95% armor on the tank.', 'Fan of Knives: a hit, then 15 seconds of ticks.'],
+      melee: ['Stay behind her.', 'At 20%: everyone on the Avatar. Sappers and cooldowns.', 'Never hit the Spirits of Vengeance.'],
+      ranged: ['Shadows: stand at the wall so ambush pools land there.', 'Mark of the Raven on you: hide behind a pillar.', 'At 20%: all damage on the Avatar. She takes 99% less until it dies.']
+    },
+    cheat: [['Always', 'Middle, raid behind'], ['Shadow Strike', 'Other tank taunts'], ['Shadows', 'Bait ambushes at the wall'], ['Mark of the Raven', 'Behind a pillar'], ['20%: Avatar', 'Melee and Sappers on it'], ['Avatar dead', 'Burn her']],
+    abilities: [
+      { name: 'Shadow Strike', tag: 'Tank, every 20-25s', fx: 'sstrike', i: 'ability_rogue_shadowstrikes', e: '🗡️', d: '0.5s cast from 0:15. About 1,700, then 1,100 every 2 seconds, -25% speed and -95% armor. Forceful Kick knocks the tank back. Trade tanks.' },
+      { name: 'Fan of Knives', tag: 'About every 70s', fx: 'fan', i: 'ability_rogue_fanofknives', e: '🔪', d: 'She blinks, then Fan of Knives from 0:20: about 2,650, then about 1,400 every 3 seconds for 15 seconds.' },
+      { name: 'Enveloping Shadows', tag: 'Every 60-80s', fx: 'shadows', i: 'ability_rogue_envelopingshadows', e: '🌑', d: '3s cast at 0:40. Deepening Shadows: about 285 a second on everyone. Then three Shadow Barrage ambushes 5-10 seconds apart: about 2,950, a knockback and a Shadow Pool (about 470 a second).' },
+      { name: 'Mark of the Raven', tag: 'Every 25-35s', fx: 'raven', i: 'ability_hunter_markedfordeath', e: '🐦', d: 'From 1:15. Two Guardian Effigies beam the marked player for 15 seconds. Break line of sight.' },
+      { name: 'Trap of Night', tag: 'Root, 6s', fx: 'trap', i: 'ability_ensnare', e: '🪤', d: 'Roots a player for 6 seconds.' },
+      { name: 'Avatar of Vengeance', tag: 'At 20%', fx: 'avatar', i: 'spell_shadow_shadowform', e: '👹', d: 'She is stunned 5 seconds and takes 99% less damage while it lives. About 286,000 health and it can be stunned. Shadow Spheres hit the closest player for about 750 each, from 2 every 5 seconds up to 19. Spirits of Vengeance can\'t be hurt: ignore them.' },
+      { name: 'Assimilate', tag: 'Avatar dies', fx: 'assimilate', i: 'spell_shadow_lifedrain02', e: '🩸', d: 'The Avatar dies, her damage reduction ends and the spheres stop. The first kill took the last 20% in 41 seconds.' }
+    ],
+    mobs: [
+      { id: 'eff1', e: '🗿', col: '#9b7bff', size: 14 }, { id: 'eff2', e: '🗿', col: '#9b7bff', size: 14 },
+      { id: 'avatar', e: '👹', col: '#b84dff', size: 22, tag: 1 },
+      { id: 'sp1', e: '👻', col: '#7d8aa0', size: 11 }, { id: 'sp2', e: '👻', col: '#7d8aa0', size: 11 }
+    ],
+    pillars: [[165, 40, 18], [435, 40, 18], [170, 232, 18], [430, 232, 18]],
+    units: [
+      { k: 'tank', a: -90, r: 42 }, { k: 'tank', a: -130, r: 72 },
+      { k: 'heal', a: 135, r: 130 }, { k: 'heal', a: 45, r: 130 },
+      { k: 'melee', a: 70, r: 42 }, { k: 'melee', a: 110, r: 42 }, { k: 'melee', a: 90, r: 50 },
+      { k: 'range', a: 155, r: 155 }, { k: 'range', a: 25, r: 155 }, { k: 'range', a: 90, r: 140 }
+    ],
+    inside: function (x, y) { return Math.hypot(x - 300, y - 150) < 222; },
+    rings: [],
+    steps: [
+      { n: 'Set up', mobs: SYM, t: 'Tank her in the middle, away from walls: Forceful Kick knocks the tank back. Raid behind her. Shadow Protection and Concentration Aura.', fx: [['setup', 0]], active: [] },
+      { n: 'Strike', mobs: SYM, t: 'Every 20-25s: a big hit, a bleed and -95% armor on the tank, then a kick back. The other tank taunts at once.', fx: [['sstrike', 0]], active: ['sstrike'] },
+      { n: 'Knives', mobs: SYM, t: 'About every 70s she blinks and casts Fan of Knives: about 2,650 to everyone, then a 15-second bleed. Healing cooldowns.', fx: [['fan', 0]], active: ['fan'] },
+      { n: 'Shadows', mobs: SYM, dur: 14500, t: 'Enveloping Shadows: damage on everyone, then three ambushes that knock back and leave pools. Ranged bait them at the wall.', fx: [['shadows', 0]], active: ['shadows'] },
+      { n: 'Raven', mobs: SYM, dur: 12500, t: 'Mark of the Raven: two effigies beam you for 15 seconds. Get behind a pillar. Trap of Night roots a player for 6 seconds.', fx: [['raven', 0], ['trap', 6200]], active: ['raven', 'trap'] },
+      { n: 'Avatar', mobs: { eff1: SYM.eff1, eff2: SYM.eff2, avatar: [390, 128], sp1: [205, 128], sp2: [482, 98] }, shield: true, ang: avA, rad: avR, dur: 13000, prog: ['Sonya', 20], t: 'At 20% she is stunned and shielded (-99% damage). Second tank takes the Avatar beside her; melee, Sappers and cooldowns on it. Ignore the spirits.', fx: [['avatar', 0]], active: ['avatar'] },
+      { n: 'Burn', mobs: { eff1: SYM.eff1, eff2: SYM.eff2, avatar: [390, 128] }, shield: true, ang: avA, rad: avR, dur: 10500, prog: ['Sonya', 20], t: 'Avatar dead: Assimilate ends her shield and the spheres stop. Everyone back on her and burn the last 20%.', fx: [['assimilate', 0]], active: ['assimilate'] }
+    ]
+  };
+
   return {
     name: 'The Barrow Deeps',
-    order: ['chillhowl', 'tangleclaw', 'khalith', 'well', 'amethrax'],
+    order: ['chillhowl', 'tangleclaw', 'khalith', 'well', 'amethrax', 'dellynar', 'ravus', 'sonya'],
     bosses: bosses,
-    locked: [
-      { id: 'dellynar', img: 'assets/portraits/dellynar.png', n: 6, name: 'Del\'lynar Songwood', e: '🔮', pos: [0.5901, 0.3295], gist: 'An arcane caster with mirror images, a chasing orb and a Time Stop, going by the game files. Behind the prison door.' },
-      { id: 'ravus', img: 'assets/portraits/ravus.png', n: 7, name: 'Ravus and Darlissa', e: '😈', pos: [0.5981, 0.6555], gist: 'An incubus and a succubus bound together who charm players, going by the game files. Behind the prison door.' },
-      { id: 'sonya', img: 'assets/portraits/sonya.png', n: 8, name: 'Sonya Darkhallow', e: '🗡️', pos: [0.6827, 0.4921], gist: 'The Fallen Warden and likely the last boss: Fan of Knives, Shadowstep, shadow waves and pools, going by the game files. Behind the prison door.' }
-    ],
+    locked: [],
     overview: [
       'The Barrow Deeps is the 10-player raid under Mount Hyjal: level 60, 8 bosses, weekly reset, no attunement.',
       'Click a boss on the map or in the list to open its fight.',
-      'Five bosses are open now. Three sit behind the Vord\'anaar Prison door.'
+      'All eight are open. The last three sit behind the Vord\'anaar Prison door.'
     ],
     entrances: [
       ['Winterspring', 'Ruins of Kel\'Theril, about 50, 47. First boss: Chillhowl. Most raids use this door.'],
@@ -284,7 +456,7 @@ window.BD = (function () {
       ['Blackmaw Hold', 'Portal behind Varrox Bleakhoof, the last boss of the dungeon.']
     ],
     door: [
-      'Kill the five open bosses. Each drops a shard.',
+      'Kill the first five bosses. Each drops a shard.',
       'Combine them into a Corrupted Gemstone. It starts Secret of the Barrow Deeps: take it to Thera Duskwhisper in Winterspring.',
       'Reach Honored with The Watchers. Trash pays up to Friendly; boss kills and Unsullied Owl Statuettes (1,500 each) do the rest.',
       'Buy Intricate Filigree (200 gold) from Nelanna Keeneye and forge the Brooch of the Wardens.'

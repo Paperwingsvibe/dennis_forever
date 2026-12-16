@@ -41,6 +41,30 @@ window.BRIEF = {
     'New crystal: move him to the next spot. Never stand near a crystal.',
     'Kill him before the crystals fill the room.'
   ],
+  dellynar: [
+    'Two soak groups. Know yours. Soak every other orb.',
+    'Orb flies at the tank: your group stands in its path.',
+    'Arcane Vulnerability on you: skip the next orb.',
+    'Stay 8 yards from his images. Never hit them.',
+    'Teleport: wait in the middle, then run to the far wall together.',
+    'Under 10%: everyone to full. Time Stop, then it\'s over.'
+  ],
+  ravus: [
+    'One tank each. Bosses 30+ yards apart at the back. Shared health.',
+    'Only tanks in front. Ravish kills anyone else.',
+    'Out With a Bang on you: run out, drop the pool at the back.',
+    'Parked players: stay the farthest from your boss.',
+    'Charmed player: root, stun, slow or fear. No DoTs on them.',
+    'Back full of pools: tanks walk both bosses forward.'
+  ],
+  sonya: [
+    'Tank her in the middle, away from walls.',
+    'Shadow Strike: other tank taunts.',
+    'Shadows: ranged bait the ambushes at the wall.',
+    'Mark of the Raven on you: behind a pillar.',
+    'At 20%: kill the Avatar. Melee and Sappers on it.',
+    'Avatar dead: burn her.'
+  ],
   /* ---------------- Hyjal Summit ---------------- */
   bandalar: [
     'Main tank turns him away. Raid stacks beside him, a little behind.',

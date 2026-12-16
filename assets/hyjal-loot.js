@@ -9,6 +9,16 @@ Object.assign(window.HJY, {"chillhowl": ["https://www.youtube.com/shorts/DJ3aORB
 window.CONS = {"bandalar":[["Greater Nature Protection Potion",13458,"Raid"],["Greater Stoneshield Potion",13455,"Tank"]],"gloomlurker":[["Potion of Elemental Purging",250954,"Damage"],["Greater Nature Protection Potion",13458,"Raid"]],"gharalis":[["Greater Nature Protection Potion",13458,"Raid"]],"kathris":[["Greater Shadow Protection Potion",13459,"Raid"]],"decay":[["Potion of Elemental Purging",250954,"Damage"]],"battalion":[["Potion of Demon Slaying",9224,"Damage"],["Greater Fire Protection Potion",13457,"Raid"],["Greater Arcane Protection Potion",13461,"Raid"]],"sylvestris":[["Potion of Beast Slaying",250955,"Damage"]],"anara":[["Greater Arcane Protection Potion",13461,"Raid"],["Greater Shadow Protection Potion",13459,"Raid"]],"stillwind":[["Greater Frost Protection Potion",13456,"Raid"],["Greater Stoneshield Potion",13455,"Tank"]],"council":[["Greater Nature Protection Potion",13458,"Raid"]],"nythus":[["Greater Nature Protection Potion",13458,"Raid"]],"wildking":[["Greater Nature Protection Potion",13458,"Raid"]],"chillhowl":[["Greater Frost Protection Potion",13456,"Raid"]],"khalith":[["Potion of Beast Slaying",250955,"Damage"],["Greater Stoneshield Potion",13455,"Tank"],["Purification Potion",13462,"Raid"]],"tangleclaw":[["Greater Fire Protection Potion",13457,"Raid"]],"well":[["Greater Frost Protection Potion",13456,"Raid"]],"amethrax":[["Greater Stoneshield Potion",13455,"Tank"]]};
 window.LEADS = {"bandalar": "Opener. Treants, roots, thorns.", "chillhowl": "Tank race. Trade tanks on Bitter Cold.", "tangleclaw": "Kill the totems. They do most of the damage.", "khalith": "Two spiders. Tank Arrax, kite Khalith.", "well": "Damage check. About 1M health, 4 minute enrage.", "amethrax": "Pulse, crystal, three punches. Repeat."};
 window.CONS.minderel=[['Greater Arcane Protection Potion',13461,'Raid'],['Purification Potion',13462,'Raid']];window.CONS.council=[['Greater Nature Protection Potion',13458,'Raid'],['Purification Potion',13462,'Raid']];
+/* Barrow Deeps prison wing: drops seen in the first kills, Dec 15-16 (more are still being matched to bosses) */
+window.HJL.dellynar = [["Inverted Stopwatch", 278975, "Trinket", 65], ["Flickerstep Treads", 278937, "Mail Feet", 65]];
+window.HJL.ravus = [["Darlissa's Embrace", 278964, "Cloth Chest", 65], ["Waistguard of Hidden Splendor", 278916, "Plate Waist", 65], ["Idol of Primal Attraction", 278969, "Idol", 65]];
+window.HJL.sonya = [["Nightwarden Bindings", 278977, "Leather Wrist", 65]];
+window.CONS.dellynar = [['Greater Arcane Protection Potion', 13461, 'Raid']];
+window.CONS.ravus = [['Greater Shadow Protection Potion', 13459, 'Raid']];
+window.CONS.sonya = [['Greater Shadow Protection Potion', 13459, 'Raid'], ['Goblin Sapper Charge', 10646, 'Damage']];
+window.LEADS.dellynar = 'Two soak groups. An orb every 30 seconds.';
+window.LEADS.ravus = 'One tank each, 30 yards apart. Park two players.';
+window.LEADS.sonya = 'Tank swaps, ambushes, then the Avatar at 20%.';
 /* Magic Resistance Potion (item 9036) alongside every protection potion */
 Object.keys(window.CONS).forEach(function (k) {
   var a = window.CONS[k];
