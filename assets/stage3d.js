@@ -85,13 +85,13 @@
       var g = new T.Group(), m = new T.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: 0.15 });
       var mg = new T.MeshStandardMaterial({ color: GOLD, roughness: 0.35, metalness: 0.6, emissive: GOLD, emissiveIntensity: 0.15 });
       function add(geo, mat, y) { var o = new T.Mesh(geo, mat); o.position.y = y; o.castShadow = true; g.add(o); return o; }
-      add(new T.CylinderGeometry(8.5, 9.5, 3, 28), m, 1.5);
+      var baseO = add(new T.CylinderGeometry(8.5, 9.5, 3, 28), m, 1.5);
       var rimO = add(new T.TorusGeometry(9.2, 1.1, 8, 32), mg, 3); rimO.rotation.x = Math.PI / 2;
       var bd = add(new T.CylinderGeometry(4.2, 7.2, 14, 22), m, 10);
       var hd = add(SPH, m, 21.5); hd.scale.setScalar(5.4);
       var spr = new T.Sprite(new T.SpriteMaterial({ map: iconTex(u), depthWrite: false })); spr.scale.set(19, 19, 1); spr.position.y = 37; g.add(spr);
       sc.add(g);
-      return { u: u, g: g, spr: spr, col: col, parts: [bd, hd], stand: null, trail: trail(col), lx: null, lz: null, mat: m, spd: 0, kick: 0, kx: 0, kz: 0, jab: null, next: 0.5 + Math.random() * 2, poison: 0, bub: 0, coc: null };
+      return { u: u, g: g, spr: spr, col: col, parts: [bd, hd], base: [baseO, rimO], stand: null, trail: trail(col), lx: null, lz: null, mat: m, spd: 0, kick: 0, kx: 0, kz: 0, jab: null, next: 0.5 + Math.random() * 2, poison: 0, bub: 0, coc: null };
     });
 
     var STANDTINT = 0xfff1e4;
@@ -706,15 +706,15 @@
        A male Tauren exported from Corey's own WoW Forever install with wow.export, trimmed to the animations a tank needs.
        He faces the boss, swings every couple of seconds, blocks some hits, flinches on Dreadful Pierce and runs when he moves. */
     var TK3 = null;
-    if (ID === 'khalith' && T.GLTFLoader) new T.GLTFLoader().load('assets/models/tauren-tank.glb?v=2', function (gl) {
+    if (ID === 'khalith' && T.GLTFLoader) new T.GLTFLoader().load('assets/models/tauren-warrior.glb?v=2', function (gl) {
       var p = pawnOf(S.tank()); if (!p) return;
       var m = gl.scene, hold = new T.Group(), inner = new T.Group(); inner.add(m); hold.add(inner); p.g.add(hold);
       inner.rotation.y = -Math.PI / 2;   /* the game's models face +x; turn him to face +z like the other models */
       var box = new T.Box3().setFromObject(m), k = 54 / Math.max(1e-3, box.max.y - box.min.y);
-      inner.scale.setScalar(k); inner.position.y = 2.6 - box.min.y * k;
+      inner.scale.setScalar(k); inner.position.y = -box.min.y * k;   /* feet on the floor, no pedestal */
       var mats = [];
       m.traverse(function (o) { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (mt) { mt.metalness = 0; mt.roughness = 0.75; if (mt.emissive) mats.push(mt); }); });
-      p.parts.forEach(function (o) { o.visible = false; }); p.sprY = 70; p.spr.position.y = 70; p.mats3 = mats;
+      p.parts.forEach(function (o) { o.visible = false; }); p.base.forEach(function (o) { o.visible = false; }); p.sprY = 70; p.spr.position.y = 70; p.mats3 = mats;
       var mixer = new T.AnimationMixer(m), A = {};
       gl.animations.forEach(function (c) { A[c.name] = mixer.clipAction(c); });
       TK3 = { p: p, hold: hold, mixer: mixer, A: A, cur: null, yaw: 0, busy: 0, swing: 1.2, lx: null, lz: null, dx: 0, dz: 1 };
