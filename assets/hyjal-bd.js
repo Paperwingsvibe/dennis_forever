@@ -49,7 +49,7 @@
     gmodes: { far: { melee: [-90, 50], heal: [160, 212], range: [18, 212] } },
     mobs: [{ id: 'fog', e: '🐊', col: '#9fc5a8', size: 17 }, { id: 'horror', e: '👻', col: PUR, size: 14 }],
     steps: [
-     { n: 'Wail ✖', t: 'WRONG: healers and ranged inside 30 yds. Gruesome Wail hits them for about 1,874.', rings: { r30: 1 }, fx: [[1, 0]], active: [1] },
+     { n: 'Wail ✖', t: 'WRONG: healers and ranged inside 30 yds. Gruesome Wail hits them for about 1,406.', rings: { r30: 1 }, fx: [[1, 0]], active: [1] },
      { n: 'Wail ✔', t: 'RIGHT: melee stack behind him. Ranged and healers just over 30 yds out. Nobody leaves the water.', m: 'x', rings: { r30: 1 }, fx: [[1, 0]], active: [1] },
      { n: 'Knockback', t: 'Tank faces him away. Mournful Blow throws the tank back: off-tank taunts at once, tank runs back and taunts again.', m: 'x', fx: [[2, 0]], active: [2] },
      { n: 'Foglurker', t: 'Off-tank holds the Foglurker far from him. Renewing Fog heals anything close to him. Nobody kills it.', m: 'x', mobs: { fog: [520, 270] }, tk: [null, [492, 248]], fx: [[0, 0]], active: [0] },
@@ -87,9 +87,9 @@
    battalion: { specs: [CST(M(1, 0, 'Fel Kindling: dispel', G), 1500), RUN({ n: 1, r: 5, dir: 0, D: 185, keep: true, keepR: 30, col: ORG, t: 'Chaos Brand', t2: 'Fel Fire stays here' }), CST(C(30, 'Boulder Toss', '#b08d5a'), 2000), RUN({ n: 2, r: 10, D: 205, disp: true, col: PUR, t: 'Arcane Bloom', t2: 'Dispel once clear' }), TXT('Break the shield', GOLD), L(2, 'Time-Lost Arrow', GOLD), A(4, '🪖', 'Troops'), W(CST(RAID('Avalanche Wave', '#b08d5a'), 4000), [['heal', 'Topping everyone off!', 4300]]), M(3, 10, 'Chaotic Attack', ORG)],
     pudStyle: { fill: 'rgba(240,138,60,.32)', stroke: ORG },
     steps: [
-     { n: 'Vaelorian', t: 'Spread about 10 yds for his missiles. Off-tank drags each soldier wave into the raid. Dispel Fel Kindling.', m: 's', fx: [[6, 0], [0, 1500]], active: [6, 0] },
+     { n: 'Vaelorian', t: 'Spread about 8 yds for his missiles. Off-tank drags each soldier wave into the raid. Dispel Fel Kindling.', m: 's', fx: [[6, 0], [0, 1500]], active: [6, 0] },
      { n: 'Chaos Brand', t: 'Chaos Brand: walk the fire out to the side. Fel Fire stays. Fire under him? The tank walks Vaelorian out of it.', m: 's', pud: [[300, 150, 36]], bx: 215, by: 150, bmove: 'Out of the Fel Fire', fx: [[1, 300]], active: [1] },
-     { n: 'Boulder ✖', t: 'WRONG: raid in front of Basaltus. Boulder Toss (2s cast) can one-shot whoever it hits.', m: 'f', fx: [[2, 0]], active: [2] },
+     { n: 'Boulder ✖', t: 'WRONG: raid in front of Basaltus. Boulder Toss (2s cast) still hits hard, even 60% weaker.', m: 'f', fx: [[2, 0]], active: [2] },
      { n: 'Boulder ✔', t: 'RIGHT: tank turns Basaltus away. Nobody in front. Avalanche Wave (4s): everyone flies, heal up after.', fx: [[2, 0], [7, 1800]], active: [2] },
      { n: 'Astraea', t: 'Arcane Bloom: run out of the raid, dispel once clear. Switch to Prismatic Aegis. Dodge the slow orbs.', m: 's', fx: [[3, 0], [4, 2600]], active: [3, 4] },
      { n: 'Return', t: 'He keeps his old threat: taunt the moment he returns. At the end all three come back: kill one at a time.', fx: [[5, 0]], active: [5] }] },
@@ -105,14 +105,14 @@
     gabs: true,
     gmodes: (function () { var o = {}; [['a1', 72], ['a2', 4], ['a2b', -20], ['a3', -38], ['a4', -106], ['a5', -130]].forEach(function (q) { o[q[0]] = { melee: [q[1], 134], heal: [q[1] + 20, 152], range: [q[1] - 16, 182] }; }); return o; })(),
     tl: (function () {
-      var W = function (sp, sy) { sp.sy = sy; return sp; }, MS = [['mark', 'Lunar Mark! Running to the ramp', 100], ['heal', 'In position, dispelling you!', 2000]], MV = [['mark', 'Umbral Mark! Running 20 yds out', 100], ['heal', 'In position, dispelling you!', 2000]];
+      var W = function (sp, sy) { sp.sy = sy; return sp; }, MS = [['mark', 'Lunar Mark! Running to the ramp', 100], ['heal', 'In position, dispelling you!', 2000]], MV = [['mark', 'Umbral Mark! Running 10 yds out', 100], ['heal', 'In position, dispelling you!', 2000]];
       var RG = function (a, o) { var r = a * Math.PI / 180, c = Math.cos(r), n = Math.sin(r), r2 = (a + 38) * Math.PI / 180; o.bx = Math.round(300 + c * 80); o.by = Math.round(150 + n * 80); o.tk = [[Math.round(300 + c * 40), Math.round(150 + n * 40)], [Math.round(300 + Math.cos(r2) * 52), Math.round(150 + Math.sin(r2) * 52)]]; return o; };
       return {
         dur: 92, markers: [
           { n: 'Lunar Mark', at: 0, t: 'Lunar Mark: run to the edge, first at the ramp. Dispel only once they are there. Each star goes one spot counter-clockwise.' },
           { n: 'Starfall', at: 22, t: 'Starfall (2.5s cast) lands where you stand. The tank walks her counter-clockwise on the inner ring; everyone steps with her.' },
           { n: 'Cascade', at: 38, t: 'She moves to the middle for Lunar Cascade: three pushes. Do not get pushed into a star. Then phase 2.' },
-          { n: 'Umbral Mark', at: 50, t: 'Phase 2: Umbral Mark. Run 20 yds from everyone, dispel at the edge. The void pulls you in: never walk back through one.' },
+          { n: 'Umbral Mark', at: 50, t: 'Phase 2: Umbral Mark. Run 10 yds from everyone, dispel at the edge. The void pulls you in: never walk back through one.' },
           { n: 'Singularity', at: 78, t: 'Singularity (2s cast) forms where she stands. Run the moment the cast starts. Anyone pulled in dies.' }],
         phases: [RG(72, { from: 0, gm: 'a1' }), RG(4, { from: 11, gm: 'a2', bmove: 'Tank walks her counter-clockwise' }), RG(-20, { from: 23, gm: 'a2b', bmove: 'Starfall: everyone steps on' }), { from: 37, gm: 'a2b', bx: 300, by: 150, tk: [[338, 150], [300, 112]], bmove: 'She moves to the middle' }, RG(-38, { from: 48, gm: 'a3', bmove: 'Back on the ring: keep going' }), RG(-106, { from: 59, gm: 'a4', bmove: 'Counter-clockwise again' }), RG(-130, { from: 69, gm: 'a5', bmove: 'Starfall: step on' })],
         events: [
@@ -134,7 +134,7 @@
      { n: 'Starfall \u2716', t: 'WRONG: standing still. Starfall lands on the spot you were in. Stars stay.', gm: 'a2', fx: [[6, 0]], active: [3], dur: 5000 },
      { n: 'Starfall \u2714', t: 'RIGHT: melee stack and ranged stack move together. Starfall hits empty ground.', gm: 'a2', fx: [[3, 0]], active: [3], dur: 5000 },
      { n: 'Cascade', t: 'Lunar Cascade pushes everyone back. After the third push: phase 2.', gm: 'a3', fx: [[2, 0], [2, 2000], [2, 4000]], active: [2], dur: 7000 },
-     { n: 'Umbral Mark', t: 'Phase 2: Umbral Mark. Run 20 yds out, dispel at the edge. The void pulls you in.', gm: 'a3', fx: [[1, 0]], active: [1], dur: 9000 },
+     { n: 'Umbral Mark', t: 'Phase 2: Umbral Mark. Run 10 yds out, dispel at the edge. The void pulls you in.', gm: 'a3', fx: [[1, 0]], active: [1], dur: 9000 },
      { n: 'Singularity', t: 'Run the moment it starts. Anyone pulled in dies.', gm: 'a4', fx: [[4, 0]], active: [4] }] },
 
    minderel: { specs: [R(8, '#7ee0ff', 'Frozen +25% Fire'), M(2, 0, 'Moonfire', WHT), BEAR(), M(1, 0, 'Enfeeble: remove 10s', '#a07a50'), CYC(), BEAM([200, 142]), RAGE([400, 142]), T('Faerie Fire', ORG, true),
@@ -245,7 +245,7 @@
     sprPos: [[372, 46], [480, 100], [480, 214], [372, 264], [242, 110], [256, 124], [228, 98], [242, 190], [256, 176], [228, 202], [394, 34], [352, 56], [498, 86], [468, 118], [498, 228], [468, 196], [394, 276], [352, 254]],
     steps: [
      { n: 'Pods', t: 'Tank pulls him to the side and points Breath away. Everyone in pods of 2-3, wide gaps. Never stand between pods.', m: 's', bx: 190, by: 150, tk: [[128, 150], [150, 92]], fx: [[6, 0], [4, 1700]], active: [6, 4] },
-     { n: 'Brambles', t: 'Brambles trap players around the room. Kill or stun them before the cast ends. Melee: shortest way back.', m: 's', bx: 190, by: 150, tk: [[128, 150], [150, 92]], fx: [[3, 0], [5, 1600]], active: [3, 5] },
+     { n: 'Brambles', t: 'Brambles trap players around the room. Kill them before the cast ends: they can no longer be stunned. Melee: shortest way back.', m: 's', bx: 190, by: 150, tk: [[128, 150], [150, 92]], fx: [[3, 0], [5, 1600]], active: [3, 5] },
      { n: 'Dream', t: 'Unstable Dream: big mana regen, extra haste, more damage taken. Heal big. Spend mana freely.', m: 's', bx: 190, by: 150, tk: [[128, 150], [150, 92]], fx: [[0, 0], [1, 2200]], active: [0, 1] },
      { n: 'Waking', t: 'Dream ends: he is stunned for about 10s and takes double damage. Every cooldown. Free trapped players.', m: 's', bx: 190, by: 150, tk: [[128, 150], [150, 92]], fx: [[2, 0]], active: [2] }] },
    wildking: { specs: [A(2, '🌟', 'Wild Spirit'), { k: 'pool', n: 2, col: PUR, t: 'Assimilation', r: 8, keep: true, at: [[212, 118], [392, 246]] }, RAID('Dreamfall', '#7be0a0'), T('Dire Laceration', RED, true), FEAR('Dreadful Screech'), M(5, 0, 'Silken Tomb', '#ddd'), TXT('Convoke + Assimilation + Dreamfall', GOLD), { k: 'charge', r: 10, col: ORG, t: 'Thunder Lizard charge' }],
@@ -272,7 +272,7 @@
    minderel: { 0: [['melee', 'Burn! Cooldowns!', 200], ['range', 'Fire! Cooldowns!', 300]], 1: [['mark', 'Moonfire on me!', 100]], 2: [['heal', "Healing Ala'ro!", 100], ['range', 'Killing the adds!', 900]], 3: [['mark', 'Enfeebled! Remove it please!', 100], ['heal', 'Removing it now!', 1200]], 4: [['mark', 'Dodging Cyclone!', 100]], 5: [['melee', 'Beam! Running out!', 500], ['tank', 'Moving out!', 600]], 6: [['range', 'Running from the huntress!', 400], ['melee', 'Running!', 450], ['heal', 'Running!', 500]], 7: [], 8: [['tank', 'Got the Sentinels!', 300], ['otank', 'Got these ones!', 800]], 9: [['tank', 'Got the first Huntress!', 400], ['otank', 'Got the second!', 800]], 12: [['heal', 'Bear is full!', 100]], 10: [['range', 'Killing the ice mob!', 300]], 11: [['range', 'Distracting Shot! Kiting!', 300], ['melee', 'Stun the bear!', 1500]] },
    stillwind: { 0: [['mark', 'Trap! Walking away!', 100]], 1: [['range', 'Running through the boss!', 900], ['melee', 'Sidestepping!', 1000]], 2: [['range', 'Running against the wind!', 300], ['melee', 'Running north!', 400], ['heal', 'Running north!', 500]], 3: [], 4: [['mark', 'Barb! Heal me!', 100], ['heal', 'Healing you to full!', 900]], 5: [['heal', 'Raid heals!', 300]], 6: [['range', 'Ow! Multi-Shot!', 3800]], 7: [['range', 'Falling off!', 2600]], 8: [['melee', 'Pushed back!', 1700]] },
    council: { 0: [['tank', 'Keeping the druids apart!', 300]], 2: [['range', 'Staying 40 yds from Sendariel!', 400]], 3: [['melee', 'Interrupted Tranquility!', 300]], 4: [['range', 'Barkskin off!', 300]], 5: [['mark', 'Enfeeble on me! Dispel please', 100], ['heal', 'Dispelling you!', 1000]], 6: [['heal', 'Curing Bloom!', 300]] },
-   nythus: { 0: [['heal', 'Healing big!', 200], ['range', 'Burning!', 400]], 1: [['heal', 'Spending mana freely!', 200], ['range', 'Burning!', 300]], 2: [['melee', 'Every cooldown!', 200], ['range', 'Every cooldown!', 300]], 3: [['mark', 'Brambles! Stun it please!', 100], ['melee', 'Killing the bramble!', 1000]], 4: [['mark', 'Lightning on me! Spread!', 100]], 5: [['heal', 'Raid heals!', 300]], 6: [] },
+   nythus: { 0: [['heal', 'Healing big!', 200], ['range', 'Burning!', 400]], 1: [['heal', 'Spending mana freely!', 200], ['range', 'Burning!', 300]], 2: [['melee', 'Every cooldown!', 200], ['range', 'Every cooldown!', 300]], 3: [['mark', 'Brambles! Kill it fast!', 100], ['melee', 'Killing the bramble!', 1000]], 4: [['mark', 'Lightning on me! Spread!', 100]], 5: [['heal', 'Raid heals!', 300]], 6: [] },
    wildking: { 0: [['range', 'Leading the spirit through him!', 600]], 1: [['mark', 'Not standing in the pool!', 100]], 2: [['heal', 'Raid heals!', 300]], 3: [], 4: [['melee', 'Tremor Totem down!', 400]], 5: [['mark', 'Webbed! Free me!', 100], ['melee', 'Breaking you out!', 1300]], 6: [['range', 'Cooldowns!', 300], ['heal', 'Cooldowns!', 400]] }
   };
   Object.keys(SY).forEach(function (id) { Object.keys(SY[id]).forEach(function (i) { if (AR[id].specs[i]) AR[id].specs[i].sy = SY[id][i]; }); });

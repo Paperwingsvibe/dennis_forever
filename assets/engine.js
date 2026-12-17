@@ -449,7 +449,7 @@
           return '<section' + (i ? '' : ' class="new"') + '><h3>' + chgDate(x.d, true) + (i ? '' : '<em>Newest</em>') + '</h3><ul>' +
             x.b.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + x.r.map(function (l) { return '<li class="rw"><b>Whole raid:</b> ' + esc(l) + '</li>'; }).join('') + '</ul></section>';
         }).join('') + '</div>' +
-        '<p class="chgs">From <a href="' + (C.src || '#') + '" target="_blank" rel="noopener">Blizzard\'s WoW: Forever hotfix notes</a>. Numbers elsewhere on this page may be from before these changes.</p></div>';
+        '<p class="chgs">From <a href="' + (C.src || '#') + '" target="_blank" rel="noopener">Blizzard\'s WoW: Forever hotfix notes</a>. The numbers on this page already include these changes.</p></div>';
       document.body.appendChild(ov);
       function close() { document.removeEventListener('keydown', key, true); ov.remove(); var cb = $('#chgBtn'); if (cb) cb.focus(); }
       function key(k) { if (k.key === 'Escape') { k.stopPropagation(); close(); } }
@@ -950,7 +950,7 @@
           p.style.transformOrigin = 'bottom center';
           go(p, [{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: .15 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 3200 });
         });
-        rise(tx(x, y - 50, '625 a second near it: walk away'), 2400);
+        rise(tx(x, y - 50, '470 a second near it: walk away'), 2400);
       },
 
       /* Khalith: Arrax is tanked in the middle and never moves; Khalith is kited (Fixate 1s cast, 20s, recast at once) */
@@ -961,7 +961,7 @@
           var l = E('line', { x1: bs.x, y1: bs.y, x2: t.x, y2: t.y, stroke: '#e5655a', 'stroke-width': 5, 'stroke-linecap': 'round' });
           go(l, [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 700 });
           pulseRing(t.x, t.y, 6, 30, '#e5655a', 'rgba(229,101,90,.3)', 700);
-          rise(tx(t.x + 34, t.y - 8, '~9,400', '#ff9b92'), 1700);
+          rise(tx(t.x + 34, t.y - 8, '~6,600', '#ff9b92'), 1700);
         }, 2000);
       },
       blight: function () {
@@ -971,7 +971,7 @@
           units.forEach(function (u) {
             go(E('circle', { cx: u.x, cy: u.y, r: 21, fill: 'rgba(120,210,90,.4)', stroke: '#8fe07a', 'stroke-width': 2 }), [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .2 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 3200 });
           });
-          rise(tx(bs.x, bs.y - 44, '2,100 + poison for 15s', '#b6f2a4'), 2200);
+          rise(tx(bs.x, bs.y - 44, '1,600 + poison for 15s', '#b6f2a4'), 2200);
           later(function () {
             units.filter(function (u) { return u.k !== 'heal'; }).slice(0, 6).forEach(function (u, i) { later(function () { pulseRing(u.x, u.y, 4, 24, '#ffffff', 'rgba(255,255,255,.25)', 600); fxEvt('cleanse', u); }, i * 220); });
             rise(tx(bs.x, bs.y - 44, 'Cleansed', '#6bd08a'), 1800);
@@ -1065,7 +1065,7 @@
       },
 
       /* Well of Sorrow (from kill logs: Power Overwhelming 0:14 then every 30s, Press 0:17 then every 19s,
-         Flood 0:25 then every 28s, 3 Tears at 0:31 then every 40s, enrage 4:00) */
+         Flood 0:25 then every 28s, 3 Tears at 0:31 then every 40s, enrage 5:00 since Dec 16) */
       power: function () {
         castBar('POWER OVERWHELMING', '#b277ff', 3000);
         later(function () {
@@ -1261,7 +1261,7 @@
             var s = p[0], t = p[1]; if (!t) return; if (j) fxEvt('mobhit', t, { id: 'darlissa' }); else fxEvt('bighit', t);
             go(E('line', { x1: s.x, y1: s.y, x2: t.x, y2: t.y, stroke: '#ff8a8a', 'stroke-width': 5 }), [{ opacity: 1 }, { opacity: 0 }], { duration: 600 });
             pulseRing(t.x, t.y, 6, 36, '#ff5a5a', 'rgba(255,90,90,.3)', 700);
-            rise(tx(t.x, t.y + 34, '~9,500', '#ffd0cb'), 1800);
+            rise(tx(t.x, t.y + 34, '~6,300', '#ffd0cb'), 1800);
           });
           noteAt(300, 70, 'Kills anyone but a tank. Only tanks in front', '#ffd0cb', 3000);
         }, 2000);
@@ -1327,7 +1327,7 @@
         }
         later(function () { boom(bs); }, 2000);
         later(function () { boom(d); }, 3500);
-        later(function () { noteAt(300, 240, 'About 2,500 Shadow. Heal through it', '#e7c2ff', 2800); }, 4000);
+        later(function () { noteAt(300, 240, 'About 2,000 Shadow. Heal through it', '#e7c2ff', 2800); }, 4000);
       },
       moveup: function () {
         var extra = [[170, -62], [430, -62], [300, -58], [92, -34], [508, -34]];
@@ -1372,10 +1372,10 @@
           for (var k = 0; k < 20; k++) { var a = k * Math.PI / 10, cx = Math.cos(a), cy = Math.sin(a);
             go(E('line', { x1: bs.x + cx * 30, y1: bs.y + cy * 30, x2: bs.x + cx * 42, y2: bs.y + cy * 42, stroke: '#e6e6f0', 'stroke-width': 2.5, 'stroke-linecap': 'round' }), [{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + cx * 200 + 'px,' + cy * 200 + 'px)', opacity: 0 }], { duration: 800 }); }
           units.forEach(function (u) { later(function () { pulseRing(u.x, u.y, 4, 22, '#e6e6f0', 'rgba(230,230,240,.3)', 600); }, 250); }); fxEvt('spin', null, { x: bs.x, y: bs.y });
-          noteAt(300, 20, '~2,650 to everyone', '#e6e6f0', 2200);
+          noteAt(300, 20, '~2,100 to everyone nearby', '#e6e6f0', 2200);
         }, 1150);
         [0, 1, 2, 3].forEach(function (k) { later(function () { units.forEach(function (u) { pulseRing(u.x, u.y, 3, 16, '#ff5a5a', 'rgba(255,90,90,.25)', 500); }); }, 3200 + k * 1000); });
-        later(function () { noteAt(300, 20, 'Bleed: ~1,400 every 3s for 15s', '#ffc0c0', 3200); }, 3400);
+        later(function () { noteAt(300, 20, 'Bleed: ~1,050 every 3s for 15s', '#ffc0c0', 3200); }, 3400);
       },
       shadows: function () {
         castBar('ENVELOPING SHADOWS', '#7a5cff', 3000); fxEvt('chan', null, { who: 'boss', dur: 3 });
@@ -1384,7 +1384,7 @@
         later(function () {
           go(E('rect', { x: -20, y: -90, width: 640, height: 480, fill: '#14082c' }), [{ opacity: 0 }, { opacity: .38, offset: .06 }, { opacity: .38, offset: .94 }, { opacity: 0 }], { duration: 8600 }); fxEvt('dark', null, { dur: 8.6 });
           [0, 1, 2, 3, 4].forEach(function (k) { later(function () { units.forEach(function (u) { pulseRing(u.x, u.y, 3, 18, '#9b7bff', 'rgba(155,123,255,.3)', 600); }); }, k * 1500); });
-          noteAt(300, 20, 'Deepening Shadows: ~285 a second on everyone', '#e0d4ff', 3200);
+          noteAt(300, 20, 'Deepening Shadows: ~140 a second on everyone', '#e0d4ff', 3200);
         }, 3000);
         rs.forEach(function (u, i) { later(function () {
           var p = spots[i], ox = p[0] < 300 ? -18 : 18, fig = tx(p[0] + ox, p[1] + 5, '\uD83D\uDDE1\uFE0F', '#fff'); fxEvt('ambush', u, { x: p[0], y: p[1] });

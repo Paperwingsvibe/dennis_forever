@@ -26,7 +26,7 @@ window.BRIEF = {
     'Cure Ruinous Blight fast. Kill both spiders together.'
   ],
   well: [
-    'Four-minute enrage. This is a damage race.',
+    'Five-minute enrage. This is a damage race.',
     'Tank in front. Melee behind it and always in range.',
     'Power Overwhelming on you: step 8 yards from everyone and pump. Free casts.',
     'Tears: tank taunts them off the healers. Kill them apart.',
@@ -51,7 +51,7 @@ window.BRIEF = {
   ],
   ravus: [
     'One tank each. Bosses 30+ yards apart at the back. Shared health.',
-    'Only tanks in front. Ravish kills anyone else.',
+    'Only tanks in front. Ravish can still kill anyone else.',
     'Out With a Bang on you: run out, drop the pool at the back.',
     'Parked players: stay the farthest from your boss.',
     'Charmed player: root, stun, slow or fear. No DoTs on them.',
@@ -106,7 +106,7 @@ window.BRIEF = {
   ],
   battalion: [
     'One tank per commander. Off-tank drags the soldier waves into the raid.',
-    'Vaelorian: spread 10 yards, dispel Fel Kindling, carry Chaos Brand fire aside.',
+    'Vaelorian: spread 8 yards, dispel Fel Kindling, carry Chaos Brand fire aside.',
     'Basaltus: nobody in front of him. Boulder Toss one-shots.',
     'Astraea: Arcane Bloom, run out of the raid. Break the Prismatic Aegis.',
     'Vaelorian comes back with his old threat: taunt him at once.',
@@ -125,7 +125,7 @@ window.BRIEF = {
     'Each star lands one spot counter-clockwise. The raid slides counter-clockwise after each.',
     'Starfall hits your old spot: melee and ranged stacks move together.',
     'Third Cascade push: phase 2.',
-    'Umbral Mark: run 20 yards out. The void pulls you in.',
+    'Umbral Mark: run 10 yards out. The void pulls you in.',
     'Singularity: run the moment the cast starts.'
   ],
   minderel: [
@@ -160,7 +160,7 @@ window.BRIEF = {
     'Dream ends: he is stunned and takes double damage. Every cooldown.'
   ],
   wildking: [
-    'About 8 minutes. Swap tanks on every Dire Laceration.',
+    'Swap tanks on every Dire Laceration.',
     'Spider: stack loosely by him so AoE breaks every tomb.',
     'Lizard: spread a little. Raven: Tremor Totems by the raid.',
     'Wild Spirit on you: lead it through the boss.',
