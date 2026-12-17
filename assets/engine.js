@@ -382,6 +382,7 @@
       '<div class="top"><div class="tl">' + comp + '</div><h1>' + b.name + '</h1><div class="tr">' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div></div>' +
       '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="-20 -90 640 480" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
       '<div class="prog" id="prog"><span></span><i><b></b></i><em></em></div><p id="stepText"></p>' +
+      chgChip() +
       '<div class="stctl"><button type="button" class="stb" id="abBtn" aria-pressed="true" title="Show or hide abilities (A)">Abilities</button><button type="button" class="stb" id="bf2Btn" title="Pull brief (B)">Brief</button>' +
       '<button type="button" class="stb fsb" id="fsBtn" aria-label="Full screen" title="Full screen (F)"></button></div></div>' +
       '<ul class="steps" id="stepBtns"></ul></main>' +
@@ -428,6 +429,43 @@
     abBtn.addEventListener('click', function () { setAb(document.body.classList.contains('noab')); });
     document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && FS) setFS(false); });
 
+    /* ---------- recent changes: Blizzard's hotfixes for this fight (assets/changes.js), newest first ---------- */
+    function chgList() {
+      var C = window.CHANGES; if (!C) return [];
+      var raid = C.raid && C.raid[D.name === 'The Barrow Deeps' ? 'barrow' : 'hyjal'] || {}, mine = (C.boss && C.boss[b.id]) || [], by = {};
+      mine.forEach(function (d) { (by[d[0]] = by[d[0]] || { b: [], r: [] }).b = d[1]; });
+      Object.keys(raid).forEach(function (k) { (by[k] = by[k] || { b: [], r: [] }).r = raid[k]; });
+      return Object.keys(by).sort().reverse().map(function (k) { return { d: k, b: by[k].b, r: by[k].r }; });
+    }
+    function chgDate(k, long) { var m = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+k.slice(5, 7) - 1]; return (long ? m : m.slice(0, 3)) + ' ' + (+k.slice(8, 10)); }
+    function chgChip() { var L = chgList(); return L.length ? '<button type="button" class="chg" id="chgBtn" title="Recent changes: Blizzard\'s nerfs and fixes for this fight (C)"><i></i>Changes · ' + chgDate(L[0].d) + '</button>' : ''; }
+    function openChanges() {
+      if ($('.brief')) return;
+      var L = chgList(), C = window.CHANGES || {}; if (!L.length) return;
+      var ov = document.createElement('div'); ov.className = 'brief'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', b.name + ' recent changes');
+      ov.innerHTML = '<div class="bfc chgc"><div class="bfh"><div><small>Recent changes</small><h2>' + esc(b.name) + '</h2><p>Blizzard\'s hotfixes since the raid opened on Dec 9, newest first. "−20%" means 20% less than before.</p></div>' +
+        '<div class="bfa"><button type="button" data-a="copy">Copy for Discord</button><button type="button" data-a="close" aria-label="Close">✕</button></div></div>' +
+        '<div class="chgl">' + L.map(function (x, i) {
+          return '<section' + (i ? '' : ' class="new"') + '><h3>' + chgDate(x.d, true) + (i ? '' : '<em>Newest</em>') + '</h3><ul>' +
+            x.b.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + x.r.map(function (l) { return '<li class="rw"><b>Whole raid:</b> ' + esc(l) + '</li>'; }).join('') + '</ul></section>';
+        }).join('') + '</div>' +
+        '<p class="chgs">From <a href="' + (C.src || '#') + '" target="_blank" rel="noopener">Blizzard\'s WoW: Forever hotfix notes</a>. Numbers elsewhere on this page may be from before these changes.</p></div>';
+      document.body.appendChild(ov);
+      function close() { document.removeEventListener('keydown', key, true); ov.remove(); var cb = $('#chgBtn'); if (cb) cb.focus(); }
+      function key(k) { if (k.key === 'Escape') { k.stopPropagation(); close(); } }
+      document.addEventListener('keydown', key, true);
+      ov.addEventListener('click', function (ev) {
+        var a = ev.target.closest && ev.target.closest('button[data-a]');
+        if (ev.target === ov || (a && a.dataset.a === 'close')) { close(); return; }
+        if (!a || a.dataset.a !== 'copy') return;
+        var txt = '**' + b.name + ': recent changes**\n' + L.map(function (x) { return '__' + chgDate(x.d, true) + '__\n' + x.b.concat(x.r.map(function (l) { return 'Whole raid: ' + l; })).map(function (l) { return '- ' + l; }).join('\n'); }).join('\n');
+        var done = function () { a.textContent = 'Copied!'; setTimeout(function () { a.textContent = 'Copy for Discord'; }, 1600); };
+        function fallback() { var t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (er) {} t.remove(); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+      });
+      $('button[data-a="close"]', ov).focus();
+    }
+
     /* ---------- pull brief: a big read-out card for the raid leader, and a quick review for everyone ---------- */
     function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function plain(t) { var d = document.createElement('div'); d.innerHTML = t; return d.textContent; }
@@ -462,12 +500,14 @@
     }
     $('#briefBtn').addEventListener('click', openBrief);
     $('#bf2Btn').addEventListener('click', openBrief);
+    if ($('#chgBtn')) $('#chgBtn').addEventListener('click', openChanges);
     document.addEventListener('keydown', function (k) {
       if (k.ctrlKey || k.metaKey || k.altKey || /INPUT|TEXTAREA|SELECT/.test((k.target || {}).tagName || '')) return;
       if ($('.brief') || $('.ytm')) return;
       var c = k.key.toLowerCase();
       if (c === 'f') { k.preventDefault(); setFS(!FS); }
       else if (c === 'b') { k.preventDefault(); openBrief(); }
+      else if (c === 'c') { k.preventDefault(); openChanges(); }
       else if (c === 'a' && FS) { k.preventDefault(); setAb(document.body.classList.contains('noab')); }
       else if (k.key === 'Escape' && FS) setFS(false);
     });

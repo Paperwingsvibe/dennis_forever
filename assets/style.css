@@ -341,3 +341,19 @@ body.st3d.stfull:not(.noab) .s3d{right:calc(min(340px,30vw) + 24px)}
 .s3dlab .tg{min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#0a131c;border:2px solid #fff;color:#fff;font:800 12px/16px "Source Sans 3",sans-serif;text-align:center;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 body.st3denv #arenaSvg{overflow:visible!important}
 body.st3d #fx [data-beam],body.st3d #fx [data-ball] circle,body.st3d #fx circle[data-ball]{visibility:hidden}
+.chg{position:absolute;top:10px;right:12px;z-index:6;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border:1px solid #e0893a;border-radius:999px;background:rgba(40,18,6,.85);color:#ffd2a0;font:700 .76rem "Source Sans 3",sans-serif;letter-spacing:.03em;cursor:pointer;transition:background .15s}
+.chg:hover,.chg:focus-visible{background:rgba(80,34,8,.92);outline:none;border-color:#ffb070}
+.chg i{width:7px;height:7px;border-radius:50%;background:#ff8a3a;box-shadow:0 0 8px #ff8a3a}
+.s3dcred{top:44px}
+.chgc{width:min(780px,100%)}
+.chgc .bfh p{margin:4px 0 0;font:500 .92rem "Source Sans 3",sans-serif;color:#9fb8c8}
+.chgl section{padding:10px 0 8px;border-bottom:1px solid #15283a}
+.chgl section:last-child{border-bottom:0}
+.chgl h3 em{font-style:normal;margin-left:9px;padding:2px 8px;border-radius:999px;background:#ff8a3a;color:#1a0c02;font-size:.66rem;letter-spacing:.08em;vertical-align:1px}
+.chgl ul{margin:0;padding-left:1.15em}
+.chgl li{margin:.28em 0;font:600 1.04rem/1.35 "Source Sans 3",sans-serif;color:#fff}
+.chgl section:not(.new) li{color:#cfe0ea;font-weight:500;font-size:.96rem}
+.chgl li.rw{color:#9fb8c8;font-weight:500}
+.chgl li.rw b{color:#c9a227;font-weight:700}
+.chgs{margin:12px 0 0;font:500 .86rem "Source Sans 3",sans-serif;color:#8aa4b4}
+.chgs a{color:#9fd8e8}
