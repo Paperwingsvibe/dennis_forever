@@ -718,7 +718,21 @@
       var mixer = new T.AnimationMixer(m), A = {};
       gl.animations.forEach(function (c) { A[c.name] = mixer.clipAction(c); });
       TK3 = { p: p, hold: hold, mixer: mixer, A: A, cur: null, yaw: 0, busy: 0, swing: 1.2, lx: null, lz: null, dx: 0, dz: 1 };
-      tkPlay('Ready1H');
+      tkPlay('Ready1H'); mixer.update(0.05); m.updateMatrixWorld(true);
+      /* stand him on the floor in his ready pose: lowest skinned vertex of the body (not the weapon), with the pose applied */
+      function lowest() {
+        var lo = 1e9, v = new T.Vector3(); m.updateMatrixWorld(true);
+        m.traverse(function (o) { if (!o.isSkinnedMesh) return; o.skeleton.update(); var ps = o.geometry.attributes.position;
+          for (var i = 0; i < ps.count; i++) { v.fromBufferAttribute(ps, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); if (v.y < lo) lo = v.y; } });
+        return lo;
+      }
+      var feetLog = {};
+      ['Ready1H', 'Run', 'Attack1H', 'ShieldBash'].forEach(function (n) { if (!A[n]) return; mixer.stopAllAction(); A[n].reset().play(); mixer.update(0.3); feetLog[n] = lowest(); });
+      mixer.stopAllAction(); A.Ready1H.reset().play(); mixer.update(0.3);
+      var gy = lowest(), gwy = p.g.getWorldPosition(new T.Vector3()).y;
+      inner.position.y -= (gy - gwy) + 1.2;   /* lowest foot vertex on the floor, then sunk a hair so the boots plant instead of hovering */
+      window.DN_FEET = [feetLog, gy, gwy, inner.position.y];
+      TK3.cur = null; tkPlay('Ready1H');
       var cr = document.createElement('div'); cr.className = 's3dcred'; cr.textContent = 'Tank model from World of Warcraft \u00a9 Blizzard Entertainment'; box3d.appendChild(cr);
     });
     function tkPlay(n, once) {
@@ -736,6 +750,10 @@
       var moving = P.spd > 18, bp = BOSS.g.position;
       var face = moving ? Math.atan2(TK3.dx, TK3.dz) : Math.atan2(bp.x - gp.x, bp.z - gp.z);
       TK3.yaw = angTo(TK3.yaw, face, Math.min(1, dt * 7)); TK3.hold.rotation.y = TK3.yaw;
+      /* stand about 2 yds (12 units) farther from the boss than his marker, so the big model clears Khalith */
+      var bdx = gp.x - bp.x, bdz = gp.z - bp.z, bl = Math.hypot(bdx, bdz) || 1, ox = bdx / bl * 12, oz = bdz / bl * 12;
+      TK3.ox = TK3.ox === undefined ? ox : TK3.ox + (ox - TK3.ox) * Math.min(1, dt * 6); TK3.oz = TK3.oz === undefined ? oz : TK3.oz + (oz - TK3.oz) * Math.min(1, dt * 6);
+      TK3.hold.position.x = TK3.ox; TK3.hold.position.z = TK3.oz; P.spr.position.x = TK3.ox; P.spr.position.z = TK3.oz;
       if (TK3.busy > 0) { TK3.busy -= dt; if (!moving) return; }
       if (moving) { tkPlay('Run'); return; }
       tkPlay('Ready1H');
