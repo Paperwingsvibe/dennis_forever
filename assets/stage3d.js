@@ -2,7 +2,8 @@
    If the browser can't run WebGL the page simply stays on the 2D diagram (and ?stage=2d forces 2D, for troubleshooting).
    The normal 2D engine still runs the fight; this view reads its positions every frame.
    - Each boss has its own room, built here in code (no game art): Khalith's web cave, Chillhowl's ice cavern,
-     Tangleclaw's furbolg hall, the Well of Sorrow's stone chamber and Amethrax's crystal room.
+     Tangleclaw's furbolg hall, the Well of Sorrow's stone chamber, Amethrax's crystal room,
+     and the prison wing: Del'lynar's arcane chamber, Ravus and Darlissa's long hall and Sonya's pillared room.
    - The arena markings and every effect lie flat on the floor (CSS 3D), so all existing effects show up as they are.
    - Raiders, bosses and adds are 3D models (three.js) that move, attack and cast shadows.
    - Labels, call-out bubbles and cast bars stand upright over the floor so they stay readable.
@@ -10,8 +11,8 @@
 (function () {
   if (/[?&]stage=2d\b/i.test(location.search)) return;
   var S = window.DN_STAGE, ID = S && S.b && S.b.id;
-  if (!S || ['khalith', 'chillhowl', 'tangleclaw', 'well', 'amethrax'].indexOf(ID) < 0) return;
-  var sc0 = document.createElement('script'); sc0.src = 'assets/vendor/three3d.min.js?v=3'; sc0.onload = init; document.head.appendChild(sc0);
+  if (!S || ['khalith', 'chillhowl', 'tangleclaw', 'well', 'amethrax', 'dellynar', 'ravus', 'sonya'].indexOf(ID) < 0) return;
+  var sc0 = document.createElement('script'); sc0.src = 'assets/vendor/three3d.min.js?v=4'; sc0.onload = init; document.head.appendChild(sc0);
 
   function init() {
     var T = window.T3; if (!T) return;
@@ -26,7 +27,10 @@
       chillhowl: { clear: 0x060d14, hemi: [0xd4e8ff, 0x10202c, 1.2], key: 0xe8f4ff, rim: 0x7fc8ff, ring: 0x8fd8ff, hit: 0x9fe4ff },
       tangleclaw: { clear: 0x0c0805, hemi: [0xffe4c8, 0x1c140c, 1.1], key: 0xffe0b8, rim: 0xffa860, ring: 0xd9a35a, hit: 0xffc070 },
       well: { clear: 0x050b0f, hemi: [0xcfe6ff, 0x0e1a20, 1.15], key: 0xd8ecff, rim: 0x5fc0e0, ring: 0x5fd0ff, hit: 0x7fdcff },
-      amethrax: { clear: 0x09060e, hemi: [0xdccdff, 0x140e1c, 1.1], key: 0xeadcff, rim: 0xb07cff, ring: 0xc78bff, hit: 0xff8a7a }
+      amethrax: { clear: 0x09060e, hemi: [0xdccdff, 0x140e1c, 1.1], key: 0xeadcff, rim: 0xb07cff, ring: 0xc78bff, hit: 0xff8a7a },
+      dellynar: { clear: 0x06081a, hemi: [0xc8d4ff, 0x10142a, 1.15], key: 0xdfe6ff, rim: 0x8ab4ff, ring: 0x8ab4ff, hit: 0x9fc4ff },
+      ravus: { clear: 0x0e0610, hemi: [0xffd4ec, 0x1e0e1a, 1.1], key: 0xffe4f2, rim: 0xff6fb5, ring: 0xff6fb5, hit: 0xff5a8a },
+      sonya: { clear: 0x07050e, hemi: [0xddd2ff, 0x1a1428, 1.3], key: 0xe4dcff, rim: 0x9b7bff, ring: 0x9b7bff, hit: 0xb48cff }
     }[ID];
     function css3(c) { return '#' + ('00000' + c.toString(16)).slice(-6); }
 
@@ -60,6 +64,9 @@
     var rim = new T.DirectionalLight(TH.rim, 1.1); rim.position.set(320, 220, -320); sc.add(rim);
     var fireL = [];
     if (env) { key.intensity = 1.5; env.fires.forEach(function (f) { var l = new T.PointLight(f.col, f.I, f.dist, 2); l.position.copy(f.p); sc.add(l); fireL.push(l); }); }
+    var STATIC = [];
+    sc.children.forEach(function (o) { if (o.isLight && fireL.indexOf(o) < 0) STATIC.push({ l: o, b: o.intensity }); });
+    if (env) env.sc.traverse(function (o) { if (o.isLight && !env.fires.some(function (f) { return f.l === o; })) STATIC.push({ l: o, b: o.intensity }); });
     var catcher = new T.Mesh(new T.PlaneGeometry(760, 600), new T.ShadowMaterial({ opacity: 0.5 }));
     catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.2; catcher.receiveShadow = true; sc.add(catcher);
 
@@ -322,6 +329,246 @@
       return R;
     }
 
+    /* ---------- the prison wing (bosses 6-8): generic figures built here from simple shapes (no game art) ---------- */
+    var BOXG = new T.BoxGeometry(1, 1, 1);
+    function lathe(par, pts, m, y, segs) { var o = new T.Mesh(new T.LatheGeometry(pts.map(function (q) { return new T.Vector2(q[0], q[1]); }), segs || 18), m); o.position.y = y || 0; o.castShadow = true; par.add(o); return o; }
+    function rod(par, x1, y1, x2, y2, r, m, z) { var L = Math.hypot(x2 - x1, y2 - y1), o = new T.Mesh(new T.CylinderGeometry(r, r * 0.7, L, 6), m); o.position.set((x1 + x2) / 2, (y1 + y2) / 2, z || 0); o.rotation.z = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2; o.castShadow = true; par.add(o); return o; }
+    function glowAt(par, col, size, p, op) { var g = new T.Sprite(new T.SpriteMaterial({ map: dotT, color: col, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: op == null ? 0.55 : op })); g.scale.setScalar(size); g.position.set(p[0], p[1], p[2]); par.add(g); return g; }
+    /* a bat wing on the back: a scalloped membrane and its bones; flaps a little in rigPost */
+    function batWing(R, s, pos, span, hh, memb, bone) {
+      var g = new T.Group(); g.position.set(pos[0], pos[1], pos[2]); R.torso.add(g);
+      var inner = new T.Group(); inner.scale.x = s; g.add(inner);
+      var sh = new T.Shape(); sh.moveTo(0, 0); sh.lineTo(span * 0.45, hh * 0.78); sh.lineTo(span, hh);
+      sh.quadraticCurveTo(span * 0.9, hh * 0.42, span * 0.8, hh * 0.1); sh.quadraticCurveTo(span * 0.66, hh * 0.3, span * 0.54, -hh * 0.1);
+      sh.quadraticCurveTo(span * 0.4, hh * 0.14, span * 0.26, -hh * 0.24); sh.quadraticCurveTo(span * 0.12, -hh * 0.02, 0, -hh * 0.3); sh.lineTo(0, 0);
+      var mb = new T.Mesh(new T.ShapeGeometry(sh, 8), memb); mb.castShadow = true; inner.add(mb);
+      rod(inner, 0, 0, span * 0.45, hh * 0.78, 0.75, bone, 0.2); rod(inner, span * 0.45, hh * 0.78, span, hh, 0.5, bone, 0.2);
+      [[0.8, 0.1], [0.54, -0.1], [0.26, -0.24]].forEach(function (q) { rod(inner, span * 0.45, hh * 0.78, span * q[0], hh * q[1], 0.32, bone, 0.2); });
+      var w = { g: g, s: s, base: s * 0.62 }; g.rotation.set(0.12, w.base, 0); (R.wings = R.wings || []).push(w); return w;
+    }
+    function tail(R, m, tip, n, len, r0) {   /* a whip-thin demon tail with a spade tip, swaying from the hips */
+      var root = new T.Group(); root.position.set(0, 0.5, -4.2); R.hips.add(root); var par = root, segs = [];
+      for (var i = 0; i < n; i++) { var j = new T.Group(); j.position.y = i ? -len : 0; j.rotation.x = i ? -0.28 : 2.2; par.add(j); limb(j, len, r0 * (1 - i / n), r0 * (1 - (i + 1) / n) + 0.15, m, 6); segs.push(j); par = j; }
+      var sp = new T.Mesh(OCT, tip); sp.scale.set(2.2, 3, 0.6); sp.position.y = -len - 2; par.add(sp);
+      R.tail = segs;
+    }
+    function ghostMat(c, e, op) { return new T.MeshStandardMaterial({ color: c, emissive: e, emissiveIntensity: 0.9, roughness: 0.35, transparent: true, opacity: op || 0.42, depthWrite: false }); }
+    function noShadow(o) { o.traverse(function (q) { q.castShadow = false; }); }
+
+    /* Del'lynar Songwood: a tall elven arcanist in a long robe, silver hair, glowing eyes, arcane light in both hands.
+       ghost: the same figure as a see-through blue image (Arcane Cascade) */
+    function caster(ghost) {
+      var R = rig({ noLegs: 1, hipY: 25, shW: 8.6, shY: 20.5, upper: 11, headY: 29, headZ: 0.6, armA: -0.14, armOut: 0.12, lean: 0.03, scale: 1.12, caster: 1 });
+      var G = ghost ? ghostMat(0x9fc0ff, 0x3d6cff, 0.4) : null;
+      function mm(c, o) { return G || M(c, o); }
+      var robe = mm(0x3c48a8, { r: 0.75 }), robe2 = mm(0x232a66, { r: 0.85 }), trim = mm(0xd9b866, { r: 0.35, m: 0.65 }), skin = mm(0xa596d6, { r: 0.65 }), hair = mm(0xe4e8f6, { r: 0.55 });
+      var eye = G || M(0xf0f6ff, { e: 0xbcd4ff, ei: 2.4 }), glow = G || M(0xbcd8ff, { e: 0x6a9cff, ei: 1.8 });
+      lathe(R.body, [[0, 0], [13.5, 0], [13, 2], [11.4, 8], [9.4, 15], [7.6, 21], [6.4, 25.5], [0, 26]], robe);
+      var hem = new T.Mesh(new T.TorusGeometry(13.3, 0.9, 6, 30), trim); hem.rotation.x = Math.PI / 2; hem.position.y = 1.2; R.body.add(hem);
+      add3(R.body, BOXG, robe2, [4.6, 23, 1.2], [0, 12, 10], [-0.26, 0, 0]);
+      [-1, 1].forEach(function (s) { add3(R.body, BOXG, trim, [0.8, 23, 1.3], [s * 2.6, 12, 10.1], [-0.26, 0, 0]); });
+      add3(R.torso, SPH, robe, [7.6, 9, 5.6], [0, 9, 0]);
+      add3(R.torso, SPH, robe2, [6.9, 4, 5.2], [0, 1.5, 0]);
+      var belt = new T.Mesh(new T.TorusGeometry(6.6, 0.7, 6, 24), trim); belt.rotation.x = Math.PI / 2; belt.scale.set(1, 0.8, 1); belt.position.y = 2.3; R.torso.add(belt);
+      add3(R.torso, OCT, glow, [1.2, 1.7, 0.8], [0, 2.3, 5.4]);
+      add3(R.torso, SPH, robe2, [10.5, 3.4, 7], [0, 18, -0.5]);
+      add3(R.torso, SPH, trim, [5.6, 4, 2], [0, 22, -3.6]);
+      [-1, 1].forEach(function (s) { add3(R.torso, SPH, trim, [4.2, 2.4, 4.2], [s * 8.6, 19.6, 0]); cone(R.torso, 1, 4, trim, [s * 9.6, 22.4, 0], [0, 0, -s * 0.5], 5); });
+      var h = R.head;
+      add3(h, SPH, skin, [3.7, 4.6, 4], [0, 0, 0.4]);
+      [-1, 1].forEach(function (s) { cone(h, 0.9, 7.5, skin, [s * 4.8, 1.8, -0.6], [0, 0, -s * 1.15], 5); add3(h, SPH, eye, [0.95, 0.55, 0.5], [s * 1.55, 0.5, 3.95]); });
+      add3(h, SPH, hair, [4.1, 4.3, 4.4], [0, 1.5, -0.7]);
+      add3(h, SPH, hair, [3.6, 9, 2.2], [0, -5, -3.4]);
+      var ci = new T.Mesh(new T.TorusGeometry(4.15, 0.35, 5, 24), trim); ci.rotation.x = Math.PI / 2 - 0.15; ci.position.y = 2.5; h.add(ci);
+      add3(h, OCT, glow, [0.7, 1.1, 0.5], [0, 2.9, 4.2]);
+      R.hg = [];
+      R.arms.forEach(function (a) {
+        limb(a.sh, 11, 2.4, 3, robe); add3(a.sh, SPH, robe, [3.4, 3.4, 3.4], [0, -0.5, 0]);
+        limb(a.el, 10, 3, 4.6, robe); var cf = new T.Mesh(new T.TorusGeometry(4.5, 0.5, 5, 18), trim); cf.rotation.x = Math.PI / 2; cf.position.y = -10; a.el.add(cf);
+        add3(a.el, SPH, skin, [1.7, 2.2, 1.5], [0, -11.6, 0.6]);
+        R.hg.push(glowAt(a.el, 0x8ab4ff, 12, [0, -12.6, 1.2], 0.5));
+      });
+      var ring = new T.Mesh(new T.TorusGeometry(17, 0.45, 6, 56), glow); ring.rotation.x = Math.PI / 2; ring.position.y = 27; R.body.add(ring);
+      R.ring = ring; R.motes = [0, 1, 2].map(function (i) { return add3(R.body, OCT, glow, [1.3, 2.2, 1.3], [0, 27, 0]); });
+      if (ghost) noShadow(R.g);
+      return R;
+    }
+    /* Ravus: a horned incubus, crimson skin, leather harness, bat wings, hooves and a spade tail */
+    function incubus() {
+      var R = rig({ hipY: 22, hipW: 4.6, thigh: 10.5, shW: 12.5, shY: 23.5, upper: 11.5, headY: 31, headZ: 1.5, armA: -0.16, armOut: 0.22, lean: 0.1, scale: 1.15 });
+      var skin = M(0xa33f5c, { r: 0.6 }), skin2 = M(0x7e2d46, { r: 0.65 }), lea = M(0x1f1522, { r: 0.55, m: 0.1 }), gold = M(0xd8b04a, { r: 0.35, m: 0.7 }), horn = M(0x2c2329, { r: 0.45, f: 1 });
+      var hoof = M(0x141014, { r: 0.4 }), eye = M(0xfff0a0, { e: 0xffd24a, ei: 2.2 }), hairM = M(0x140c16, { r: 0.6 });
+      var memb = new T.MeshStandardMaterial({ color: 0x5e1a3c, emissive: 0x2a0818, emissiveIntensity: 0.6, roughness: 0.7, side: T.DoubleSide, transparent: true, opacity: 0.93 });
+      R.legs.forEach(function (l) {
+        limb(l.hip, 10.5, 3.6, 2.8, skin); add3(l.hip, SPH, skin, [4, 5, 4], [0, -3, 0.4]);
+        limb(l.knee, 10, 2.6, 1.8, skin2); var kw = new T.Mesh(new T.TorusGeometry(2.7, 0.6, 5, 12), lea); kw.rotation.x = Math.PI / 2; kw.position.y = -1; l.knee.add(kw);
+        add3(l.knee, SPH, hoof, [2.4, 1.8, 3.2], [0, -10.5, 0.8]);
+      });
+      add3(R.torso, SPH, lea, [6.8, 4.2, 5], [0, 0.5, 0]);
+      [1, -1].forEach(function (s) { add3(R.torso, BOXG, lea, [5, 10, 0.8], [0, -4, s * 4.6], [s * 0.12, 0, 0]); });
+      var bl = new T.Mesh(new T.TorusGeometry(6.9, 0.8, 6, 24), gold); bl.rotation.x = Math.PI / 2; bl.scale.set(1, 0.78, 1); bl.position.y = 2.6; R.torso.add(bl);
+      add3(R.torso, SPH, gold, [1.6, 1.6, 1], [0, 2.6, 5.4]);
+      add3(R.torso, SPH, skin, [6.4, 6.5, 4.6], [0, 8, 0.6]);
+      add3(R.torso, SPH, skin, [9.8, 7, 6], [0, 16.5, 0.3]);
+      [-1, 1].forEach(function (s) { add3(R.torso, SPH, skin, [4.6, 3.4, 2.4], [s * 3.6, 17.5, 3.8]); add3(R.torso, BOXG, lea, [1.2, 17, 0.7], [0, 14.5, 5.4], [0.1, 0, s * 0.72]); });
+      add3(R.torso, SPH, gold, [1.5, 1.5, 0.8], [0, 15, 6.2]);
+      add3(R.torso, SPH, skin, [5, 4, 4], [0, 23.5, -0.8]);
+      [-1, 1].forEach(function (s) { add3(R.torso, SPH, skin, [4.4, 4, 4.4], [s * 12.5, 23.5, 0]); });
+      add3(R.torso, SPH, lea, [5.2, 2.6, 5.2], [-13, 26.4, 0]);
+      [-0.4, 0.4].forEach(function (z) { cone(R.torso, 0.9, 5, gold, [-14.5, 28.5, z * 6], [0, 0, 0.7], 5); });
+      var h = R.head;
+      add3(h, SPH, skin, [3.9, 4.8, 4.2], [0, 0, 0.4]); add3(h, SPH, skin2, [3.2, 2, 3], [0, -3.2, 1.4]);
+      cone(h, 1, 3.4, hairM, [0, -5.6, 3], [Math.PI, 0, 0], 5);
+      add3(h, SPH, skin2, [3.6, 0.9, 1.5], [0, 1.7, 3.4]);
+      [-1, 1].forEach(function (s) {
+        add3(h, SPH, eye, [1, 0.6, 0.5], [s * 1.55, 0.6, 3.95]);
+        cone(h, 0.8, 4, skin, [s * 4.2, 0.6, -0.6], [0, 0, -s * 1.25], 5);
+        cone(h, 1.6, 7.5, horn, [s * 2.9, 4.6, -0.4], [-0.55, 0, -s * 0.45], 6);
+        cone(h, 1.0, 6, horn, [s * 4.9, 8.2, -3.4], [-1.55, 0, -s * 0.25], 6);
+        cone(h, 0.6, 4, horn, [s * 5.2, 8, -7.4], [-2.6, 0, -s * 0.1], 5);
+      });
+      add3(h, SPH, hairM, [4, 3.4, 4.4], [0, 2.4, -0.8]); cone(h, 1.6, 9, hairM, [0, -2, -5.4], [-2.6, 0, 0], 6);
+      R.arms.forEach(function (a) {
+        limb(a.sh, 11.5, 3.3, 2.8, skin); add3(a.sh, SPH, skin, [3.4, 4.6, 3.4], [0, -4, 0.4]);
+        limb(a.el, 11, 2.7, 2.2, skin2); limb(a.el, 6, 2.9, 2.6, lea).position.y = -4;
+        add3(a.el, SPH, skin, [2, 2.4, 1.8], [0, -12, 0.4]);
+        [-0.9, 0, 0.9].forEach(function (x) { cone(a.el, 0.4, 2.4, horn, [x, -14.2, 1.2], [Math.PI - 0.3, 0, 0], 4); });
+      });
+      [-1, 1].forEach(function (s) { batWing(R, s, [s * 3.4, 19, -4.6], 27, 22, memb, horn); });
+      tail(R, skin2, horn, 5, 5, 1.3);
+      return R;
+    }
+    /* Darlissa: a succubus in dark armour, long hair, swept-back horns, small wings and a coiled whip */
+    function succubus() {
+      var R = rig({ hipY: 21, hipW: 3.6, thigh: 10, shW: 8, shY: 19.5, upper: 10, headY: 26.5, headZ: 0.8, armA: -0.14, armOut: 0.16, lean: 0.05, scale: 1.1 });
+      var skin = M(0xc77aaa, { r: 0.55 }), suit = M(0x2a1830, { r: 0.45, m: 0.25 }), suit2 = M(0x8a2a66, { r: 0.5, m: 0.15 }), gold = M(0xe0b85a, { r: 0.35, m: 0.7 }), horn = M(0x2a1e2a, { r: 0.4, f: 1 });
+      var eye = M(0xffe6ff, { e: 0xff7ad6, ei: 2.4 }), hairM = M(0x2b0f33, { r: 0.55 }), lip = M(0x5a1440, { r: 0.4 });
+      var memb = new T.MeshStandardMaterial({ color: 0x7a2058, emissive: 0x3a0a28, emissiveIntensity: 0.6, roughness: 0.6, side: T.DoubleSide, transparent: true, opacity: 0.92 });
+      R.legs.forEach(function (l) {
+        limb(l.hip, 10, 2.9, 2.3, suit); limb(l.knee, 9.5, 2.2, 1.6, suit2);
+        add3(l.knee, SPH, suit, [2.4, 2, 2.6], [0, -1, 0.5]); add3(l.knee, SPH, horn, [1.9, 1.5, 2.8], [0, -10, 0.9]);
+      });
+      add3(R.torso, SPH, suit, [5.4, 3.8, 4.2], [0, 0.5, 0]);
+      [1, -1].forEach(function (s) { add3(R.torso, BOXG, suit2, [4.2, 9, 0.6], [0, -3.6, s * 4], [s * 0.18, 0, 0]); });
+      add3(R.torso, SPH, suit, [4.3, 5, 3.4], [0, 6.5, 0]);
+      var co = new T.Mesh(new T.TorusGeometry(4.3, 0.5, 5, 20), gold); co.rotation.x = Math.PI / 2; co.scale.set(1, 0.8, 1); co.position.y = 4; R.torso.add(co);
+      add3(R.torso, SPH, suit, [6.4, 5, 4.4], [0, 13.5, 0.2]);
+      add3(R.torso, SPH, gold, [1.2, 1.2, 0.7], [0, 13.5, 4.5]);
+      [-1, 1].forEach(function (s) { add3(R.torso, SPH, suit2, [3.1, 2.4, 3.1], [s * 8, 19.4, 0]); });
+      add3(R.torso, SPH, skin, [1.8, 2.6, 1.8], [0, 20.5, 0]);
+      var h = R.head;
+      add3(h, SPH, skin, [3.4, 4.2, 3.6], [0, 0, 0.3]); add3(h, SPH, lip, [1, 0.4, 0.4], [0, -2.4, 3.3]);
+      [-1, 1].forEach(function (s) {
+        add3(h, SPH, eye, [0.85, 0.5, 0.4], [s * 1.35, 0.5, 3.3]);
+        cone(h, 1.2, 6, horn, [s * 2.2, 3.8, -0.6], [-1.05, 0, -s * 0.28], 6); cone(h, 0.7, 5, horn, [s * 2.8, 5.4, -5], [-1.9, 0, -s * 0.12], 5);
+        add3(h, SPH, hairM, [1.3, 6, 1.4], [s * 3.2, -3.6, -0.6]);
+      });
+      add3(h, SPH, hairM, [3.8, 3.8, 4], [0, 1.2, -0.6]); add3(h, SPH, hairM, [3.4, 10, 2.4], [0, -6, -2.9]);
+      R.arms.forEach(function (a) {
+        limb(a.sh, 10, 2.1, 1.8, skin); add3(a.sh, SPH, suit2, [2.4, 2.4, 2.4], [0, -0.5, 0]);
+        limb(a.el, 9.5, 1.9, 1.7, suit); add3(a.el, SPH, skin, [1.5, 1.9, 1.4], [0, -10.5, 0.4]);
+      });
+      var wh = new T.Group(); wh.position.set(0, -11, 1); R.arms[0].el.add(wh);
+      var hd = new T.Mesh(new T.CylinderGeometry(0.6, 0.6, 6, 6), gold); hd.rotation.x = Math.PI / 2; hd.position.z = 2; wh.add(hd);
+      var co2 = new T.Mesh(new T.TorusGeometry(3.4, 0.45, 5, 20), suit); co2.position.set(0, -3, 4); co2.rotation.y = Math.PI / 2; wh.add(co2);
+      [-1, 1].forEach(function (s) { batWing(R, s, [s * 2.6, 16.5, -3.6], 20, 16, memb, horn); });
+      tail(R, suit2, horn, 5, 4.4, 1);
+      return R;
+    }
+    /* Sonya Darkhallow: a fallen warden in dark violet plate, hooded masked helm, bladed pauldrons, a long cape and a moon glaive.
+       ghost: the same figure in shadow (the Shadow Barrage ambushes) */
+    function warden(ghost) {
+      var R = rig({ hipY: 21, hipW: 4, thigh: 10.5, shW: 9.2, shY: 21.5, upper: 11, headY: 28.5, headZ: 1, armA: -0.18, armOut: 0.16, lean: 0.12, scale: 1.12 });
+      var G = ghost ? ghostMat(0x2a1440, 0x5a1cb0, 0.62) : null;
+      function mm(c, o) { return G || M(c, o); }
+      var plate = mm(0x5e5288, { r: 0.4, m: 0.55 }), dark = mm(0x2a2238, { r: 0.6, m: 0.2 }), cloth = mm(0x3a2a5e, { r: 0.85 }), vio = G || M(0xa98aff, { e: 0x6a3cff, ei: 0.7, r: 0.3, m: 0.5 });
+      var silver = mm(0xbfbad0, { r: 0.28, m: 0.85 }), skin = mm(0x7c6aa8, { r: 0.6 }), eye = G || M(0xeee4ff, { e: 0xb48cff, ei: 2.8 });
+      R.legs.forEach(function (l) {
+        limb(l.hip, 10.5, 3.2, 2.6, dark); add3(l.hip, SPH, plate, [3.4, 5, 3.4], [0, -4, 0.6]);
+        add3(l.knee, SPH, plate, [2.6, 2.2, 2.6], [0, -0.3, 0.9]); limb(l.knee, 10, 2.5, 2.1, plate);
+        add3(l.knee, SPH, plate, [2.6, 1.8, 3.8], [0, -10.4, 1.2]);
+      });
+      add3(R.torso, SPH, dark, [5.6, 3.6, 4.4], [0, 0.5, 0]);
+      [[0, 4.4, 0], [4.2, 0.2, 1.3], [-4.2, 0.2, -1.3]].forEach(function (q) { add3(R.torso, BOXG, plate, [4.6, 7, 0.8], [q[1], -3.4, q[0] === 0 ? 4.4 : q[2]], [0.15, q[1] ? Math.sign(q[1]) * 1.2 : 0, 0]); });
+      add3(R.torso, SPH, plate, [6.6, 5.6, 4.6], [0, 8, 0]);
+      add3(R.torso, SPH, plate, [8, 6, 5.2], [0, 15.5, 0]);
+      var em = new T.Mesh(new T.TorusGeometry(2.6, 0.55, 5, 16, Math.PI * 1.3), vio); em.position.set(0, 16, 5.3); em.rotation.z = -0.6; R.torso.add(em);
+      [-1, 1].forEach(function (s) {
+        add3(R.torso, SPH, plate, [5.2, 3.6, 5.2], [s * 9.6, 21.5, 0]);
+        cone(R.torso, 1.2, 10, silver, [s * 13, 25, 0], [0, 0, -s * 0.95], 4); cone(R.torso, 0.8, 6, silver, [s * 12, 23.6, -2.6], [-0.5, 0, -s * 1.2], 4);
+      });
+      var cape = new T.Group(); cape.position.set(0, 21, -0.6); R.torso.add(cape);   /* a long cape: a curved shell round her back */
+      var capeM = G || new T.MeshStandardMaterial({ color: 0x3a2a5e, roughness: 0.85, side: T.DoubleSide });
+      var cs7 = new T.Mesh(new T.CylinderGeometry(8.6, 12.5, 34, 14, 1, true, Math.PI / 2 + 0.25, Math.PI - 0.5), capeM); cs7.position.y = -17; cs7.castShadow = !ghost; cape.add(cs7);
+      var ch7 = new T.Mesh(new T.TorusGeometry(12.4, 0.5, 4, 16, Math.PI - 0.5), vio); ch7.rotation.set(Math.PI / 2, 0, Math.PI + 0.25); ch7.position.y = -33.6; cape.add(ch7); R.cape = cape;
+      var h = R.head;
+      add3(h, SPH, cloth, [4.3, 4.9, 4.7], [0, 0.6, -0.2]); cone(h, 2.2, 6, cloth, [0, 4.6, -2.2], [-0.6, 0, 0], 6);
+      add3(h, SPH, silver, [3.2, 3.6, 2], [0, -0.5, 2.7]);
+      add3(h, BOXG, eye, [3.6, 0.5, 0.4], [0, 0.6, 4.6]);
+      [-1, 1].forEach(function (s) { cone(h, 0.8, 7, skin, [s * 4.8, 1.2, -0.4], [0, 0, -s * 1.2], 5); });
+      R.arms.forEach(function (a) {
+        limb(a.sh, 11, 2.8, 2.4, dark); add3(a.sh, SPH, plate, [3, 3, 3], [0, -10.6, 0.3]);
+        limb(a.el, 10, 2.4, 2.7, plate); add3(a.el, SPH, dark, [1.8, 2.2, 1.8], [0, -11.4, 0.5]);
+      });
+      /* the moon glaive, held in the right hand: a ring with three curved blades */
+      var gl = new T.Group(); gl.position.set(0, -12, 1.4); gl.rotation.y = Math.PI / 2; R.arms[0].el.add(gl);
+      var rg = new T.Mesh(new T.TorusGeometry(5, 0.6, 5, 24), silver); gl.add(rg);
+      for (var k = 0; k < 3; k++) { var bl = new T.Group(); bl.rotation.z = k * 2.094; gl.add(bl);
+        var cr = new T.Mesh(new T.TorusGeometry(7.5, 0.7, 4, 14, 1.5), k ? silver : vio); cr.position.set(1.5, 3.2, 0); cr.scale.set(1, 1, 0.5); bl.add(cr);
+        cone(bl, 0.9, 6, silver, [0, 11.4, 0], [0, 0, -0.35], 4); }
+      R.glaive = gl;
+      if (ghost) noShadow(R.g);
+      return R;
+    }
+    /* Avatar of Vengeance: a hulking spectre of shadow with horns, glowing eyes and torn wings */
+    function avatarM() {
+      var R = rig({ hipY: 23, hipW: 6.5, thigh: 11.5, shW: 15, shY: 25, upper: 14, headY: 33, headZ: 3, armA: -0.25, armOut: 0.28, lean: 0.22, scale: 1.42 });
+      var sh2 = new T.MeshStandardMaterial({ color: 0x3a1f5c, emissive: 0x4a1a8c, emissiveIntensity: 0.65, roughness: 0.5, transparent: true, opacity: 0.86 });
+      var dk = M(0x160b24, { r: 0.7, e: 0x2a0a4a, ei: 0.5 }), eye = M(0xf6e0ff, { e: 0xd070ff, ei: 3 }), horn = M(0x0c0612, { r: 0.4, f: 1 });
+      var memb = new T.MeshStandardMaterial({ color: 0x2a1240, emissive: 0x3a0a70, emissiveIntensity: 0.6, roughness: 0.6, side: T.DoubleSide, transparent: true, opacity: 0.7 });
+      R.legs.forEach(function (l) { limb(l.hip, 11.5, 5, 4, sh2); add3(l.hip, ICO, sh2, [5.4, 6, 5.4], [0, -3, 0]); limb(l.knee, 11, 4, 3.2, dk); add3(l.knee, ICO, dk, [4, 2.4, 5.4], [0, -11, 1.6]); });
+      add3(R.torso, ICO, dk, [10, 6, 8], [0, 1, 0]);
+      add3(R.torso, ICO, sh2, [13, 11, 10], [0, 12, 0]);
+      add3(R.torso, ICO, sh2, [17, 10, 12], [0, 23, -1]);
+      [-1, 1].forEach(function (s) { add3(R.torso, ICO, dk, [6.4, 5, 6.4], [s * 15, 26, 0]); cone(R.torso, 1.6, 9, horn, [s * 17, 31, -2], [-0.3, 0, -s * 0.6], 5); });
+      glowAt(R.torso, 0xb050ff, 36, [0, 14, 9], 0.55);
+      var h = R.head;
+      add3(h, ICO, sh2, [7, 7.5, 7.5], [0, 0, 0]); add3(h, ICO, dk, [6, 2.4, 4], [0, -4.6, 3]);
+      [-1, 1].forEach(function (s) { add3(h, SPH, eye, [1.6, 0.8, 0.8], [s * 2.6, 0.8, 6.6]); cone(h, 1.8, 10, horn, [s * 5, 6, -1], [-0.4, 0, -s * 0.5], 6); cone(h, 1.1, 7, horn, [s * 8, 12.4, -4.2], [-1.2, 0, -s * 0.2], 5); });
+      R.arms.forEach(function (a) {
+        limb(a.sh, 14, 4.6, 3.8, sh2); add3(a.sh, ICO, sh2, [5, 5, 5], [0, -1, 0]);
+        limb(a.el, 13, 3.8, 4.4, dk); add3(a.el, ICO, sh2, [4.6, 4, 5], [0, -15, 0.6]);
+        [-1.4, 0, 1.4].forEach(function (x) { cone(a.el, 0.6, 4, horn, [x, -18.6, 2.2], [Math.PI - 0.4, 0, 0], 4); });
+      });
+      [-1, 1].forEach(function (s) { batWing(R, s, [s * 5, 22, -6.5], 34, 26, memb, horn); });
+      return R;
+    }
+    /* Guardian Effigy: a raven of carved stone on a plinth, eyes lit violet (Mark of the Raven beams come from them) */
+    function effigy(d) {
+      var g = new T.Group(), stone = M(0x625e74, { f: 1, r: 0.85 }), stone2 = M(0x403c4e, { f: 1, r: 0.9 }), eye = M(0xf6dcff, { e: 0xd65cff, ei: 2.6 });
+      var pd = new T.Mesh(new T.CylinderGeometry(10, 12, 10, 8), stone2); pd.position.y = 5; pd.castShadow = true; g.add(pd);
+      var pt = new T.Mesh(new T.CylinderGeometry(9, 9.6, 3, 8), stone); pt.position.y = 11.5; g.add(pt);
+      add3(g, SPH, stone, [6, 8.4, 8.6], [0, 21.5, -1], [-0.35, 0, 0]);
+      [-1, 1].forEach(function (s) { add3(g, SPH, stone2, [2.4, 7.4, 9.6], [s * 5, 21.5, -2], [-0.3, 0, s * 0.1]); cone(g, 1.2, 5, stone2, [s * 2.6, 13.6, 3], [0.6, 0, 0], 4); });
+      cone(g, 3.6, 10, stone2, [0, 15, -9.4], [-2.2, 0, 0], 5);
+      add3(g, SPH, stone, [4, 4.2, 4.4], [0, 32.4, 2.6]);
+      cone(g, 1.5, 7, stone2, [0, 31.8, 7.8], [Math.PI / 2, 0, 0], 5);
+      [-1, 1].forEach(function (s) { add3(g, SPH, eye, [1.1, 1.1, 0.7], [s * 2.4, 33.6, 5.2]); });
+      var gl = glowAt(g, 0xd65cff, 20, [0, 33.6, 6], 0.55);
+      sc.add(g);
+      return { kind: 'statue', g: g, top: 44, col: new T.Color(d.col), ignore: true, still: true, tick: function (dt, t) { gl.material.opacity = 0.45 + (reduce ? 0 : 0.15 * Math.sin(t * 3)); } };
+    }
+    /* Spirit of Vengeance: a hooded ghost that drifts and can't be hurt */
+    function spirit(d) {
+      var g = new T.Group(), inner = new T.Group(); g.add(inner);
+      var gm = ghostMat(0xb8c8e8, 0x5a7ab0, 0.5), eye = M(0xe0f6ff, { e: 0x9fe8ff, ei: 2.6 });
+      var rb = new T.Mesh(new T.LatheGeometry([[0, 2], [1.5, 3], [6, 10], [7.4, 18], [6.6, 26], [4, 30], [0, 31]].map(function (q) { return new T.Vector2(q[0], q[1]); }), 14), gm); inner.add(rb);
+      add3(inner, SPH, gm, [4, 4.6, 4.2], [0, 33, 0]); cone(inner, 4.6, 6, gm, [0, 36, -0.8], [-0.2, 0, 0], 8);
+      [-1, 1].forEach(function (s) { add3(inner, SPH, eye, [0.8, 0.5, 0.4], [s * 1.4, 33.4, 3.9]); limb(inner, 12, 1.6, 0.6, gm).position.set(s * 6.6, 26, 1); });
+      glowAt(inner, 0x9fc8ff, 34, [0, 22, 0], 0.35); noShadow(g); sc.add(g);
+      return { kind: 'spirit', g: g, top: 42, col: new T.Color(d.col), ignore: true, tick: function (dt, t) { inner.position.y = 4 + (reduce ? 0 : Math.sin(t * 1.6 + g.position.x) * 2.4); inner.rotation.y = reduce ? 0 : Math.sin(t * 0.7) * 0.4; } };
+    }
+
     /* the rig's pose every frame: walk, breathe, then any cast or jump on top */
     function rigTick(R, x, z, face, dt, t) {
       if (R.lx === null) { R.lx = x; R.lz = z; }
@@ -350,6 +597,15 @@
         R.orbG.material.opacity = 0.55 + 0.45 * e; R.orbG.scale.setScalar(26 + 34 * e);
         if (!reduce && e > 0.6 && Math.random() < dt * 14) { R.orbP.getWorldPosition(V1); burst(V1.x, V1.y, V1.z, 0xbfe6ff, 2, 40, 2.4, 0.3); }
       } else if (R.orb) { R.orb.emissiveIntensity = 1.2; R.orbG.material.opacity = 0.55; R.orbG.scale.setScalar(26); }
+      if (R.chan > 0) {   /* a spell charging: both hands up and glowing */
+        R.chan = Math.max(0, R.chan - dt); var ce = Math.max(0, Math.min(1, (R.chanT - R.chan) / 0.35, R.chan / 0.3));
+        R.arms.forEach(function (m) { m.sh.rotation.x = o.armA + (-1.75 - o.armA) * ce; m.sh.rotation.z = m.s * (o.armOut + 0.45 * ce); m.el.rotation.x = -0.25 - 0.35 * ce; });
+        R.torso.rotation.x -= 0.08 * ce;
+        if (R.hg) R.hg.forEach(function (sp) { sp.scale.setScalar(12 + 30 * ce * (reduce ? 1 : 0.9 + 0.1 * Math.sin(t * 25))); sp.material.opacity = 0.5 + 0.5 * ce; });
+      } else if (R.hg) R.hg.forEach(function (sp) { sp.scale.setScalar(12); sp.material.opacity = 0.5; });
+      if (R.stun > 0) { R.stun -= dt; R.head.rotation.x = 0.4; R.torso.rotation.x = o.lean + 0.2; R.arms.forEach(function (m) { m.sh.rotation.x = 0.1; m.sh.rotation.z = m.s * 0.1; }); }
+      else R.head.rotation.x = 0;
+      if (R.spin > 0) { R.spin = Math.max(0, R.spin - dt); R.g.rotation.y = R.yaw + (1 - R.spin / 0.8) * Math.PI * 2; R.arms.forEach(function (m) { m.sh.rotation.z = m.s * 1.35; m.sh.rotation.x = -0.2; }); }
       if (R.jump) jumpTick(R, dt);
     }
     /* Chillhowl's Furious Smash: crouch, leap, arms overhead, crash down as the cast ends */
@@ -374,6 +630,13 @@
         R.flare = Math.max(0, R.flare - dt / 1.3); var f = R.flare * R.flare, idle = reduce ? 0 : 0.2 * Math.sin(t * 2.1);
         R.cry.emissiveIntensity = 0.85 + idle + 2.4 * f; R.core.emissiveIntensity = 1.6 + idle * 2 + 3 * f; R.coreG.scale.setScalar(34 + 70 * f); R.coreG.material.opacity = 0.6 + 0.4 * f;
       }
+      if (R.ring) {
+        R.ring.rotation.z += dt * 0.6; R.ring.position.y = 27 + (reduce ? 0 : Math.sin(t * 1.3) * 1.2);
+        R.motes.forEach(function (m, i) { var a = t * 1.1 + i * 2.094; m.position.set(Math.cos(a) * 17, 27 + (reduce ? 0 : Math.sin(t * 2 + i) * 2), Math.sin(a) * 17); m.rotation.y += dt * 2; });
+      }
+      if (R.wings) R.wings.forEach(function (w) { w.g.rotation.y = w.base + (reduce ? 0 : w.s * Math.sin(t * 2.2 + R.g.position.x * 0.01) * 0.14); });
+      if (R.tail) R.tail.forEach(function (j, i) { j.rotation.z = reduce ? 0 : Math.sin(t * 1.8 - i * 0.6) * 0.18; });
+      if (R.cape) R.cape.rotation.x = -R.torso.rotation.x + 0.1 + Math.min(0.5, R.spd * 0.008) + (reduce ? 0 : Math.sin(t * 1.5) * 0.03);
       if (R.flow) {
         if (!reduce) { R.flow.offset.y -= dt * 0.35; R.flow.offset.x += dt * 0.05; }
         R.col.forEach(function (b, i) { b.position.x = reduce ? 0 : Math.sin(t * 2.1 + i * 1.3) * 1.6; b.position.z = reduce ? 0 : Math.cos(t * 1.7 + i) * 1.2; b.rotation.y += dt * (0.6 + i * 0.2); });
@@ -481,15 +744,30 @@
     }
 
     /* ---------- the boss and the adds ---------- */
-    var BOSS = ID === 'khalith' ? spider(24, 0x55426a, 0xb06bff, 0xff3b30) : ID === 'chillhowl' ? yeti() : ID === 'tangleclaw' ? furbolg() : ID === 'well' ? waterLord() : golem();
+    var BOSS = ID === 'khalith' ? spider(24, 0x55426a, 0xb06bff, 0xff3b30) : ID === 'chillhowl' ? yeti() : ID === 'tangleclaw' ? furbolg() : ID === 'well' ? waterLord()
+      : ID === 'dellynar' ? caster(false) : ID === 'ravus' ? incubus() : ID === 'sonya' ? warden(false) : golem();
     halo(BOSS, TH.ring, ID === 'khalith' ? 62 : ID === 'well' ? 58 : 52);
-    BOSS.top = { khalith: 46, chillhowl: 70, tangleclaw: 72, well: 80, amethrax: 76 }[ID];   /* top of the head, for cast bars */
+    BOSS.top = { khalith: 46, chillhowl: 70, tangleclaw: 72, well: 80, amethrax: 76, dellynar: 70, ravus: 82, sonya: 68 }[ID];   /* top of the head, for cast bars */
     var MOB = {};
+    /* prison-wing adds: images of Del'lynar, Darlissa, the effigies, the Avatar and its spirits (foe: the player each one fights) */
+    var MAKE = { img1: function () { return caster(true); }, darlissa: succubus, avatar: avatarM, eff1: effigy, eff2: effigy, sp1: spirit, sp2: spirit };
+    MAKE.img2 = MAKE.img3 = MAKE.img4 = MAKE.img1;
+    var MTOP = { img1: 70, img2: 70, img3: 70, img4: 70, darlissa: 70, avatar: 104 };
     (S.b.mobs || []).forEach(function (d) {
-      var mm = d.id === 'khalith' ? spider(17, 0x6a3a18, 0xff9a40, 0xffd060) : TOTEM[d.id] ? totem(d) : orb(d);
+      var mm = d.id === 'khalith' ? spider(17, 0x6a3a18, 0xff9a40, 0xffd060) : TOTEM[d.id] ? totem(d) : MAKE[d.id] ? MAKE[d.id](d) : orb(d);
       if (d.id === 'khalith') { halo(mm, 0xff9a40, 44); mm.top = 34; }
+      if (mm.kind === 'rig') { mm.top = MTOP[d.id] || 70; mm.col = new T.Color(d.col); mm.nextAtk = 2 + Math.random(); if (d.id === 'darlissa' || d.id === 'avatar') { mm.foe = 1; halo(mm, d.col === '#ff6fb5' ? 0xff6fb5 : 0xb84dff, 44); } else mm.ignore = true; }
       mm.id = d.id; mm.def = d; mm.on = false; mm.rise = 1; mm.g.visible = false; MOB[d.id] = mm;
     });
+    var SHADE = ID === 'sonya' ? warden(true) : null; if (SHADE) { SHADE.g.visible = false; SHADE.life = 0; SHADE.gm = null; SHADE.g.traverse(function (o) { if (o.material && o.material.transparent && !SHADE.gm) SHADE.gm = o.material; }); }
+    function mdl(id) { return id === 'boss' || !id ? BOSS : MOB[id]; }
+    function hitPawn(p, big, from) {
+      if (!p) return; V1.copy(p.g.position); V2.copy(from).sub(V1).setY(0).normalize();
+      burst(V1.x - V2.x * 4, 22, V1.z - V2.z * 4, big ? TH.hit : 0xfff0c0, big ? 22 : 8, big ? 100 : 55, big ? 5.5 : 3.4, big ? 0.55 : 0.4);
+      if (big) shock(V1.x, V1.z, TH.hit, 30, 0.7);
+      p.kick = big ? 7 : 2.5; p.kx = -V2.x; p.kz = -V2.z;
+    }
+    function mobAtk(mm, dt) { var a = mm.atk; if (!a) return; a.t += dt; var q = a.t / a.dur; if (q >= 1) { mm.atk = null; return; } rigAttack(mm, q, a.big); if (!a.hit && q >= 0.6) { a.hit = true; hitPawn(a.p, a.big, mm.g.position); } }
     var khal = MOB.khalith || null;
 
     /* boss attacks: a swing at the tank every couple of seconds; tank busters are a big wind-up */
@@ -544,11 +822,11 @@
       var tk = pawnOf(S.tank());
       pawns.forEach(function (p) {
         if (p.jab) { p.jab.t += dt; if (p.jab.t > p.jab.d) p.jab = null; }
-        if (p.coc || p.u.k === 'tank' || !p.g.visible) return;
+        if (p.coc || p.frz > 0 || p.u.k === 'tank' || !p.g.visible) return;
         p.next -= dt; if (p.next > 0 || p.spd > 12) return;
         var me2 = p.g.position, tg = BOSS.g.position;
         if (p.u.k === 'heal' && tk) tg = tk.g.position;
-        else for (var id in MOB) { var mm = MOB[id]; if (mm.g.visible && mm.g.position.distanceTo(me2) < tg.distanceTo(me2)) tg = mm.g.position; }
+        else for (var id in MOB) { var mm = MOB[id]; if (!mm.ignore && mm.g.visible && mm.g.position.distanceTo(me2) < tg.distanceTo(me2)) tg = mm.g.position; }
         V1.copy(tg).sub(me2).setY(0).normalize();
         var melee = p.u.k === 'melee';
         p.jab = { t: 0, d: melee ? 0.32 : 0.4, a: melee ? 5 : 3, x: V1.x, z: V1.z };
@@ -650,16 +928,115 @@
       else if (d.k === 'cleanse' && p) cure(p);
       else if (d.k === 'cocoon' && p) cocoon(p);
       else if (d.k === 'free' && p) free(p);
+      /* prison wing */
+      else if (d.k === 'chan') { var cm = mdl(d.who); if (cm && cm.kind === 'rig') { cm.chan = cm.chanT = d.dur || 2; if (cm === BOSS) atk = null; } }
+      else if (d.k === 'mobhit' && MOB[d.id] && MOB[d.id].kind === 'rig') MOB[d.id].atk = { t: 0.3, dur: 0.75, big: true, hit: false, p: p };
+      else if (d.k === 'blink') (d.ids || ['boss']).forEach(function (id) { var bm2 = mdl(id); if (!bm2) return; var gp2 = bm2.g.position; if (bm2.g.visible) burst(gp2.x, 30, gp2.z, TH.ring, 14, 60, 4, 0.5); bm2.blinkT = d.dur || 0.8; });
+      else if (d.k === 'shock') { var sw = W(d.x, d.y), scol = new T.Color(d.col || '#ffffff'); shock(sw[0], sw[1], scol, d.r || 60, 0.9); burst(sw[0], 10, sw[1], scol, 10, 70, 3.6, 0.55); }
+      else if (d.k === 'aura' && p) aura(p, new T.Color(d.col || '#ffffff'), d.dur || 3);
+      else if (d.k === 'tint' && p) p.tint = d.dur > 0 ? { c: new T.Color(d.col), t: d.dur } : null;
+      else if (d.k === 'freeze') { pawns.forEach(function (q) { q.frz = d.dur || 6; }); shock(0, 0, 0xbcd4ff, 300, 1.2); }
+      else if (d.k === 'portal') portal(d.x, d.y, d.dur || 5);
+      else if (d.k === 'spin') { BOSS.spin = 0.8; var bp3 = BOSS.g.position; burst(bp3.x, 30, bp3.z, 0xf0f0ff, 20, 110, 3, 0.5); }
+      else if (d.k === 'dark') darkT = d.dur || 6;
+      else if (d.k === 'stun') { BOSS.stun = d.dur || 3; atk = null; stars(BOSS, d.dur || 3); }
+      else if (d.k === 'ambush' && SHADE && p) {
+        var aw = W(d.x, d.y), al = Math.hypot(aw[0], aw[1]) || 1, ox2 = -aw[1] / al * 20, oz2 = aw[0] / al * 20;
+        SHADE.sx = aw[0] + ox2; SHADE.sz = aw[1] + oz2; SHADE.face = Math.atan2(-ox2, -oz2); SHADE.yaw = SHADE.face; SHADE.lx = null; SHADE.life = 1.25; SHADE.g.visible = true;
+        SHADE.atk = { t: 0.1, dur: 0.75, big: true, hit: false, p: p }; burst(SHADE.sx, 24, SHADE.sz, 0x9b7bff, 16, 70, 4, 0.6);
+      }
     });
     document.addEventListener('dn:step', function () {   /* a new step clears anything still running */
-      pawns.forEach(function (p) { if (p.coc) { p.g.remove(p.coc.g); p.coc = null; p.spr.position.y = p.sprY || 37; } p.poison = 0; p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1; if (p.mats3) p.mats3.forEach(function (m) { m.emissive.copy(BLACK); }); });
+      [BOSS].concat(Object.keys(MOB).map(function (k) { return MOB[k]; })).forEach(function (m) { m.chan = 0; m.stun = 0; m.spin = 0; m.blinkT = 0; if (m !== BOSS) m.atk = null; if (m === BOSS) m.g.visible = true; });
+      darkT = 0; PORT.forEach(function (g) { sc.remove(g); }); PORT = []; if (SHADE) { SHADE.life = 0; SHADE.g.visible = false; }
+      pawns.forEach(function (p) { p.frz = 0; p.tint = null; if (p.aura) p.aura.t = 0; if (p.coc) { p.g.remove(p.coc.g); p.coc = null; p.spr.position.y = p.sprY || 37; } p.poison = 0; p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1; if (p.mats3) p.mats3.forEach(function (m) { m.emissive.copy(BLACK); }); });
       scanT = 0;
     });
+
+    /* ---------- prison-wing effects: sparkles circling a player, a frozen or charmed tint, a portal, stun stars,
+       3D beams and flying orbs copied from the floor's [data-beam] lines and [data-ball] shapes, the boss's shield dome ---------- */
+    var darkT = 0, darkK = 1, PORT = [], ICE = new T.Color(0x7fb4ff);
+    function aura(p, col, dur) {
+      if (p.aura) p.aura.t = 0;
+      var parts = [], a = { t: dur, age: 0 }; for (var i = 0; i < 6; i++) parts.push(spr(starT, col, 6)); p.aura = a;
+      LIVE.push(function (dt) {
+        a.age += dt; a.t -= dt; if (a.t <= 0) { parts.forEach(kill); if (p.aura === a) p.aura = null; return false; }
+        var cx = p.g.position.x, cz = p.g.position.z;
+        parts.forEach(function (o, i) { var an = a.age * 2.6 + i / 6 * 6.283, y = 6 + ((a.age * 14 + i * 6) % 36); o.position.set(cx + Math.cos(an) * 13, y, cz + Math.sin(an) * 13); o.material.opacity = 0.85 * Math.min(1, a.t / 0.4, a.age / 0.3); });
+        return true;
+      });
+    }
+    function tintTick(p, dt) {
+      var on = null;
+      if (p.frz > 0) { p.frz -= dt; on = ICE; } else if (p.tint) { p.tint.t -= dt; if (p.tint.t <= 0) p.tint = null; else on = p.tint.c; }
+      if (on) { p.mat.emissive.copy(on); p.mat.emissiveIntensity = 0.45 + (reduce ? 0 : 0.12 * Math.sin(t * 6)); p.tinted = true; }
+      else if (p.tinted && !(p.poison > 0)) { p.mat.emissive.copy(BLACK); p.mat.emissiveIntensity = 1; p.tinted = false; }
+    }
+    function portal(x, y, dur) {
+      var w = W(x, y), g = new T.Group(); g.position.set(w[0], 34, w[1]); sc.add(g); PORT.push(g);
+      var rg = new T.Mesh(new T.TorusGeometry(18, 2, 8, 40), new T.MeshStandardMaterial({ color: 0x9fc4ff, emissive: 0x4a7aff, emissiveIntensity: 1.6 })); g.add(rg);
+      var dc = new T.Mesh(new T.CircleGeometry(17, 32), new T.MeshBasicMaterial({ map: dotT, color: 0x6a8cff, blending: T.AdditiveBlending, transparent: true, depthWrite: false, side: T.DoubleSide, opacity: 0.85 })); g.add(dc);
+      var age = 0;
+      LIVE.push(function (dt) {
+        age += dt; var q = age / dur; if (q >= 1 || PORT.indexOf(g) < 0) { sc.remove(g); return false; }
+        g.scale.setScalar(Math.max(0.01, q < 0.15 ? q / 0.15 : q > 0.85 ? (1 - q) / 0.15 : 1)); dc.rotation.z += dt * 3;
+        g.rotation.y = Math.atan2(cam.position.x - g.position.x, cam.position.z - g.position.z); return true;
+      });
+    }
+    function stars(m, dur) {
+      var ss = [0, 1, 2].map(function () { return spr(starT, 0xfff0a0, 7); }), age = 0;
+      LIVE.push(function (dt) {
+        age += dt; if (age >= dur || !(m.stun > 0)) { ss.forEach(kill); return false; }
+        var gp = m.g.position; ss.forEach(function (o, i) { var an = age * 4 + i * 2.094; o.position.set(gp.x + Math.cos(an) * 10, m.top - 2, gp.z + Math.sin(an) * 10); });
+        return true;
+      });
+    }
+    var BEAM = new Map(), BEAMG = new T.CylinderGeometry(1, 1, 1, 6, 1, true); BEAMG.translate(0, 0.5, 0); BEAMG.rotateX(Math.PI / 2);
+    function syncBeams() {
+      var seen = new Set();
+      svg.querySelectorAll('#fx [data-beam]').forEach(function (el) {
+        var b = BEAM.get(el);
+        if (!b) { b = { m: new T.Mesh(BEAMG, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: T.AdditiveBlending, depthWrite: false })) }; b.m.renderOrder = 3; sc.add(b.m); BEAM.set(el, b); }
+        seen.add(el);
+        var hh = el.getAttribute('data-beam').split(','), p1 = W(+el.getAttribute('x1'), +el.getAttribute('y1')), p2 = W(+el.getAttribute('x2'), +el.getAttribute('y2'));
+        V1.set(p1[0], +hh[0], p1[1]); V2.set(p2[0], +hh[1], p2[1]);
+        var L = V1.distanceTo(V2), wd = Math.max(0.6, (parseFloat(el.getAttribute('stroke-width')) || 2) * 0.45);
+        b.m.position.copy(V1); b.m.lookAt(V2); b.m.scale.set(wd, wd, Math.max(0.1, L));
+        b.m.material.color.set(el.getAttribute('stroke') || '#ffffff'); b.m.material.opacity = Math.min(1, effOpacity(el)) * 0.9;
+      });
+      BEAM.forEach(function (b, el) { if (!seen.has(el)) { sc.remove(b.m); b.m.material.dispose(); BEAM.delete(el); } });
+    }
+    var BALL = new Map();
+    function syncBalls() {
+      var seen = new Set();
+      svg.querySelectorAll('#fx [data-ball]').forEach(function (el) {
+        var q = el.getAttribute('data-ball').split(','), b = BALL.get(el);
+        if (!b) {
+          var col = new T.Color(q[4] || '#ffffff'), g = new T.Group(), core = new T.Mesh(SPH, new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.4, roughness: 0.2 }));
+          core.scale.setScalar(+q[3]); g.add(core);
+          var gl = new T.Sprite(new T.SpriteMaterial({ map: dotT, color: col, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.7 })); gl.scale.setScalar(+q[3] * 5); g.add(gl);
+          sc.add(g); b = { g: g, gl: gl }; BALL.set(el, b);
+        }
+        seen.add(el);
+        var mt = getComputedStyle(el).transform, tx3 = 0, ty3 = 0;
+        if (mt && mt !== 'none') { var a = mt.slice(mt.indexOf('(') + 1, -1).split(','); tx3 = +a[4] || 0; ty3 = +a[5] || 0; }
+        var w = W(+q[0] + tx3, +q[1] + ty3), o = effOpacity(el); b.g.position.set(w[0], +q[2] + (reduce ? 0 : Math.sin(t * 6 + w[0]) * 0.8), w[1]); b.g.visible = o > 0.05; b.gl.material.opacity = 0.7 * Math.min(1, o);
+      });
+      BALL.forEach(function (b, el) { if (!seen.has(el)) { sc.remove(b.g); BALL.delete(el); } });
+    }
+    var dome = new T.Mesh(new T.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: 0x8fd3ff, emissive: 0x3a7aff, emissiveIntensity: 0.7, roughness: 0.2, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }));
+    dome.scale.set(44, 62, 44); dome.visible = false; sc.add(dome);
+    function domeTick() {
+      var v = S.sh ? parseFloat(getComputedStyle(S.sh).opacity) || 0 : 0;
+      dome.visible = v > 0.02; if (!dome.visible) return;
+      dome.position.set(BOSS.g.position.x, 0, BOSS.g.position.z); dome.material.opacity = 0.2 * v; dome.rotation.y += 0.01;
+    }
 
     /* ---------- upright labels: copies of the floor's text, bubbles and cast bars ---------- */
     var LM = new Map(), CB = new Map(), PV = new T.Vector3(), TAGS = {};
     /* screen point over an add's head (Khalith's Fixate bar and its label use this) */
     function overMob(id, y, br) {   /* a screen point just above a boss's or an add's head */
+      if (/^u\d+$/.test(id)) { var pp = pawns[+id.slice(1)]; if (!pp || !pp.g.visible) return null; PV.set(pp.g.position.x, (pp.sprY || 37) + 16, pp.g.position.z).project(cam); return [(PV.x + 1) / 2 * br.width, (1 - PV.y) / 2 * br.height]; }
       var mm = id === 'boss' ? BOSS : MOB[id]; if (!mm || !mm.g.visible) return null;
       var top = mm.top + (mm.jump ? mm.body.position.y * mm.g.scale.y : 0);
       PV.set(mm.g.position.x, y == null ? top + 14 : y, mm.g.position.z).project(cam); return [(PV.x + 1) / 2 * br.width, (1 - PV.y) / 2 * br.height]; }
@@ -1078,6 +1455,122 @@
         TK.push(function (dt) { if (!reduce) wtr.rotation.z += dt * 0.12; });
       }
 
+      else if (ID === 'dellynar' || ID === 'ravus' || ID === 'sonya') {
+        /* the Vord'anaar Prison wing: night-elf stonework, silver trim and a light colour per boss */
+        var ACC = { dellynar: [138, 180, 255], ravus: [255, 111, 181], sonya: [155, 123, 255] }[ID], ACH = (ACC[0] << 16) | (ACC[1] << 8) | ACC[2], ARGB = ACC.join(',');
+        FT.prison = [flameTex('rgba(255,255,255,1)', 'rgba(' + ARGB + ',.85)', 'rgba(' + ARGB + ',0)'), flameTex('rgba(255,255,255,1)', 'rgba(' + ARGB + ',.95)', 'rgba(' + ARGB + ',0)'), glowT(ARGB), ACH];
+        if (ID === 'dellynar') lights([0x9aa8e0, 0x0c1024, 0.95], [0xdfe6ff, 0.8], [0x6a8cff, 0.7], 0x06081a);
+        else if (ID === 'ravus') lights([0xd0a8c4, 0x1e0e1a, 0.9], [0xffe0f0, 0.75], [0xff6fb5, 0.55], 0x0e0610);
+        else lights([0xc4b8ec, 0x1a1428, 1.15], [0xece4ff, 0.95], [0xa98aff, 0.75], 0x07050e);
+        var stoneM = new T.MeshStandardMaterial({ color: ID === 'ravus' ? 0x6c5868 : 0x6a6880, roughness: 0.8, flatShading: true }), stoneM2 = new T.MeshStandardMaterial({ color: ID === 'ravus' ? 0x4a3846 : 0x47465a, roughness: 0.85, flatShading: true });
+        var silverM = new T.MeshStandardMaterial({ color: 0xc4c2d4, roughness: 0.3, metalness: 0.8 }), accM = new T.MeshStandardMaterial({ color: ACH, emissive: ACH, emissiveIntensity: 0.8, roughness: 0.25, flatShading: true });
+        function column(x, z, r, h, crown) {
+          var g = new T.Group(); g.position.set(x, 0, z); E.add(g);
+          var b = new T.Mesh(new T.CylinderGeometry(r + 4, r + 6, 8, 10), stoneM2); b.position.y = 4; g.add(b);
+          var s = new T.Mesh(new T.CylinderGeometry(r * 0.88, r, h, 14), stoneM); s.position.y = 8 + h / 2; g.add(s);
+          [0.32, 0.36].forEach(function (f, i) { var bd = new T.Mesh(new T.TorusGeometry(r * 0.94, i ? 0.6 : 1.2, 5, 22), i ? accM : silverM); bd.rotation.x = Math.PI / 2; bd.position.y = 8 + h * f + i * 2; g.add(bd); });
+          if (crown) { var c = new T.Mesh(new T.CylinderGeometry(r + 5, r * 0.88, 9, 10), stoneM2); c.position.y = 8 + h + 4.5; g.add(c); var cr = new T.Mesh(OCT, accM); cr.scale.set(4, 9, 4); cr.position.y = 8 + h + 15; g.add(cr); }
+          return g;
+        }
+        /* walls: dressed stone blocks, a silver course and a glowing rune band, damp at the foot */
+        var wb = wallTex(), xwb = wb.x, WB = wb.w, HB = wb.h, cWE = cv(WB, HB), xwe = cWE.getContext('2d'); xwe.fillStyle = '#000'; xwe.fillRect(0, 0, WB, HB);
+        var sb = ID === 'ravus' ? [70, 52, 66] : [64, 62, 84];
+        xwb.fillStyle = '#121019'; xwb.fillRect(0, 0, WB, HB);
+        for (var by1 = 0, br1 = 0; by1 < HB; by1 += 32, br1++) { var bx2 = br1 % 2 ? -46 : 0; while (bx2 < WB) { var bw1 = 64 + rnd() * 56, v4 = rnd(); xwb.fillStyle = 'rgb(' + (sb[0] + v4 * 26 | 0) + ',' + (sb[1] + v4 * 24 | 0) + ',' + (sb[2] + v4 * 26 | 0) + ')'; xwb.fillRect(bx2 + 2, by1 + 2, bw1 - 4, 28); xwb.fillStyle = 'rgba(255,255,255,.07)'; xwb.fillRect(bx2 + 2, by1 + 2, bw1 - 4, 3); bx2 += bw1; } }
+        xwb.fillStyle = 'rgba(200,196,220,.55)'; xwb.fillRect(0, 96, WB, 5);
+        for (var rn = 0; rn < 64; rn++) { var rx2 = rn * WB / 64 + 6, ry2 = 108; [xwb, xwe].forEach(function (q, j) { q.strokeStyle = j ? 'rgba(' + ARGB + ',1)' : 'rgba(' + ARGB + ',.75)'; q.lineWidth = 2; q.beginPath(); q.moveTo(rx2, ry2); q.lineTo(rx2 + 3 + rnd() * 4, ry2 + 6 + rnd() * 6); q.lineTo(rx2 + rnd() * 8, ry2 + 14); q.stroke(); }); }
+        var dmp2 = xwb.createLinearGradient(0, 0, 0, HB); dmp2.addColorStop(0, 'rgba(4,3,8,.6)'); dmp2.addColorStop(0.45, 'rgba(4,3,8,0)'); xwb.fillStyle = dmp2; xwb.fillRect(0, 0, WB, HB);
+        var wmat = new T.MeshStandardMaterial({ map: ctex(wb.c, true, true), emissiveMap: ctex(cWE, true, true), emissive: new T.Color(ACH), emissiveIntensity: 0.9, roughness: 0.85, metalness: 0, side: T.DoubleSide });
+
+        if (ID === 'ravus') {
+          /* the long hall: marble tiles, a crimson runner down the middle, pillars down both sides, drapes on the back wall */
+          var cH = cv(N), xh = cH.getContext('2d'), cHb = cv(N), xhb = cHb.getContext('2d'), TS = 56 * N / FS;
+          xh.fillStyle = '#1a1218'; xh.fillRect(0, 0, N, N); xhb.fillStyle = '#000'; xhb.fillRect(0, 0, N, N);
+          for (var ty1 = 0; ty1 < N; ty1 += TS) for (var tx1 = 0; tx1 < N; tx1 += TS) {
+            var v5 = rnd(), dk5 = ((tx1 / TS | 0) + (ty1 / TS | 0)) % 2 ? 0 : 10;
+            xh.fillStyle = 'rgb(' + (60 + v5 * 22 + dk5 | 0) + ',' + (46 + v5 * 18 + dk5 | 0) + ',' + (58 + v5 * 22 + dk5 | 0) + ')'; xh.fillRect(tx1 + 2, ty1 + 2, TS - 4, TS - 4);
+            xhb.fillStyle = 'rgb(' + (160 + rnd() * 40 | 0) + ',160,160)'; xhb.fillRect(tx1 + 2, ty1 + 2, TS - 4, TS - 4);
+            for (var vn5 = 0; vn5 < 2; vn5++) { xh.beginPath(); var vx5 = tx1 + rnd() * TS, vy5 = ty1 + rnd() * TS; xh.moveTo(vx5, vy5); xh.quadraticCurveTo(vx5 + (rnd() - 0.5) * 40, vy5 + (rnd() - 0.5) * 40, vx5 + (rnd() - 0.5) * 60, vy5 + (rnd() - 0.5) * 60); xh.strokeStyle = 'rgba(255,170,215,' + (0.08 + rnd() * 0.1) + ')'; xh.lineWidth = 1; xh.stroke(); }
+          }
+          var rl = U(-58), rr2 = U(58);
+          xh.fillStyle = '#5a0e28'; xh.fillRect(rl, 0, rr2 - rl, N); xhb.fillStyle = '#9a9a9a'; xhb.fillRect(rl, 0, rr2 - rl, N);
+          xh.fillStyle = 'rgba(0,0,0,.25)'; for (var cs1 = 0; cs1 < N; cs1 += 3) xh.fillRect(rl, cs1, rr2 - rl, 1);
+          [rl + 6, rr2 - 10].forEach(function (x5) { xh.fillStyle = '#c9a050'; xh.fillRect(x5, 0, 4, N); });
+          for (var dy5 = 20; dy5 < N; dy5 += 60) { var mx5 = (rl + rr2) / 2; xh.beginPath(); xh.moveTo(mx5, dy5); xh.lineTo(mx5 + 18, dy5 + 22); xh.lineTo(mx5, dy5 + 44); xh.lineTo(mx5 - 18, dy5 + 22); xh.closePath(); xh.strokeStyle = 'rgba(214,170,90,.7)'; xh.lineWidth = 2; xh.stroke(); }
+          grain(xh, 6000, 'rgba(0,0,0,.12)', 'rgba(255,220,240,.05)');
+          floorMesh(cH, cHb, { bump: 1.6, rough: 0.6, metal: 0.05 });
+          var SEh = function (th) { var c = Math.cos(th), s = Math.sin(th), n = 10; return [314 * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), 3 + 230 * Math.sign(s) * Math.pow(Math.abs(s), 2 / n)]; };
+          band({ pt: SEh, prm: function (th) { return { Wd: 16 + 4 * fbm(th * 2 + 4, 1.3), Hm: 78 + 6 * fbm(th * 2.6 + 3, 2.2) }; }, near: 0.55, out: 1.9, lump: 2, A: 280, rep: 11, mat: wmat });
+          [-186, -111, -36, 39, 114, 189].forEach(function (z) { [-291, 291].forEach(function (x) { column(x, z, 11, z > 100 ? 60 : 112, z < 100); }); });
+          /* drapes on the back wall and a gold rod */
+          var drM = new T.MeshStandardMaterial({ color: 0x6a1432, roughness: 0.75, side: T.DoubleSide }), drM2 = new T.MeshStandardMaterial({ color: 0x4a0c22, roughness: 0.8 });
+          [-190, -95, 95, 190].forEach(function (x) { for (var f = 0; f < 7; f++) { var fo = new T.Mesh(new T.CylinderGeometry(4.6, 6.2, 104, 8, 1, true), f % 2 ? drM2 : drM); fo.position.set(x - 24 + f * 8, 52, -222 + (f % 2) * 2); E.add(fo); } });
+          var rod2 = new T.Mesh(new T.CylinderGeometry(2.2, 2.2, 460, 8), new T.MeshStandardMaterial({ color: 0xd8b04a, roughness: 0.35, metalness: 0.7 })); rod2.rotation.z = Math.PI / 2; rod2.position.set(0, 106, -222); E.add(rod2);
+          [[-262, -200], [262, -200], [-262, 130], [262, 130]].forEach(function (q) {
+            var g6 = new T.Group(); g6.position.set(q[0], 0, q[1]); E.add(g6);
+            var post6 = new T.Mesh(new T.CylinderGeometry(2.4, 4, 30, 8), iron); post6.position.y = 15; g6.add(post6);
+            var bowl6 = new T.Mesh(new T.CylinderGeometry(9, 4.6, 7, 14), iron); bowl6.position.y = 32; g6.add(bowl6);
+            fire(g6, 35, 'prison', 1.1, new T.Vector3(q[0], 54, q[1]), 20000, 480);
+          });
+        } else {
+          /* a round chamber: Del'lynar's has ringed paving and rune circles, Sonya's has flagstones, a moon sigil and four pillars */
+          var cR = cv(N), xr2 = cR.getContext('2d'), cRb = cv(N), xrb = cRb.getContext('2d'), cRe = cv(N), xre = cRe.getContext('2d'), K = N / FS, cx5 = U(0), cy5 = U(0);
+          xr2.fillStyle = '#131420'; xr2.fillRect(0, 0, N, N); xrb.fillStyle = '#000'; xrb.fillRect(0, 0, N, N); xre.fillStyle = '#000'; xre.fillRect(0, 0, N, N);
+          var fb = ID === 'dellynar' ? [56, 62, 88] : [68, 64, 88];
+          if (ID === 'dellynar') {
+            for (var r5 = 24; r5 < 330; r5 += 34) {
+              var nS = Math.max(6, Math.round(6.283 * r5 / 48)), off5 = rnd() * 6.283;
+              for (var k5 = 0; k5 < nS; k5++) { var a5 = off5 + k5 / nS * 6.283, a6 = off5 + (k5 + 1) / nS * 6.283 - 0.02, v6 = rnd();
+                [[xr2, 'rgb(' + (fb[0] + v6 * 26 | 0) + ',' + (fb[1] + v6 * 26 | 0) + ',' + (fb[2] + v6 * 28 | 0) + ')'], [xrb, '#b4b4b4']].forEach(function (q) { q[0].beginPath(); q[0].arc(cx5, cy5, (r5 + 32) * K, a5, a6); q[0].arc(cx5, cy5, r5 * K + 1, a6, a5, true); q[0].closePath(); q[0].fillStyle = q[1]; q[0].fill(); }); }
+            }
+            [xr2, xrb].forEach(function (q, j) { q.beginPath(); q.arc(cx5, cy5, 22 * K, 0, 6.283); q.fillStyle = j ? '#b4b4b4' : 'rgb(' + fb.join(',') + ')'; q.fill(); });
+            [[100, 3], [58, 2], [138, 1.5]].forEach(function (c) { [[xr2, 'rgba(140,180,255,.6)'], [xre, 'rgba(160,200,255,1)']].forEach(function (q) { q[0].beginPath(); q[0].arc(cx5, cy5, c[0] * K, 0, 6.283); q[0].strokeStyle = q[1]; q[0].lineWidth = c[1]; q[0].stroke(); }); });
+            for (var g5 = 0; g5 < 28; g5++) { var ga = g5 / 28 * 6.283, gx5 = cx5 + Math.cos(ga) * 79 * K, gy5 = cy5 + Math.sin(ga) * 79 * K;
+              [xr2, xre].forEach(function (q, j) { q.save(); q.translate(gx5, gy5); q.rotate(ga + Math.PI / 2); q.strokeStyle = j ? 'rgba(170,205,255,1)' : 'rgba(150,190,255,.55)'; q.lineWidth = 2; q.beginPath(); q.moveTo(-5, -7); q.lineTo(0, 7); q.lineTo(5, -7); if (g5 % 3) { q.moveTo(-4, 0); q.lineTo(4, 0); } q.stroke(); q.restore(); }); }
+          } else {
+            for (var ty6 = 0, row6 = 0; ty6 < N; ty6 += 44, row6++) { var tx6 = row6 % 2 ? -34 : -rnd() * 20;
+              while (tx6 < N) { var tw6 = 54 + rnd() * 50, v7 = rnd(); xr2.fillStyle = 'rgb(' + (fb[0] + v7 * 24 | 0) + ',' + (fb[1] + v7 * 22 | 0) + ',' + (fb[2] + v7 * 26 | 0) + ')'; xr2.fillRect(tx6 + 2, ty6 + 2, tw6 - 4, 40); xr2.fillStyle = 'rgba(255,255,255,.06)'; xr2.fillRect(tx6 + 2, ty6 + 2, tw6 - 4, 3);
+                xrb.fillStyle = 'rgb(' + (165 + rnd() * 40 | 0) + ',165,165)'; xrb.fillRect(tx6 + 2, ty6 + 2, tw6 - 4, 40); tx6 += tw6; } }
+            [[xr2, 'rgba(170,140,255,.55)'], [xre, 'rgba(180,150,255,1)']].forEach(function (q) {
+              q[0].lineWidth = 3; q[0].strokeStyle = q[1]; q[0].beginPath(); q[0].arc(cx5, cy5, 64 * K, 0, 6.283); q[0].stroke();
+              q[0].beginPath(); q[0].arc(cx5, cy5, 40 * K, 0.6, 5.68); q[0].arc(cx5 + 16 * K, cy5, 32 * K, 5.2, 1.08, true); q[0].closePath(); q[0].fillStyle = q[1]; q[0].globalAlpha = 0.55; q[0].fill(); q[0].globalAlpha = 1;
+              for (var s6 = 0; s6 < 8; s6++) { var sa6 = s6 * 0.785; q[0].beginPath(); q[0].moveTo(cx5 + Math.cos(sa6) * 70 * K, cy5 + Math.sin(sa6) * 70 * K); q[0].lineTo(cx5 + Math.cos(sa6) * 86 * K, cy5 + Math.sin(sa6) * 86 * K); q[0].stroke(); }
+            });
+          }
+          var stn5 = xr2.createRadialGradient(cx5, cy5, 40, cx5, cy5, 280 * K); stn5.addColorStop(0, 'rgba(' + ARGB + ',.08)'); stn5.addColorStop(1, 'rgba(0,0,0,.25)'); xr2.fillStyle = stn5; xr2.fillRect(0, 0, N, N);
+          grain(xr2, 7000, 'rgba(0,0,0,.12)', 'rgba(220,220,255,.05)');
+          var fmR = floorMesh(cR, cRb, { bump: 2, rough: 0.75, emi: cRe, emiC: ACH, emiI: 0.65 });
+          TK.push(function (dt, tt) { fmR.emissiveIntensity = 0.55 + (reduce ? 0 : 0.15 * Math.sin(tt * 1.2)); });
+          band({ pt: function (th) { return [240 * Math.cos(th), 240 * Math.sin(th)]; }, prm: function (th) { return { Wd: 18 + 4 * fbm(th * 2 + 1, 3.3), Hm: 46 + 6 * fbm(th * 3 + 2, 1.4) }; }, near: 0.6, out: 2.4, lump: 2, A: 240, rep: 8, mat: wmat });
+          if (ID === 'dellynar') {
+            for (var k9 = 0; k9 < 8; k9++) {
+              var t9 = (k9 * 45 + 22.5) * Math.PI / 180, px9 = Math.cos(t9) * 226, pz9 = Math.sin(t9) * 226, nr9 = pz9 > 0, col9 = column(px9, pz9, 11, nr9 ? 34 : 130, !nr9);
+              if (!nr9 && (k9 === 5 || k9 === 6)) { var lg9 = new T.Group(); lg9.position.set(-Math.cos(t9) * 15, 70, -Math.sin(t9) * 15); col9.add(lg9); var bw9 = new T.Mesh(new T.CylinderGeometry(5, 2.5, 4, 10), silverM); lg9.add(bw9); fire(lg9, 2, 'prison', 0.55, new T.Vector3(px9 * 0.75, 96, pz9 * 0.75), 7000, 420); }
+            }
+            /* arcane crystals hovering by the back wall */
+            var cryA = new T.MeshStandardMaterial({ color: 0xbcd4ff, emissive: 0x5a8cff, emissiveIntensity: 0.9, roughness: 0.15, flatShading: true, transparent: true, opacity: 0.92 }), FLO = [];
+            [[-150, 92, -150, 12], [150, 92, -150, 12], [0, 108, -205, 15]].forEach(function (q, i) {
+              var g10 = new T.Group(); g10.position.set(q[0], q[1], q[2]); E.add(g10);
+              var c10 = new T.Mesh(OCT, cryA); c10.scale.set(q[3] * 0.5, q[3] * 1.5, q[3] * 0.5); g10.add(c10);
+              [-1, 1].forEach(function (s) { var c11 = new T.Mesh(OCT, cryA); c11.scale.set(q[3] * 0.22, q[3] * 0.6, q[3] * 0.22); c11.position.set(s * q[3] * 0.9, -q[3] * 0.3, 0); g10.add(c11); });
+              halo2(g10, 0, 70, glowT('120,160,255'), 0.45); pool(E, q[0], 0.7, q[2], 150, glowT('120,160,255'), 0.55);
+              var l10 = new T.PointLight(0x8ab4ff, 12000, 420, 2); l10.position.set(q[0], q[1], q[2]); E.add(l10); FLO.push({ g: g10, y: q[1], ph: i * 2.1 });
+            });
+            TK.push(function (dt, tt) { FLO.forEach(function (f) { f.g.rotation.y += dt * 0.5; f.g.position.y = f.y + (reduce ? 0 : Math.sin(tt * 1.1 + f.ph) * 4); }); cryA.emissiveIntensity = 0.8 + (reduce ? 0 : 0.2 * Math.sin(tt * 1.7)); });
+          } else {
+            /* Sonya's four pillars (hide behind them from the effigies), braziers and two raven banners */
+            [[165, 40], [435, 40], [170, 232], [430, 232]].forEach(function (q) { var w = W(q[0], q[1]); column(w[0], w[1], 15, w[1] > 0 ? 64 : 128, w[1] < 0); });
+            [-158, -22, 158, 22].forEach(function (deg, i) { var t9 = deg * Math.PI / 180, px9 = Math.cos(t9) * 222, pz9 = Math.sin(t9) * 222, g9 = new T.Group(); g9.position.set(px9, 0, pz9); E.add(g9);
+              var po9 = new T.Mesh(new T.CylinderGeometry(2.2, 3.6, 26, 8), iron); po9.position.y = 13; g9.add(po9); var bw9 = new T.Mesh(new T.CylinderGeometry(8, 4, 6, 14), iron); bw9.position.y = 28; g9.add(bw9);
+              if (i < 2) fire(g9, 31, 'prison', 1, new T.Vector3(px9 * 0.95, 50, pz9 * 0.95), 15000, 460); });
+            var bnC = cv(128, 256), bx7 = bnC.getContext('2d'); bx7.fillStyle = '#231a38'; bx7.fillRect(0, 0, 128, 256); bx7.fillStyle = '#3a2c5a'; bx7.fillRect(8, 0, 112, 236); bx7.beginPath(); bx7.moveTo(8, 236); bx7.lineTo(64, 256); bx7.lineTo(120, 236); bx7.fill();
+            bx7.strokeStyle = '#cfc8e8'; bx7.fillStyle = '#cfc8e8'; bx7.lineWidth = 4; bx7.beginPath(); bx7.arc(64, 96, 34, 0.5, 5.8); bx7.stroke();
+            bx7.beginPath(); bx7.moveTo(64, 70); bx7.lineTo(82, 100); bx7.lineTo(64, 140); bx7.lineTo(46, 100); bx7.closePath(); bx7.fill(); bx7.beginPath(); bx7.moveTo(46, 98); bx7.lineTo(18, 84); bx7.lineTo(40, 112); bx7.moveTo(82, 98); bx7.lineTo(110, 84); bx7.lineTo(88, 112); bx7.fill();
+            var bnT = ctex(bnC);
+            [-135, -45].forEach(function (deg) { var t9 = deg * Math.PI / 180, bn = new T.Mesh(new T.PlaneGeometry(34, 68), new T.MeshStandardMaterial({ map: bnT, roughness: 0.85, side: T.DoubleSide })); bn.position.set(Math.cos(t9) * 236, 70, Math.sin(t9) * 236); bn.rotation.y = Math.atan2(-Math.cos(t9), -Math.sin(t9)); E.add(bn); });
+          }
+        }
+      }
       else {   /* Amethrax */
         lights([0xb0a0d8, 0x1a1224, 0.85], [0xf0e4ff, 0.75], [0xa060ff, 0.7], 0x09060e);
         var AC = W(307, 138), GEO = (MPz && MPz.geodes || []).map(function (q) { var m = MV(q); return W(m[0], m[1]); });
@@ -1150,14 +1643,15 @@
         p.kick = Math.max(0, p.kick - dt * 22);
         var jb = p.jab ? Math.sin(Math.PI * Math.min(1, p.jab.t / p.jab.d)) * p.jab.a : 0;
         p.g.position.set(w[0] + p.kx * p.kick + (p.jab ? p.jab.x * jb : 0), 0, w[1] + p.kz * p.kick + (p.jab ? p.jab.z * jb : 0));
-        poisonTick(p, dt); cocTick(p, dt);
+        poisonTick(p, dt); cocTick(p, dt); tintTick(p, dt);
         if (p.stand) p.stand.rotation.y = Math.atan2(cam.position.x - p.g.position.x, cam.position.z - p.g.position.z);
         p.g.visible = p.u.g.style.opacity !== '0';
         trailUpdate(p.trail, w[0], w[1], now);
       });
       var a = W(bs.x, bs.y), tk = S.tank(), tw = tk ? W(tk.x, tk.y) : null, face = tw ? Math.atan2(tw[0] - a[0], tw[1] - a[1]) : null;
       if (BOSS.kind === 'spider') spiderTick(BOSS, a[0], a[1], face, dt, t); else rigTick(BOSS, a[0], a[1], face, dt, t);
-      if (!reduce && !atk && !BOSS.jump && !(BOSS.cast > 0) && t > nextAtk) { strike(false); nextAtk = t + 1.9 + Math.random() * 0.9; }
+      if (BOSS.blinkT > 0) { BOSS.blinkT -= dt; BOSS.g.visible = false; if (BOSS.blinkT <= 0) { BOSS.g.visible = true; burst(a[0], 30, a[1], TH.ring, 14, 60, 4, 0.5); } }
+      if (!reduce && !atk && !BOSS.jump && !(BOSS.cast > 0) && !(BOSS.chan > 0) && !(BOSS.stun > 0) && !(BOSS.blinkT > 0) && !(BOSS.spin > 0) && t > nextAtk) { strike(false); nextAtk = t + 1.9 + Math.random() * 0.9; }
       atkTick(dt); tankTick(dt);
       if (BOSS.kind === 'rig') rigPost(BOSS, dt, t);
       if (!reduce) raiders(dt);
@@ -1171,9 +1665,15 @@
           else burst(gp.x, 20, gp.z, mm.col, 16, 70, 4, 0.6);
           mm.on = on;
         }
-        mm.g.visible = on; if (!on) return;
-        var w1 = W(m.x, m.y); mm.g.position.set(w1[0], 0, w1[1]);
-        mm.rise = Math.min(1, mm.rise + dt * 2.4); mm.g.scale.set(1, Math.max(0.02, 1 - Math.pow(1 - mm.rise, 3)), 1);
+        if (mm.blinkT > 0) { mm.blinkT -= dt; if (mm.blinkT <= 0 && on) { var bw2 = W(m.x, m.y); burst(bw2[0], 30, bw2[1], mm.col || TH.ring, 12, 60, 4, 0.5); } }
+        mm.g.visible = on && !(mm.blinkT > 0); if (!on) return;
+        var w1 = W(m.x, m.y), rs1 = Math.max(0.02, 1 - Math.pow(1 - mm.rise, 3));
+        mm.rise = Math.min(1, mm.rise + dt * 2.4);
+        if (mm.kind === 'rig') {   /* Darlissa, the Avatar and Del'lynar's images: full figures that face their foe (images face the room's middle) */
+          var fp = mm.foe != null ? pawns[mm.foe] : null, fc = fp ? Math.atan2(fp.g.position.x - w1[0], fp.g.position.z - w1[1]) : Math.atan2(-w1[0], -w1[1]);
+          rigTick(mm, w1[0], w1[1], fc, dt, t); mm.body.scale.y = rs1; mobAtk(mm, dt); rigPost(mm, dt, t);
+          if (fp && !reduce && !mm.atk && !(mm.chan > 0) && !(mm.blinkT > 0) && t > mm.nextAtk) { mm.atk = { t: 0, dur: 0.55, big: false, hit: false, p: fp }; mm.nextAtk = t + 2 + Math.random() * 0.9; }
+        } else { mm.g.position.set(w1[0], 0, w1[1]); mm.g.scale.set(1, rs1, 1); }
         if (mm.tick) mm.tick(dt, t);
       });
       if (khal) {
@@ -1191,8 +1691,16 @@
         }
       }
       if (ID === 'amethrax') { scanT -= dt; if (scanT <= 0) { crystalScan(); scanT = 0.25; } giantTick(dt, t); }
+      if (SHADE && SHADE.life > 0) {   /* Sonya's shadow striking from behind a baiter */
+        SHADE.life -= dt; rigTick(SHADE, SHADE.sx, SHADE.sz, SHADE.face, dt, t); mobAtk(SHADE, dt); rigPost(SHADE, dt, t);
+        if (SHADE.gm) SHADE.gm.opacity = 0.62 * Math.max(0, Math.min(1, SHADE.life / 0.3, (1.25 - SHADE.life) / 0.15));
+        if (SHADE.life <= 0) SHADE.g.visible = false;
+      }
+      syncBeams(); syncBalls(); domeTick();
       camTick(dt, t);
-      if (env) { env.tick(dt, t); fireL.forEach(function (l, i) { l.intensity = env.fires[i].l.intensity; }); r0.render(env.sc, cam); }
+      if (darkT > 0) darkT -= dt; darkK += ((darkT > 0 ? 0.42 : 1) - darkK) * Math.min(1, dt * 3);   /* Enveloping Shadows dims the room */
+      STATIC.forEach(function (q) { q.l.intensity = q.b * darkK; });
+      if (env) { env.tick(dt, t); env.fires.forEach(function (f) { f.l.intensity *= darkK; }); fireL.forEach(function (l, i) { l.intensity = env.fires[i].l.intensity; }); r0.render(env.sc, cam); }
       r.render(sc, cam); css.render(cssSc, cam);
       syncLabels();
     }
