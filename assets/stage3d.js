@@ -708,12 +708,12 @@
        Fights with swapRoles: pieces stay pieces, and while a step has a role doing something (the engine sends dn:fx 'role') that
        piece turns into the role's character until the next step: tank = Tauren, healer = undead priest, melee = Skyborne rogue,
        ranged = troll hunter or orc mage (alternating each time). */
-    var SWAP = !!(S.b && S.b.swapRoles), RMS = [], GLC = {}, rangeN = 0;
+    var SWAP = !!(S.b && S.b.swapRoles), RMS = [], GLC = {}, rangeN = 0, rolesDone = false;
     var ROLE = {
       tank:   { f: 'tauren-warrior.glb', h: 54, idle: 'Ready1H', run: 'Run', act: ['Attack1H', 'Attack1H_1', 'ShieldBash', 'Special1H'], block: 'ShieldBlock', off: 12 },
-      heal:   { f: 'healer-priest.glb', h: 40, idle: 'ReadySpellDirected', run: 'Run', act: ['SpellCastDirected', 'ChannelCastDirected'] },
-      melee:  { f: 'rogue-melee.glb', h: 40, idle: 'Ready1H', run: 'Run', act: ['Attack1H', 'AttackOff', 'Attack1HPierce', 'AttackOffPierce', 'Special1H'] },
-      hunter: { f: 'troll-hunter.glb', h: 48, idle: 'ReadyBow', run: 'Run', act: ['AttackBow', 'LoadBow'] },
+      heal:   { f: 'healer-priest.glb', h: 40, idle: 'ReadySpellOmni', run: 'Run', act: ['SpellCastOmni', 'ChannelCastOmni', 'CastTwistUpBoth'] },   /* support cast: both hands raised */
+      melee:  { f: 'rogue-melee.glb', h: 40, idle: 'Ready1H', run: 'Run', act: ['Attack1H', 'AttackOff', 'Attack1HPierce', 'AttackOffPierce', 'SpecialDual'] },
+      hunter: { f: 'troll-hunter.glb', h: 48, idle: 'ReadyBow', run: 'Run', act: ['AttackBow', 'AttackBow', 'LoadBow'] },
       mage:   { f: 'range-mage.glb', h: 44, idle: 'ReadySpellDirected', run: 'Run', act: ['SpellCastDirected', 'ChannelCastDirected', 'CastTwistUpBoth'] }
     };
     function loadRole(key, cb) {   /* each file is fetched and parsed once; every marker gets its own clone */
@@ -734,6 +734,7 @@
       m.traverse(function (o) { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false;
         o.material = Array.isArray(o.material) ? o.material.map(function (q) { return q.clone(); }) : o.material.clone();
         (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (mt) { mt.metalness = 0; mt.roughness = 0.75; if (mt.emissive) mats.push(mt); }); });
+      m.traverse(function (o) { if (key === 'hunter' && o.name.indexOf('Main-hand') === 0) o.rotation.y = Math.PI / 2; });   /* the bow's long side stands upright in the hand */
       var mixer = new T.AnimationMixer(m), A = {};
       gl.animations.forEach(function (c) { A[c.name] = mixer.clipAction(c); });
       var rm = { p: p, key: key, R: R, hold: hold, mixer: mixer, A: A, mats: mats, cur: null, yaw: 0, busy: 0, swing: 1.2 + Math.random(), lx: null, lz: null, dx: 0, dz: 1, mode: '' };
@@ -764,8 +765,8 @@
     }
     function roleKey(u) { return u.k === 'tank' ? 'tank' : u.k === 'heal' ? 'heal' : u.k === 'melee' ? 'melee' : (rangeN++ % 2 ? 'mage' : 'hunter'); }
     function roleOnU(u, mode) {
-      var p = pawnOf(u); if (!p || !T.GLTFLoader) return; var cur = rmOn(p);
-      if (cur && cur.mode === mode) return;   /* already swapped in for this */
+      var p = pawnOf(u); if (!p || !T.GLTFLoader || rolesDone) return; var cur = rmOn(p);
+      if (cur && (cur.mode === mode || cur.mode === 'block' || (cur.mode === 'run' && mode !== 'block'))) return;   /* already swapped in for this */
       var key = cur ? cur.key : roleKey(u); p.wantKey = key;
       makeRM(p, key, function (rm) { if (p.wantKey === key) rmShow(rm, mode); });
     }
@@ -773,8 +774,9 @@
     function rolesClear() { RMS.forEach(rmHide); pawns.forEach(function (p) { p.wantKey = null; }); }
     if (T.GLTFLoader) {
       if (SWAP) {
-        document.addEventListener('dn:fx', function (ev) { var d = ev.detail || {}; if (d.k !== 'role' || d.i < 0) return; var u = units[d.i]; if (d.on) roleOnU(u, d.mode); else roleOffU(u); });
-        document.addEventListener('dn:step', rolesClear);
+        document.addEventListener('dn:fx', function (ev) { var d = ev.detail || {}; if (d.k === 'bighit' && d.i >= 0 && units[d.i] && units[d.i].k === 'tank') return roleOnU(units[d.i], 'attack');
+          if (d.k !== 'role' || d.i < 0) return; var u = units[d.i]; if (d.on) roleOnU(u, d.mode); else roleOffU(u); });
+        document.addEventListener('dn:step', function () { rolesDone = false; rolesClear(); }); document.addEventListener('dn:end', function () { rolesDone = true; rolesClear(); });
         setTimeout(function () { ['tank', 'heal', 'melee', 'hunter', 'mage'].forEach(function (k) { loadRole(k, function () {}); }); }, 600);   /* warm the cache so a swap is instant */
       } else units.forEach(function (u) { if (u.k === 'tank') { var p = pawnOf(u); makeRM(p, 'tank', function (rm) { rmShow(rm, 'always'); }); } });
     }
@@ -785,6 +787,7 @@
       if (tk.cur && tk.cur !== a) tk.cur.crossFadeTo(a, 0.18, false);
       tk.cur = a; tk.busy = once ? Math.max(0.2, a.getClip().duration - 0.12) : 0;
     }
+    window.DN_RMS = RMS;
     function tankTick(dt) { RMS.forEach(function (rm) { if (rm.hold.visible) tankOne(rm, dt); }); }
     function tankOne(TK3, dt) {
       var P = TK3.p, gp = P.g.position, R = TK3.R;
@@ -805,7 +808,7 @@
       TK3.swing -= dt;
       if (TK3.swing <= 0 && !reduce) {
         var m3 = TK3.mode, ac = R.act;
-        if (m3 === 'always' || m3 === 'attack' || m3 === 'cast') { tkPlay(TK3, ac[Math.floor(Math.random() * ac.length)], true); TK3.swing = (m3 === 'always' ? 1.5 : 0.9) + Math.random() * 1.1; }
+        if (m3 !== 'block') { tkPlay(TK3, ac[Math.floor(Math.random() * ac.length)], true); TK3.swing = (m3 === 'always' ? 1.5 : 0.9) + Math.random() * 1.1; }
         else TK3.swing = 1.5;   /* block mode: stand ready, he reacts when the hit lands */
       }
     }

@@ -743,6 +743,7 @@
     var bubs = [];
     function say(u, text) {
       if (!u) return;
+      if (b.swapRoles) roleOn(u, u.k === 'tank' ? 'attack' : u.k === 'heal' ? 'cast' : 'attack');   /* a callout means that role is acting: swap its character in */
       var now = Date.now(), w = Math.max(44, text.length * 5.1 + 14), ux = u.tx != null ? u.tx : u.x, uy = u.ty != null ? u.ty : u.y;
       var x = Math.max(-10 + w / 2, Math.min(610 - w / 2, ux)), y = uy - 20;
       bubs = bubs.filter(function (q) { return q.t > now; });
@@ -1992,7 +1993,7 @@
     function playCycle() {
       stopCycle(); pb.textContent = 'Playing'; pb.setAttribute('aria-pressed', 'true'); show(0);
       var adv = function () {
-        if (cur + 1 >= steps.length) { stopCycle(); return; }   /* plays once, no repeat */
+        if (cur + 1 >= steps.length) { stopCycle(); try { document.dispatchEvent(new CustomEvent('dn:end')); } catch (er) {} return; }   /* plays once, no repeat */
         show(cur + 1); tick();
       };
       var tick = function () { loop = setTimeout(adv, stepDur(steps[cur])); }; tick();

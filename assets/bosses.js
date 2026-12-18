@@ -7,7 +7,7 @@ window.BD = (function () {
 
   /* ------------------------------------------------------------ Chillhowl */
   bosses.chillhowl = {
-    id: 'chillhowl', bg: 'cavern', bx: 300, by: 40, n: 1, file: 'chillhowl.html', name: 'Chillhowl', short: 'Chillhowl',
+    id: 'chillhowl', swapRoles: true, bg: 'cavern', bx: 300, by: 40, n: 1, file: 'chillhowl.html', name: 'Chillhowl', short: 'Chillhowl',
     img: 'assets/portraits/chillhowl.png', e: '❄️', col: '#10202c',
     pos: [0.3125, 0.4734],
     kind: 'Beast (yeti)', area: '',
@@ -62,7 +62,7 @@ window.BD = (function () {
 
   /* ------------------------------------------------------------ Elder Tangleclaw */
   bosses.tangleclaw = {
-    id: 'tangleclaw', bg: 'furbolg', bx: 300, by: 55, n: 2, file: 'elder-tangleclaw.html', name: 'Elder Tangleclaw', short: 'Tangleclaw',
+    id: 'tangleclaw', swapRoles: true, bg: 'furbolg', bx: 300, by: 55, n: 2, file: 'elder-tangleclaw.html', name: 'Elder Tangleclaw', short: 'Tangleclaw',
     e: '🐻', col: '#2a1c10',
     pos: [0.3897, 0.7633],
     kind: 'Humanoid (furbolg)', area: '',
@@ -161,7 +161,7 @@ window.BD = (function () {
 
   /* ------------------------------------------------------------ Well of Sorrow */
   bosses.well = {
-    id: 'well', bg: 'well', bx: 300, by: 22, n: 4, file: 'well-of-sorrow.html', name: 'Well of Sorrow', short: 'Well of Sorrow',
+    id: 'well', swapRoles: true, bg: 'well', bx: 300, by: 22, n: 4, file: 'well-of-sorrow.html', name: 'Well of Sorrow', short: 'Well of Sorrow',
     e: '💧', col: '#0a2236',
     pos: [0.131, 0.309],
     kind: 'Elemental (water)', area: '',
@@ -213,7 +213,7 @@ window.BD = (function () {
 
   /* ------------------------------------------------------------ Amethrax */
   bosses.amethrax = {
-    id: 'amethrax', n: 5, file: 'amethrax.html', name: 'Amethrax', short: 'Amethrax',
+    id: 'amethrax', swapRoles: true, n: 5, file: 'amethrax.html', name: 'Amethrax', short: 'Amethrax',
     e: '💎', col: '#241236',
     pos: [0.5015, 0.4968],
     kind: 'Giant (crystal)', area: '',
@@ -272,7 +272,7 @@ window.BD = (function () {
   /* ------------------------------------------------------------ Del'lynar Songwood */
   var DIMG = { img1: [125, 30], img2: [475, 30], img3: [160, 258], img4: [440, 258] };
   bosses.dellynar = {
-    id: 'dellynar', bg: 'prison', acc: '#8ab4ff', bx: 300, by: 150, n: 6, file: 'dellynar-songwood.html', name: 'Del\'lynar Songwood', short: 'Del\'lynar',
+    id: 'dellynar', swapRoles: true, bg: 'prison', acc: '#8ab4ff', bx: 300, by: 150, n: 6, file: 'dellynar-songwood.html', name: 'Del\'lynar Songwood', short: 'Del\'lynar',
     e: '🔮', col: '#14203a',
     pos: [0.5901, 0.3295],
     kind: 'Caster (arcane)', area: '',
@@ -331,7 +331,7 @@ window.BD = (function () {
   function parkA(u) { return u.park ? Math.atan2(u.py - RV2[1], u.px - RV2[0]) * 180 / Math.PI : u.a; }
   function parkR(u) { return u.park ? Math.hypot(u.px - RV2[0], u.py - RV2[1]) : u.r; }
   bosses.ravus = {
-    id: 'ravus', bg: 'prison', room: 'hall', acc: '#ff6fb5', bx: RV[0], by: RV[1], n: 7, file: 'ravus-and-darlissa.html', name: 'Ravus and Darlissa', short: 'Ravus & Darlissa',
+    id: 'ravus', swapRoles: true, bg: 'prison', room: 'hall', acc: '#ff6fb5', bx: RV[0], by: RV[1], n: 7, file: 'ravus-and-darlissa.html', name: 'Ravus and Darlissa', short: 'Ravus & Darlissa',
     e: '😈', col: '#2a1022',
     pos: [0.5981, 0.6555],
     kind: 'Demons (shadow)', area: '',
@@ -384,7 +384,7 @@ window.BD = (function () {
   function avA(u, i) { var p = SAV[i]; return p ? Math.atan2(p[1] - SY[1], p[0] - SY[0]) * 180 / Math.PI : u.a; }
   function avR(u, i) { var p = SAV[i]; return p ? Math.hypot(p[0] - SY[0], p[1] - SY[1]) : u.r; }
   bosses.sonya = {
-    id: 'sonya', bg: 'prison', acc: '#9b7bff', shy: 52, bx: SY[0], by: SY[1], n: 8, file: 'sonya-darkhallow.html', name: 'Sonya Darkhallow', short: 'Sonya',
+    id: 'sonya', swapRoles: true, bg: 'prison', acc: '#9b7bff', shy: 52, bx: SY[0], by: SY[1], n: 8, file: 'sonya-darkhallow.html', name: 'Sonya Darkhallow', short: 'Sonya',
     e: '🗡️', col: '#1c1230',
     pos: [0.6827, 0.4921],
     kind: 'Fallen Warden (shadow)', area: '',
