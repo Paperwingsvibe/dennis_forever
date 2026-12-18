@@ -592,6 +592,10 @@
     /* shared with the 3D stage test (assets/stage3d.js): it reads these positions every frame */
     window.DN_STAGE = { b: b, units: units, bs: bs, mobs: mobs, svg: svg, stage: stage, tank: function () { return units[activeT]; } };
     function fxEvt(k, u, ex) { var dd = { k: k, i: u ? units.indexOf(u) : -1 }; for (var q in ex || {}) dd[q] = ex[q]; try { document.dispatchEvent(new CustomEvent('dn:fx', { detail: dd })); } catch (er) {} }   /* tells the 3D stage when a hit or a dispel lands */
+    /* role swaps (3D only, bosses with swapRoles): a chess piece turns into its role's character while the step has that role doing something */
+    function roleOn(u, mode) { if (b.swapRoles && u) fxEvt('role', u, { on: 1, mode: mode }); }
+    function roleOff(u) { if (b.swapRoles && u) fxEvt('role', u, { on: 0 }); }
+    function rolesOn(k, mode) { units.forEach(function (u) { if (u.k === k) roleOn(u, mode); }); }
     function draw() {
       bossG.setAttribute('transform', 'translate(' + bs.x + ' ' + bs.y + ')');
       if (!BF || !BF.isConnected) BF = $('#bface');
@@ -955,7 +959,7 @@
 
       /* Khalith: Arrax is tanked in the middle and never moves; Khalith is kited (Fixate 1s cast, 20s, recast at once) */
       pierce: function () {
-        castBar('DREADFUL PIERCE', '#e5655a', 2000); sayRole('heal', 'Shield on the tank!', 300);
+        castBar('DREADFUL PIERCE', '#e5655a', 2000); sayRole('heal', 'Shield on the tank!', 300); roleOn(units[0], 'block'); rolesOn('heal', 'cast');
         later(function () {
           var t = units[0]; say(t, 'Defensive up!'); fxEvt('pierce', t);
           var l = E('line', { x1: bs.x, y1: bs.y, x2: t.x, y2: t.y, stroke: '#e5655a', 'stroke-width': 5, 'stroke-linecap': 'round' });
@@ -967,7 +971,7 @@
       blight: function () {
         castBar('RUINOUS BLIGHT', '#8fe07a', 1500);
         later(function () {
-          fxEvt('blight');
+          fxEvt('blight'); rolesOn('heal', 'cast');
           units.forEach(function (u) {
             go(E('circle', { cx: u.x, cy: u.y, r: 21, fill: 'rgba(120,210,90,.4)', stroke: '#8fe07a', 'stroke-width': 2 }), [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .2 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 3200 });
           });
@@ -1518,7 +1522,7 @@
       var k = mobs.khalith; if (!k || !k.vis) return;
       var R = 70, w = 2 * Math.PI / (o.lap || 8200), on = true, last = null, t = 0, caught = false, gallows = false, dropped = false, walkers = [], held = [];
       var u = (o.cont && kiteU) || units.filter(function (q) { return q.fixated; })[0] || tgt(), ang = Math.atan2(u.y - bs.y, u.x - bs.x), inside = false;
-      kiteU = u;
+      kiteU = u; roleOn(u, 'run');
       function hold(q) { q.hold = true; if (held.indexOf(q) < 0) held.push(q); }
       var fxg = mk('g', {}, FX), teth = mk('line', { stroke: '#f08a3c', 'stroke-width': 3, 'stroke-dasharray': '7 5', 'stroke-linecap': 'round' }, fxg);
       var tgtR = mk('circle', { r: 18, fill: 'none', stroke: '#f08a3c', 'stroke-width': 2.5 }, fxg);
@@ -1546,7 +1550,7 @@
             later(function () { var hm = homeOf(old); walkers.push({ u: old, x: hm[0], y: hm[1] }); }, 3400);
             sayRole('melee', 'Slow is back on her!', 200);
           } else { var hm = homeOf(old); walkers.push({ u: old, x: hm[0], y: hm[1] }); say(old, 'Off me, back to my spot'); }
-          u = nu; kiteU = nu; ang = Math.atan2(u.y - bs.y, u.x - bs.x); inside = false;
+          roleOff(old); u = nu; kiteU = nu; roleOn(u, 'run'); ang = Math.atan2(u.y - bs.y, u.x - bs.x); inside = false;
         }
         say(u, first ? 'Fixated! Circling Arrax' : 'Fixated! My turn to circle');
         first = false; act = true; caught = false; gallows = false; dropped = false; fixLeft = FIXCH; hold(u);
@@ -1577,7 +1581,7 @@
           var kx = u.x - k.x, ky = u.y - k.y, kd = Math.hypot(kx, ky), ks = vr * 1.7 * dt;
           if (kd > 17) { var mv = Math.min(ks, kd - 16); k.x += kx / kd * mv; k.y += ky / kd * mv; kd -= mv; }   /* check again after moving, so slower screens still see the catch */
           if (kd <= 17) {
-            caught = true; gallows = true; teth.style.opacity = 0; tl.style.opacity = 0;
+            caught = true; gallows = true; teth.style.opacity = 0; tl.style.opacity = 0; rolesOn('melee', 'attack');
             castBar('COILED GALLOWS', '#cfd8dc', 3000, k.x, k.y, 'khalith');
             later(function () { if (!on) return; cocoon(u); gallows = false; startCast('Cocooned: she recasts at once'); }, 3000);   /* cocooned: she recasts Fixate at once */
           }

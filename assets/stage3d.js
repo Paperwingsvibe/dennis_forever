@@ -12,7 +12,7 @@
   if (/[?&]stage=2d\b/i.test(location.search)) return;
   var S = window.DN_STAGE, ID = S && S.b && S.b.id;
   if (!S || ['khalith', 'chillhowl', 'tangleclaw', 'well', 'amethrax', 'dellynar', 'ravus', 'sonya'].indexOf(ID) < 0) return;
-  var sc0 = document.createElement('script'); sc0.src = 'assets/vendor/three3d.min.js?v=4'; sc0.onload = init; document.head.appendChild(sc0);
+  var sc0 = document.createElement('script'); sc0.src = 'assets/vendor/three3d.min.js?v=5'; sc0.onload = init; document.head.appendChild(sc0);
 
   function init() {
     var T = window.T3; if (!T) return;
@@ -702,37 +702,82 @@
     function pawnOf(u) { for (var i = 0; i < pawns.length; i++) if (pawns[i].u === u) return pawns[i]; return null; }
     var V1 = new T.Vector3(), V2 = new T.Vector3();
 
-    /* ---------- the main tank as a real WoW character (Khalith for now) ----------
-       A male Tauren exported from Corey's own WoW Forever install with wow.export, trimmed to the animations a tank needs.
-       He faces the boss, swings every couple of seconds, blocks some hits, flinches on Dreadful Pierce and runs when he moves. */
-    var TKS = [];   /* one Tauren per tank marker (fights with a second tank get a second one) */
-    function tkOf(p) { for (var i = 0; i < TKS.length; i++) if (TKS[i].p === p) return TKS[i]; return null; }
-    function addTauren(p) { if (!p) return; new T.GLTFLoader().load('assets/models/tauren-warrior.glb?v=2', function (gl) {
-      var m = gl.scene, hold = new T.Group(), inner = new T.Group(); inner.add(m); hold.add(inner); p.g.add(hold);
-      inner.rotation.y = -Math.PI / 2;   /* the game's models face +x; turn him to face +z like the other models */
-      var box = new T.Box3().setFromObject(m), k = 54 / Math.max(1e-3, box.max.y - box.min.y);
+    /* ---------- real WoW characters standing in for the chess pieces ----------
+       Models exported from Corey's own WoW Forever install with wow.export, trimmed to the animations each role needs (assets/models).
+       Fights without swapRoles: every tank marker is the Tauren all fight.
+       Fights with swapRoles: pieces stay pieces, and while a step has a role doing something (the engine sends dn:fx 'role') that
+       piece turns into the role's character until the next step: tank = Tauren, healer = undead priest, melee = Skyborne rogue,
+       ranged = troll hunter or orc mage (alternating each time). */
+    var SWAP = !!(S.b && S.b.swapRoles), RMS = [], GLC = {}, rangeN = 0;
+    var ROLE = {
+      tank:   { f: 'tauren-warrior.glb', h: 54, idle: 'Ready1H', run: 'Run', act: ['Attack1H', 'Attack1H_1', 'ShieldBash', 'Special1H'], block: 'ShieldBlock', off: 12 },
+      heal:   { f: 'healer-priest.glb', h: 40, idle: 'ReadySpellDirected', run: 'Run', act: ['SpellCastDirected', 'ChannelCastDirected'] },
+      melee:  { f: 'rogue-melee.glb', h: 40, idle: 'Ready1H', run: 'Run', act: ['Attack1H', 'AttackOff', 'Attack1HPierce', 'AttackOffPierce', 'Special1H'] },
+      hunter: { f: 'troll-hunter.glb', h: 48, idle: 'ReadyBow', run: 'Run', act: ['AttackBow', 'LoadBow'] },
+      mage:   { f: 'range-mage.glb', h: 44, idle: 'ReadySpellDirected', run: 'Run', act: ['SpellCastDirected', 'ChannelCastDirected', 'CastTwistUpBoth'] }
+    };
+    function loadRole(key, cb) {   /* each file is fetched and parsed once; every marker gets its own clone */
+      var c = GLC[key] = GLC[key] || { q: [], gl: null, busy: false };
+      if (c.gl) return cb(c.gl);
+      c.q.push(cb); if (c.busy) return; c.busy = true;
+      new T.GLTFLoader().load('assets/models/' + ROLE[key].f + '?v=3', function (gl) { c.gl = gl; c.q.splice(0).forEach(function (f) { f(gl); }); }, undefined, function () { c.busy = false; });
+    }
+    function rmFor(p, key) { for (var i = 0; i < RMS.length; i++) if (RMS[i].p === p && RMS[i].key === key) return RMS[i]; return null; }
+    function rmOn(p) { for (var i = 0; i < RMS.length; i++) if (RMS[i].p === p && RMS[i].hold.visible) return RMS[i]; return null; }
+    function makeRM(p, key, done) { loadRole(key, function (gl) {
+      if (rmFor(p, key)) return done && done(rmFor(p, key));
+      var R = ROLE[key], m = T.cloneSkinned(gl.scene), hold = new T.Group(), inner = new T.Group(); inner.add(m); hold.add(inner); p.g.add(hold);
+      inner.rotation.y = -Math.PI / 2;   /* the game's models face +x; turn them to face +z like the other models */
+      var box = new T.Box3().setFromObject(m), k = R.h / Math.max(1e-3, box.max.y - box.min.y);
       inner.scale.setScalar(k); inner.position.y = -box.min.y * k;
       var mats = [];
-      m.traverse(function (o) { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (mt) { mt.metalness = 0; mt.roughness = 0.75; if (mt.emissive) mats.push(mt); }); });
-      p.parts.forEach(function (o) { o.visible = false; }); p.base.forEach(function (o) { o.visible = false; }); p.sprY = 70; p.spr.position.y = 70; p.mats3 = mats;
+      m.traverse(function (o) { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false;
+        o.material = Array.isArray(o.material) ? o.material.map(function (q) { return q.clone(); }) : o.material.clone();
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (mt) { mt.metalness = 0; mt.roughness = 0.75; if (mt.emissive) mats.push(mt); }); });
       var mixer = new T.AnimationMixer(m), A = {};
       gl.animations.forEach(function (c) { A[c.name] = mixer.clipAction(c); });
-      var tk = { p: p, hold: hold, mixer: mixer, A: A, cur: null, yaw: 0, busy: 0, swing: 1.2 + Math.random(), lx: null, lz: null, dx: 0, dz: 1 };
-      TKS.push(tk);
-      /* stand him on the floor in his ready pose: lowest skinned vertex of the body (not the weapon), with the pose applied */
+      var rm = { p: p, key: key, R: R, hold: hold, mixer: mixer, A: A, mats: mats, cur: null, yaw: 0, busy: 0, swing: 1.2 + Math.random(), lx: null, lz: null, dx: 0, dz: 1, mode: '' };
+      /* stand on the floor in the ready pose: lowest skinned vertex of the body (not the weapon), then sunk a hair so the boots plant */
       function lowest() {
         var lo = 1e9, v = new T.Vector3(); m.updateMatrixWorld(true);
         m.traverse(function (o) { if (!o.isSkinnedMesh) return; o.skeleton.update(); var ps = o.geometry.attributes.position;
           for (var i = 0; i < ps.count; i++) { v.fromBufferAttribute(ps, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); if (v.y < lo) lo = v.y; } });
         return lo;
       }
-      mixer.stopAllAction(); A.Ready1H.reset().play(); mixer.update(0.3);
-      var gy = lowest(), gwy = p.g.getWorldPosition(new T.Vector3()).y;
-      inner.position.y -= (gy - gwy) + 1.2;   /* lowest foot vertex on the floor, then sunk a hair so the boots plant instead of hovering */
-      tk.cur = null; tkPlay(tk, 'Ready1H');
-      if (!document.querySelector('.s3dcred')) { var cr = document.createElement('div'); cr.className = 's3dcred'; cr.textContent = 'Tank model from World of Warcraft \u00a9 Blizzard Entertainment'; box3d.appendChild(cr); }
+      if (A[R.idle]) { A[R.idle].reset().play(); mixer.update(0.3); }
+      hold.visible = true; var gy = lowest(), gwy = p.g.getWorldPosition(new T.Vector3()).y; inner.position.y -= (gy - gwy) + 1.2;
+      hold.visible = false; rm.cur = null; RMS.push(rm);
+      if (!document.querySelector('.s3dcred')) { var cr = document.createElement('div'); cr.className = 's3dcred'; cr.textContent = 'Character models from World of Warcraft \u00a9 Blizzard Entertainment'; box3d.appendChild(cr); }
+      done && done(rm);
     }); }
-    if (T.GLTFLoader) units.forEach(function (u) { if (u.k === 'tank') addTauren(pawnOf(u)); });
+    function rmShow(rm, mode) {
+      var p = rm.p; RMS.forEach(function (o) { if (o.p === p && o !== rm) rmHide(o); });
+      if (p.sprY0 === undefined) p.sprY0 = p.sprY || 37;
+      rm.hold.visible = true; rm.mode = mode || ''; rm.cur = null; rm.busy = 0; rm.swing = 0.5 + Math.random() * 0.6;
+      p.parts.forEach(function (o) { o.visible = false; }); p.base.forEach(function (o) { o.visible = false; });
+      p.sprY = rm.R.h + 16; p.spr.position.y = p.sprY; p.mats3 = rm.mats; tkPlay(rm, rm.R.idle);
+    }
+    function rmHide(rm) {
+      var p = rm.p; if (!rm.hold.visible) return; rm.hold.visible = false; rm.mode = '';
+      p.parts.forEach(function (o) { o.visible = true; }); p.base.forEach(function (o) { o.visible = true; });
+      p.sprY = p.sprY0; p.spr.position.set(0, p.sprY0, 0); p.mats3 = null;
+    }
+    function roleKey(u) { return u.k === 'tank' ? 'tank' : u.k === 'heal' ? 'heal' : u.k === 'melee' ? 'melee' : (rangeN++ % 2 ? 'mage' : 'hunter'); }
+    function roleOnU(u, mode) {
+      var p = pawnOf(u); if (!p || !T.GLTFLoader) return; var cur = rmOn(p);
+      if (cur && cur.mode === mode) return;   /* already swapped in for this */
+      var key = cur ? cur.key : roleKey(u); p.wantKey = key;
+      makeRM(p, key, function (rm) { if (p.wantKey === key) rmShow(rm, mode); });
+    }
+    function roleOffU(u) { var p = pawnOf(u); if (!p) return; p.wantKey = null; RMS.forEach(function (o) { if (o.p === p) rmHide(o); }); }
+    function rolesClear() { RMS.forEach(rmHide); pawns.forEach(function (p) { p.wantKey = null; }); }
+    if (T.GLTFLoader) {
+      if (SWAP) {
+        document.addEventListener('dn:fx', function (ev) { var d = ev.detail || {}; if (d.k !== 'role' || d.i < 0) return; var u = units[d.i]; if (d.on) roleOnU(u, d.mode); else roleOffU(u); });
+        document.addEventListener('dn:step', rolesClear);
+        setTimeout(function () { ['tank', 'heal', 'melee', 'hunter', 'mage'].forEach(function (k) { loadRole(k, function () {}); }); }, 600);   /* warm the cache so a swap is instant */
+      } else units.forEach(function (u) { if (u.k === 'tank') { var p = pawnOf(u); makeRM(p, 'tank', function (rm) { rmShow(rm, 'always'); }); } });
+    }
     function tkPlay(tk, n, once) {
       var a = tk.A[n]; if (!a) return;
       if (!once && tk.cur === a) return;
@@ -740,24 +785,29 @@
       if (tk.cur && tk.cur !== a) tk.cur.crossFadeTo(a, 0.18, false);
       tk.cur = a; tk.busy = once ? Math.max(0.2, a.getClip().duration - 0.12) : 0;
     }
-    function tankTick(dt) { TKS.forEach(function (tk) { tankOne(tk, dt); }); }
+    function tankTick(dt) { RMS.forEach(function (rm) { if (rm.hold.visible) tankOne(rm, dt); }); }
     function tankOne(TK3, dt) {
-      var P = TK3.p, gp = P.g.position;
+      var P = TK3.p, gp = P.g.position, R = TK3.R;
       TK3.mixer.update(reduce ? 0 : dt);
       if (TK3.lx !== null) { var mx = gp.x - TK3.lx, mz = gp.z - TK3.lz, ml = Math.hypot(mx, mz); if (ml > 0.05) { TK3.dx = mx / ml; TK3.dz = mz / ml; } }
       TK3.lx = gp.x; TK3.lz = gp.z;
       var moving = P.spd > 18, bp = BOSS.g.position;
       var face = moving ? Math.atan2(TK3.dx, TK3.dz) : Math.atan2(bp.x - gp.x, bp.z - gp.z);
       TK3.yaw = angTo(TK3.yaw, face, Math.min(1, dt * 7)); TK3.hold.rotation.y = TK3.yaw;
-      /* stand about 2 yds (12 units) farther from the boss than his marker, so the big model clears the boss */
-      var bdx = gp.x - bp.x, bdz = gp.z - bp.z, bl = Math.hypot(bdx, bdz) || 1, ox = bdx / bl * 12, oz = bdz / bl * 12;
-      TK3.ox = TK3.ox === undefined ? ox : TK3.ox + (ox - TK3.ox) * Math.min(1, dt * 6); TK3.oz = TK3.oz === undefined ? oz : TK3.oz + (oz - TK3.oz) * Math.min(1, dt * 6);
-      TK3.hold.position.x = TK3.ox; TK3.hold.position.z = TK3.oz; P.spr.position.x = TK3.ox; P.spr.position.z = TK3.oz;
+      if (R.off) {   /* the big Tauren stands about 2 yds (12 units) farther from the boss than his marker, so he clears the boss */
+        var bdx = gp.x - bp.x, bdz = gp.z - bp.z, bl = Math.hypot(bdx, bdz) || 1, ox = bdx / bl * R.off, oz = bdz / bl * R.off;
+        TK3.ox = TK3.ox === undefined ? ox : TK3.ox + (ox - TK3.ox) * Math.min(1, dt * 6); TK3.oz = TK3.oz === undefined ? oz : TK3.oz + (oz - TK3.oz) * Math.min(1, dt * 6);
+        TK3.hold.position.x = TK3.ox; TK3.hold.position.z = TK3.oz; P.spr.position.x = TK3.ox; P.spr.position.z = TK3.oz;
+      }
       if (TK3.busy > 0) { TK3.busy -= dt; if (!moving) return; }
-      if (moving) { tkPlay(TK3, 'Run'); return; }
-      tkPlay(TK3, 'Ready1H');
+      if (moving) { tkPlay(TK3, R.run); return; }
+      tkPlay(TK3, R.idle);
       TK3.swing -= dt;
-      if (TK3.swing <= 0 && !reduce) { var r2 = Math.random(); tkPlay(TK3, r2 < 0.38 ? 'Attack1H' : r2 < 0.76 ? 'Attack1H_1' : r2 < 0.92 ? 'ShieldBash' : 'Special1H', true); TK3.swing = 1.5 + Math.random() * 1.1; }
+      if (TK3.swing <= 0 && !reduce) {
+        var m3 = TK3.mode, ac = R.act;
+        if (m3 === 'always' || m3 === 'attack' || m3 === 'cast') { tkPlay(TK3, ac[Math.floor(Math.random() * ac.length)], true); TK3.swing = (m3 === 'always' ? 1.5 : 0.9) + Math.random() * 1.1; }
+        else TK3.swing = 1.5;   /* block mode: stand ready, he reacts when the hit lands */
+      }
     }
 
     /* ---------- the boss and the adds ---------- */
@@ -831,7 +881,7 @@
       burst(V1.x - V2.x * 4, 22, V1.z - V2.z * 4, big ? TH.hit : 0xfff0c0, big ? 22 : 8, big ? 100 : 55, big ? 5.5 : 3.4, big ? 0.55 : 0.4);   /* on the tank's near side, so the boss doesn't hide it */
       if (big) shock(V1.x, V1.z, TH.hit, 30, 0.7);
       p.kick = big ? 7 : 2.5; p.kx = -V2.x; p.kz = -V2.z;
-      var tkh = tkOf(p); if (tkh) { if (big) tkPlay(tkh, 'CombatWound', true); else if (!tkh.busy && Math.random() < 0.35) tkPlay(tkh, 'ShieldBlock', true); }
+      var tkh = rmOn(p); if (tkh) { if (big) tkPlay(tkh, tkh.R.hurt || 'CombatWound', true); else if (tkh.R.block && !tkh.busy && Math.random() < 0.35) tkPlay(tkh, tkh.R.block, true); }
     }
 
     /* raiders: a small attack wiggle only (no projectiles): melee and ranged toward the nearest enemy, healers toward the tank */

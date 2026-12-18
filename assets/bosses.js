@@ -113,7 +113,7 @@ window.BD = (function () {
 
   /* ------------------------------------------------------------ Khalith */
   bosses.khalith = {
-    id: 'khalith', bg: 'webs', n: 3, file: 'khalith.html', name: 'Khalith the Dreadspinner', short: 'Khalith',
+    id: 'khalith', bg: 'webs', swapRoles: true, n: 3, file: 'khalith.html', name: 'Khalith the Dreadspinner', short: 'Khalith',
     e: '🕷️', col: '#140a1a',
     pos: [0.3241, 0.2241],
     kind: 'Beast (spider)', area: '',
