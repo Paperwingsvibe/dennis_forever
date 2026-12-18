@@ -8,9 +8,9 @@ window.CHANGES = {
     barrow: {
       '2026-12-17': ['Players who die inside can use the Fallen Warden at the Winterspring entrance to get back to the Hyjal entrance.'],
       '2026-12-16': ['Trash: health −15%, melee −10%.', 'Crystal Revenants are immune to crowd control, and their spells hit much smaller.', 'Blackmaw Totemics: Fire Nova −45%.'],
-      '2026-12-15': ['Trash: health −15%.'],
+      '2026-12-15': ['Trash: health −15%.', 'Deathvenom Crawler: Poison Charge now needs 8+ yards of range.'],
       '2026-12-14': ['Most raid gear is a little better (higher item level).'],
-      '2026-12-10': ['Every enemy in the raid: melee −25%.']
+      '2026-12-10': ['Every enemy in the raid: melee −25%.', 'Trash: Deepfrost Webspinner Poison Spray −12%, Deepscar Wendigo Frost Breath −10%, Deepscar Brute War Stomp −30%, Cleave −40% (now 3 targets, was 5), Execute −30%, Deepscar Hunter Rend Flesh −10%.']
     },
     hyjal: {
       '2026-12-16': ['Trash: health −15%, melee −10%.'],
