@@ -705,20 +705,20 @@
     /* ---------- the main tank as a real WoW character (Khalith for now) ----------
        A male Tauren exported from Corey's own WoW Forever install with wow.export, trimmed to the animations a tank needs.
        He faces the boss, swings every couple of seconds, blocks some hits, flinches on Dreadful Pierce and runs when he moves. */
-    var TK3 = null;
-    if (ID === 'khalith' && T.GLTFLoader) new T.GLTFLoader().load('assets/models/tauren-warrior.glb?v=2', function (gl) {
-      var p = pawnOf(S.tank()); if (!p) return;
+    var TKS = [];   /* one Tauren per tank marker (fights with a second tank get a second one) */
+    function tkOf(p) { for (var i = 0; i < TKS.length; i++) if (TKS[i].p === p) return TKS[i]; return null; }
+    function addTauren(p) { if (!p) return; new T.GLTFLoader().load('assets/models/tauren-warrior.glb?v=2', function (gl) {
       var m = gl.scene, hold = new T.Group(), inner = new T.Group(); inner.add(m); hold.add(inner); p.g.add(hold);
       inner.rotation.y = -Math.PI / 2;   /* the game's models face +x; turn him to face +z like the other models */
       var box = new T.Box3().setFromObject(m), k = 54 / Math.max(1e-3, box.max.y - box.min.y);
-      inner.scale.setScalar(k); inner.position.y = -box.min.y * k;   /* feet on the floor, no pedestal */
+      inner.scale.setScalar(k); inner.position.y = -box.min.y * k;
       var mats = [];
       m.traverse(function (o) { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (mt) { mt.metalness = 0; mt.roughness = 0.75; if (mt.emissive) mats.push(mt); }); });
       p.parts.forEach(function (o) { o.visible = false; }); p.base.forEach(function (o) { o.visible = false; }); p.sprY = 70; p.spr.position.y = 70; p.mats3 = mats;
       var mixer = new T.AnimationMixer(m), A = {};
       gl.animations.forEach(function (c) { A[c.name] = mixer.clipAction(c); });
-      TK3 = { p: p, hold: hold, mixer: mixer, A: A, cur: null, yaw: 0, busy: 0, swing: 1.2, lx: null, lz: null, dx: 0, dz: 1 };
-      tkPlay('Ready1H'); mixer.update(0.05); m.updateMatrixWorld(true);
+      var tk = { p: p, hold: hold, mixer: mixer, A: A, cur: null, yaw: 0, busy: 0, swing: 1.2 + Math.random(), lx: null, lz: null, dx: 0, dz: 1 };
+      TKS.push(tk);
       /* stand him on the floor in his ready pose: lowest skinned vertex of the body (not the weapon), with the pose applied */
       function lowest() {
         var lo = 1e9, v = new T.Vector3(); m.updateMatrixWorld(true);
@@ -726,39 +726,38 @@
           for (var i = 0; i < ps.count; i++) { v.fromBufferAttribute(ps, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); if (v.y < lo) lo = v.y; } });
         return lo;
       }
-      var feetLog = {};
-      ['Ready1H', 'Run', 'Attack1H', 'ShieldBash'].forEach(function (n) { if (!A[n]) return; mixer.stopAllAction(); A[n].reset().play(); mixer.update(0.3); feetLog[n] = lowest(); });
       mixer.stopAllAction(); A.Ready1H.reset().play(); mixer.update(0.3);
       var gy = lowest(), gwy = p.g.getWorldPosition(new T.Vector3()).y;
       inner.position.y -= (gy - gwy) + 1.2;   /* lowest foot vertex on the floor, then sunk a hair so the boots plant instead of hovering */
-      window.DN_FEET = [feetLog, gy, gwy, inner.position.y];
-      TK3.cur = null; tkPlay('Ready1H');
-      var cr = document.createElement('div'); cr.className = 's3dcred'; cr.textContent = 'Tank model from World of Warcraft \u00a9 Blizzard Entertainment'; box3d.appendChild(cr);
-    });
-    function tkPlay(n, once) {
-      var a = TK3.A[n]; if (!a) return;
-      if (!once && TK3.cur === a) return;
+      tk.cur = null; tkPlay(tk, 'Ready1H');
+      if (!document.querySelector('.s3dcred')) { var cr = document.createElement('div'); cr.className = 's3dcred'; cr.textContent = 'Tank model from World of Warcraft \u00a9 Blizzard Entertainment'; box3d.appendChild(cr); }
+    }); }
+    if (T.GLTFLoader) units.forEach(function (u) { if (u.k === 'tank') addTauren(pawnOf(u)); });
+    function tkPlay(tk, n, once) {
+      var a = tk.A[n]; if (!a) return;
+      if (!once && tk.cur === a) return;
       a.reset(); a.setLoop(once ? T.LoopOnce : T.LoopRepeat, Infinity); a.clampWhenFinished = !!once; a.setEffectiveWeight(1); a.play();
-      if (TK3.cur && TK3.cur !== a) TK3.cur.crossFadeTo(a, 0.18, false);
-      TK3.cur = a; TK3.busy = once ? Math.max(0.2, a.getClip().duration - 0.12) : 0;
+      if (tk.cur && tk.cur !== a) tk.cur.crossFadeTo(a, 0.18, false);
+      tk.cur = a; tk.busy = once ? Math.max(0.2, a.getClip().duration - 0.12) : 0;
     }
-    function tankTick(dt) {
-      if (!TK3) return; var P = TK3.p, gp = P.g.position;
+    function tankTick(dt) { TKS.forEach(function (tk) { tankOne(tk, dt); }); }
+    function tankOne(TK3, dt) {
+      var P = TK3.p, gp = P.g.position;
       TK3.mixer.update(reduce ? 0 : dt);
       if (TK3.lx !== null) { var mx = gp.x - TK3.lx, mz = gp.z - TK3.lz, ml = Math.hypot(mx, mz); if (ml > 0.05) { TK3.dx = mx / ml; TK3.dz = mz / ml; } }
       TK3.lx = gp.x; TK3.lz = gp.z;
       var moving = P.spd > 18, bp = BOSS.g.position;
       var face = moving ? Math.atan2(TK3.dx, TK3.dz) : Math.atan2(bp.x - gp.x, bp.z - gp.z);
       TK3.yaw = angTo(TK3.yaw, face, Math.min(1, dt * 7)); TK3.hold.rotation.y = TK3.yaw;
-      /* stand about 2 yds (12 units) farther from the boss than his marker, so the big model clears Khalith */
+      /* stand about 2 yds (12 units) farther from the boss than his marker, so the big model clears the boss */
       var bdx = gp.x - bp.x, bdz = gp.z - bp.z, bl = Math.hypot(bdx, bdz) || 1, ox = bdx / bl * 12, oz = bdz / bl * 12;
       TK3.ox = TK3.ox === undefined ? ox : TK3.ox + (ox - TK3.ox) * Math.min(1, dt * 6); TK3.oz = TK3.oz === undefined ? oz : TK3.oz + (oz - TK3.oz) * Math.min(1, dt * 6);
       TK3.hold.position.x = TK3.ox; TK3.hold.position.z = TK3.oz; P.spr.position.x = TK3.ox; P.spr.position.z = TK3.oz;
       if (TK3.busy > 0) { TK3.busy -= dt; if (!moving) return; }
-      if (moving) { tkPlay('Run'); return; }
-      tkPlay('Ready1H');
+      if (moving) { tkPlay(TK3, 'Run'); return; }
+      tkPlay(TK3, 'Ready1H');
       TK3.swing -= dt;
-      if (TK3.swing <= 0 && !reduce) { var r2 = Math.random(); tkPlay(r2 < 0.38 ? 'Attack1H' : r2 < 0.76 ? 'Attack1H_1' : r2 < 0.92 ? 'ShieldBash' : 'Special1H', true); TK3.swing = 1.5 + Math.random() * 1.1; }
+      if (TK3.swing <= 0 && !reduce) { var r2 = Math.random(); tkPlay(TK3, r2 < 0.38 ? 'Attack1H' : r2 < 0.76 ? 'Attack1H_1' : r2 < 0.92 ? 'ShieldBash' : 'Special1H', true); TK3.swing = 1.5 + Math.random() * 1.1; }
     }
 
     /* ---------- the boss and the adds ---------- */
@@ -832,7 +831,7 @@
       burst(V1.x - V2.x * 4, 22, V1.z - V2.z * 4, big ? TH.hit : 0xfff0c0, big ? 22 : 8, big ? 100 : 55, big ? 5.5 : 3.4, big ? 0.55 : 0.4);   /* on the tank's near side, so the boss doesn't hide it */
       if (big) shock(V1.x, V1.z, TH.hit, 30, 0.7);
       p.kick = big ? 7 : 2.5; p.kx = -V2.x; p.kz = -V2.z;
-      if (TK3 && TK3.p === p) { if (big) tkPlay('CombatWound', true); else if (!TK3.busy && Math.random() < 0.35) tkPlay('ShieldBlock', true); }
+      var tkh = tkOf(p); if (tkh) { if (big) tkPlay(tkh, 'CombatWound', true); else if (!tkh.busy && Math.random() < 0.35) tkPlay(tkh, 'ShieldBlock', true); }
     }
 
     /* raiders: a small attack wiggle only (no projectiles): melee and ranged toward the nearest enemy, healers toward the tank */
