@@ -711,6 +711,7 @@
     var SWAP = !!(S.b && S.b.swapRoles), RMS = [], GLC = {}, rangeN = 0, rolesDone = false;
     var ROLE = {
       tank:   { f: 'tauren-warrior.glb', h: 54, idle: 'Ready1H', run: 'Run', act: ['Attack1H', 'Attack1H_1', 'ShieldBash', 'Special1H'], block: 'ShieldBlock', off: 12 },
+      bear:   { f: 'tank-bear-druid.glb', h: 34, idle: 'ReadyUnarmed', run: 'Run', act: ['AttackUnarmed', 'DruidBearSwipe', 'DruidBearBite', 'DruidBearMaul', 'DruidBearBash'], block: 'Dodge', off: 8 },   /* the second tank */
       heal:   { f: 'healer-priest.glb', h: 40, idle: 'ReadySpellOmni', run: 'Run', act: ['SpellCastOmni', 'ChannelCastOmni', 'CastTwistUpBoth'] },   /* support cast: both hands raised */
       melee:  { f: 'rogue-melee.glb', h: 40, idle: 'Ready1H', run: 'Run', act: ['Attack1H', 'AttackOff', 'Attack1HPierce', 'AttackOffPierce', 'SpecialDual'] },
       hunter: { f: 'troll-hunter.glb', h: 48, idle: 'ReadyBow', run: 'Run', act: ['AttackBow', 'AttackBow', 'LoadBow'] },
@@ -763,7 +764,7 @@
       p.parts.forEach(function (o) { o.visible = true; }); p.base.forEach(function (o) { o.visible = true; });
       p.sprY = p.sprY0; p.spr.position.set(0, p.sprY0, 0); p.mats3 = null;
     }
-    function roleKey(u) { return u.k === 'tank' ? 'tank' : u.k === 'heal' ? 'heal' : u.k === 'melee' ? 'melee' : (rangeN++ % 2 ? 'mage' : 'hunter'); }
+    function roleKey(u) { return u.k === 'tank' ? (units.filter(function (q) { return q.k === 'tank'; }).indexOf(u) > 0 ? 'bear' : 'tank') : u.k === 'heal' ? 'heal' : u.k === 'melee' ? 'melee' : (rangeN++ % 2 ? 'mage' : 'hunter'); }
     function roleOnU(u, mode) {
       var p = pawnOf(u); if (!p || !T.GLTFLoader || rolesDone) return; var cur = rmOn(p);
       if (cur && (cur.mode === mode || cur.mode === 'block' || (cur.mode === 'run' && mode !== 'block'))) return;   /* already swapped in for this */
@@ -777,7 +778,7 @@
         document.addEventListener('dn:fx', function (ev) { var d = ev.detail || {}; if (d.k === 'bighit' && d.i >= 0 && units[d.i] && units[d.i].k === 'tank') return roleOnU(units[d.i], 'attack');
           if (d.k !== 'role' || d.i < 0) return; var u = units[d.i]; if (d.on) roleOnU(u, d.mode); else roleOffU(u); });
         document.addEventListener('dn:step', function () { rolesDone = false; rolesClear(); }); document.addEventListener('dn:end', function () { rolesDone = true; rolesClear(); });
-        setTimeout(function () { ['tank', 'heal', 'melee', 'hunter', 'mage'].forEach(function (k) { loadRole(k, function () {}); }); }, 600);   /* warm the cache so a swap is instant */
+        setTimeout(function () { ['tank', 'bear', 'heal', 'melee', 'hunter', 'mage'].forEach(function (k) { loadRole(k, function () {}); }); }, 600);   /* warm the cache so a swap is instant */
       } else units.forEach(function (u) { if (u.k === 'tank') { var p = pawnOf(u); makeRM(p, 'tank', function (rm) { rmShow(rm, 'always'); }); } });
     }
     function tkPlay(tk, n, once) {

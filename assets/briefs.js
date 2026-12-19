@@ -12,8 +12,8 @@ window.BRIEF = {
   tangleclaw: [
     'Tank: north wall, facing away. Melee behind, ranged use the room, 5 yards apart.',
     'Totems only take single-target damage. Order: Fire, Wind, Water, Earth.',
-    'Bubble on someone: break it first. Killing the Water Totem won\'t free them.',
-    'Earth Rumblers: tank holds them. They vanish with the totem.',
+    'One ranged owns bubbles: healers first. Killing the Water Totem won\'t free them.',
+    'Earth Rumblers: tank holds them. They\'re weak, so no area damage. They vanish with the totem.',
     'Tank cooldown while the Wind Totem is up.',
     'About 30%: all four totems at once. Every cooldown, same order.'
   ],
@@ -23,7 +23,7 @@ window.BRIEF = {
     'Fixated: loop Arrax through the melee. Never lead her into the ranged.',
     'When Fixate ends, don\'t stand next to her: she picks someone new at once.',
     'Cocooned player: everyone breaks them out. Walk around the webs.',
-    'Cure Ruinous Blight fast. Kill both spiders together.'
+    'Healers: tank right after Pierce, then cure Blight. Kill both spiders together.'
   ],
   well: [
     'Five-minute enrage. This is a damage race.',
@@ -35,7 +35,7 @@ window.BRIEF = {
   ],
   amethrax: [
     'Start at spot 1. Walk him counter-clockwise one spot a minute.',
-    'Tank\'s back to the wall. Raid behind him, nobody in front.',
+    'Tank\'s back to the wall. Raid behind him, nobody in front. Other tank waits inside, out of the cone.',
     'Crystal Breaker: other tank taunts after every punch. Defensive for the third.',
     'Geode Pulse twice a minute: raid cooldowns. Stay off the small geodes.',
     'New crystal: move him to the next spot. Never stand near a crystal.',
@@ -61,7 +61,7 @@ window.BRIEF = {
     'Tank her in the middle, away from walls.',
     'Shadow Strike: other tank taunts.',
     'Shadows: ranged bait the ambushes at the wall.',
-    'Mark of the Raven on you: behind a pillar.',
+    'Mark of the Raven on you: behind a pillar, but don\'t clump. Traps root everyone near them.',
     'At 20%: kill the Avatar. Melee and Sappers on it.',
     'Avatar dead: burn her.'
   ],

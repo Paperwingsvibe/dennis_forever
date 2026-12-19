@@ -25,7 +25,7 @@ window.BD = (function () {
       tank: ['Pull him to the north wall. After each jump, drag him clockwise to clean floor.', 'Swap at 8 to 10 Bitter Cold stacks.', 'Defensives and a Frost potion for the end of each turn.', 'You get pulled in too: run out.'],
       healer: ['Heal the tank after every Rime Slam.', 'Keep everyone high: spikes finish off the low.', 'Group heals during Blizzard.', 'Be 20+ yards out when the squall ends.'],
       melee: ['Behind him, 5+ yards from each other.', 'Spike or boulder on you? Step away from the group.', 'Squall: run out, come back after the slam.'],
-      ranged: ['5+ yards apart, always.', 'Boulder on you? Step off when the cast ends.', 'Squall: walk out, 20+ yards by the end.', 'Stay out of the snow.']
+      ranged: ['5+ yards apart, always. ', 'Boulder on you? Step off when the cast ends.', 'Squall: walk out, 20+ yards by the end.', 'Stay out of the snow.']
     },
     cheat: [['Always', '5+ yards apart'], ['Spike or boulder', 'Move away from the group'], ['Squall starts', 'Run away from him'], ['Squall ends', 'Be 20+ yards out'], ['After the slam', 'Drag him to clean floor'], ['8 to 10 stacks', 'Swap tanks']],
     abilities: [
@@ -75,9 +75,9 @@ window.BD = (function () {
       'At about 30% all four come back at once and any still standing heal to full: use every cooldown.',
       'Where: the Blackmaw furbolg halls.'
     ],
-    todo: ['Spread 5+ yards so Chain Lightning cannot jump.', 'Single-target the totems: Fire, Wind, Water, Earth.', 'Break bubbles first, starting with healers.'],
+    todo: ['Spread 5+ yards so Chain Lightning cannot jump.', 'Single-target the totems: Fire, Wind, Water, Earth.', 'One ranged owns the bubbles: healers first.'],
     roles: {
-      tank: ['Pull him to the north wall, in front of the doorway, facing away from the raid. That leaves the whole room for the ranged.', 'Defensive while the Wind Totem lives: every hit speeds him up.', 'Pick up the Rumblers from the Earth Totem.', 'Save cooldowns for the four-totem burst at 30%.'],
+      tank: ['Pull him to the north wall, in front of the doorway, facing away from the raid. That leaves the whole room for the ranged.', 'Defensive while the Wind Totem lives: every hit speeds him up.', 'Pick up the Rumblers. Keep them off the healers.', 'Save cooldowns for the four-totem burst at 30%.'],
       healer: ['Top up after every Flame Nova. It grows 20% each pulse.', 'In a Crushing Waters bubble? The raid breaks you out first.', 'Save cooldowns for the four-totem burst.'],
       melee: ['Stand behind him, 5 yards from each other.', 'Totems only take single-target damage. Switch as they land.', 'Break bubbles fast: killing the Water Totem does not free them.'],
       ranged: ['Spread 5+ yards: Chain Lightning jumps to anyone within 5.', 'Single-target each totem in order. DoTs and AoE do nothing.', 'Break bubbles fast.']
@@ -129,7 +129,7 @@ window.BD = (function () {
     todo: ['Keep Khalith slowed all fight (Crippling Poison, Frost Shock, Earthbind).', 'Fixated? Loop Arrax through the melee.', 'Cocooned player? Break them out at once.', 'Kill both together or the other enrages.'],
     roles: {
       tank: ['Hold Arrax in the middle. Never move it.', 'Defensive for Dreadful Pierce, every 15 to 17 seconds.', 'Nobody tanks Khalith.'],
-      healer: ['Cure Ruinous Blight fast: a poison for 15 seconds, about 8 times a kill.', 'Pre-shield the tank before Dreadful Pierce.', 'Fixated? Loop Arrax like everyone else.'],
+      healer: ['Heal the tank right after Pierce: Blight can land on top. Then cure Blight, lowest health first.', 'Pre-shield the tank before Dreadful Pierce.', 'Fixated? Loop Arrax like everyone else.'],
       melee: ['Stand on Arrax\'s sides and back. Khalith passes through you: cleave both.', 'Rogues and warriors: keep the slow on Khalith.', 'Step out of the runner\'s way, then back in.'],
       ranged: ['Spread outside the loop. Frostbolt and Concussive Shot keep Khalith slowed.', 'Fixated? Walk a circle around Arrax through the melee, never into the ranged.', 'Cocoon? Switch to it at once.']
     },
@@ -177,7 +177,7 @@ window.BD = (function () {
     ],
     todo: ['Melee always in range. Everyone else spread.', 'Power on you? Step 8 yards from others and pump.', 'Kill Tears apart. One player per pool.', 'Below 30%, stop clearing and burn before 5:00.'],
     roles: {
-      tank: ['Hold him in front. Hydraulic Press every 19 seconds.', 'Taunt every Corrupted Tear off the healers.', 'Kill Tears in separate spots so the pools don\'t overlap.'],
+      tank: ['Hold him in front. Hydraulic Press every 19 seconds.', 'Taunt every Corrupted Tear off the healers. Frost resistance helps with Press.', 'Kill Tears in separate spots so the pools don\'t overlap.'],
       healer: ['Power Overwhelming is the top killer. Watch the carriers.', 'Top everyone up before every Merciless Flood.', 'Call the pool clears. One player per pool.'],
       melee: ['Stay in melee range all fight, or Violent Swell hits the raid.', 'Got Power Overwhelming? Space out from the other melee.', 'Hit the Tears where the tank puts them.'],
       ranged: ['Spread 5+ yards, and 8+ from anyone with Power Overwhelming.', 'Power on you? Step out and use your most expensive spells.', 'Clear in a pool only when the healers call it.']
@@ -228,8 +228,8 @@ window.BD = (function () {
     ],
     todo: ['Tank him at the room edge, back to the wall.', 'Swap tanks after every Crystal Breaker.', 'Stay behind him. Only the active tank stands in front.', 'Walk away from every Unstable Amethyst crystal.', 'Kill him before the crystals fill the room.'],
     roles: {
-      tank: ['Stand with your back to a wall so the knockback cannot throw you.', 'Trade after each Crystal Breaker. The other tank taunts.', 'Save defensives for punches with Jagged Wounds stacked.'],
-      healer: ['Geode Pulse is about half of all damage taken. Plan cooldowns for it.', 'Keep the active tank up through each punch.', 'Arcane resistance helps.'],
+      tank: ['Stand with your back to a wall so the knockback cannot throw you.', 'Trade after each Crystal Breaker. The other tank waits out of the cone and taunts.', 'Save defensives for punches with Jagged Wounds stacked.'],
+      healer: ['Geode Pulse is about half of all damage taken. Plan cooldowns for it.', 'Keep the active tank full. Shield just before each punch.', 'Arcane resistance helps.'],
       melee: ['Stay behind him, never in front.', 'Walk away from crystals at once.', 'Ignore Crystal Revenants near 15%: they are reported immune.'],
       ranged: ['Stay behind him and walk away from every crystal.', 'Move along the wall with the boss.', 'Ignore Crystal Revenants near 15%.']
     },
@@ -350,7 +350,7 @@ window.BD = (function () {
       tank: ['One boss each, 30+ yards apart, starting at the back.', 'Ravish hits for about 6,300 every 13 seconds. Defensives up.', 'Walk them forward together when the back fills with pools.'],
       healer: ['Tanks take Ravish every 13 seconds. Keep them topped.', 'Passion Nova hits everyone within 30 yards of a boss.', 'A third healer can park in a far corner for Primal Attraction.'],
       melee: ['Never stand in front of a boss.', 'Out With a Bang on you: run out of the raid before it goes off.', 'Stun or slow a charmed player if they reach you.'],
-      ranged: ['Stand 30+ yards from both bosses if you can.', 'Root, fear or slow charmed players. No DoTs on them.', 'Parked player: stay the farthest from your boss. Move when the raid moves.']
+      ranged: ['Stand 30+ yards from both bosses if you can.', 'Root, fear or slow charmed players before they get within 15 yards (a frost trap or Blessing of Freedom helps when two paths cross). No DoTs on them.', 'Parked player: stay the farthest from your boss. Move when the raid moves.']
     },
     cheat: [['Always', 'Bosses 30+ yards apart'], ['Ravish', 'Only tanks in front'], ['Out With a Bang', 'Run out, pool at the back'], ['Primal Attraction', 'Parked player gets it'], ['Charmed', 'Root, stun, slow, fear'], ['Back full', 'Walk them forward']],
     abilities: [
@@ -403,7 +403,7 @@ window.BD = (function () {
       tank: ['Keep her in the middle: Forceful Kick knocks you back.', 'Trade after each Shadow Strike. Wait for the debuff to drop.', 'Second tank: pick up the Avatar at 20%, right beside her.'],
       healer: ['Shadows: damage on everyone, then three ambushes. Cooldowns for it.', 'Shadow Strike leaves a bleed and -95% armor on the tank.', 'Fan of Knives: a hit, then 15 seconds of ticks.'],
       melee: ['Stay behind her.', 'At 20%: everyone on the Avatar. Sappers and cooldowns.', 'Never hit the Spirits of Vengeance.'],
-      ranged: ['Shadows: stand at the wall so ambush pools land there.', 'Mark of the Raven on you: hide behind a pillar.', 'At 20%: all damage on the Avatar. She takes 99% less until it dies.']
+      ranged: ['Shadows: stand at the wall so ambush pools land there.', 'Mark of the Raven on you: hide behind a pillar, but spread: a Trap of Night roots everyone near it.', 'At 20%: all damage on the Avatar. She takes 99% less until it dies.']
     },
     cheat: [['Always', 'Middle, raid behind'], ['Shadow Strike', 'Other tank taunts'], ['Shadows', 'Bait ambushes at the wall'], ['Mark of the Raven', 'Behind a pillar'], ['20%: Avatar', 'Melee and Sappers on it'], ['Avatar dead', 'Burn her']],
     abilities: [
@@ -411,7 +411,7 @@ window.BD = (function () {
       { name: 'Fan of Knives', tag: 'About every 75s', fx: 'fan', i: 'ability_rogue_fanofknives', e: '🔪', d: 'She blinks, then Fan of Knives from 0:20: about 2,100 nearby, then about 1,050 every 3 seconds for 15 seconds.' },
       { name: 'Enveloping Shadows', tag: 'Every 60-80s', fx: 'shadows', i: 'ability_rogue_envelopingshadows', e: '🌑', d: '3s cast at 0:40. Deepening Shadows: about 140 a second on everyone. Then three Shadow Barrage ambushes 5-10 seconds apart: about 2,950, a knockback and a Shadow Pool (about 470 a second).' },
       { name: 'Mark of the Raven', tag: 'Every 25-35s', fx: 'raven', i: 'ability_hunter_markedfordeath', e: '🐦', d: 'From 1:15. Two Guardian Effigies beam the marked player for 15 seconds. Break line of sight.' },
-      { name: 'Trap of Night', tag: 'Root, 6s', fx: 'trap', i: 'ability_ensnare', e: '🪤', d: 'Roots a player for 6 seconds.' },
+      { name: 'Trap of Night', tag: 'Root, 6s', fx: 'trap', i: 'ability_ensnare', e: '🪤', d: 'Roots the target and everyone near them for 6 seconds. Traps can hide in pillars and walls, so don\'t clump there (one hidden trap rooted a whole group).' },
       { name: 'Avatar of Vengeance', tag: 'At 20%', fx: 'avatar', i: 'spell_shadow_shadowform', e: '👹', d: 'She is stunned 5 seconds and takes 99% less damage while it lives. About 229,000 health and it can be stunned. Shadow Spheres hit the closest player for about 750 each, from 2 every 5 seconds up to 19. Spirits of Vengeance can\'t be hurt: ignore them.' },
       { name: 'Assimilate', tag: 'Avatar dies', fx: 'assimilate', i: 'spell_shadow_lifedrain02', e: '🩸', d: 'The Avatar dies, her damage reduction ends and the spheres stop. The first kill took the last 20% in 41 seconds.' }
     ],
