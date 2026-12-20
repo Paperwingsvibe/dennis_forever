@@ -1,9 +1,9 @@
 /* Recent changes: Blizzard's WoW: Forever raid hotfixes since the raids opened on Dec 9, 2026, boss by boss, newest first.
-   From the official hotfix notes (Dec 10, 11, 14, 15 and 16). "−20%" means 20% less than before that hotfix.
+   From the official hotfix notes (Dec 10, 11, 14, 15, 16, 17 and 18). "−20%" means 20% less than before that hotfix.
    raid: lines that hit every fight in that raid (shown in each boss's list). boss: lines for that fight only. */
 window.CHANGES = {
   src: 'https://worldofwarcraft.blizzard.com/en-us/news/24315281',
-  latest: '2026-12-17',
+  latest: '2026-12-18',
   raid: {
     barrow: {
       '2026-12-17': ['Players who die inside can use the Fallen Warden at the Winterspring entrance to get back to the Hyjal entrance.'],
@@ -55,6 +55,7 @@ window.CHANGES = {
       ['2026-12-16', ['Ravus and Darlissa: health −40%, melee −40%.', 'Ravish −35%.', 'Passion Nova −20%.', 'Out With a Bang −30%.', 'Charmed players get 25% less bonus health.']]
     ],
     sonya: [
+      ['2026-12-18', ['Fixed Sonya getting stuck in combat in the Seat of the Raven.', 'Cache of the Wardens can be looted again (bug fixed).']],
       ['2026-12-17', ['Kills now give Conqueror of the Deeps credit (bug fixed).']],
       ['2026-12-16', ['Sonya: health −20%, melee −15%.', 'Deepening Shadows −50%.', 'Fan of Knives: recast 5 seconds later, first hit −20%, bleed −25%, smaller radius.', 'Avatar of Vengeance: health −20%, melee −25%.', 'Blizzard: Umbrinoth, the hidden boss, will not be nerfed. He is meant to be an optional challenge.']]
     ],

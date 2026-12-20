@@ -105,7 +105,7 @@ window.HJ = {
     ['Lunar / Umbral Fire','1.5s cast on the tank, 20s DoT, then about 2.4k to all within 10 yds. Tank walks out. Swap.','🔥']]},
   minderel: { n:9, wing:'S', name:'Elder Minderel', short:'Minderel', e:'🧙', pos:[0.38,0.88],
    gist:'Heal the bear. Beat the adds. Then burn him.',
-   tips:["Healers heal the bear (Ala'ro) all fight. Minderel takes 99% less damage until it is full.",'Huntresses spawn left and right of Minderel. Tank each apart.','Lunar Beam: melee and tanks run out. Lunar Rage: all run from the huntress.','Tanks near the Sentinels pick them up. Ranged kill the mob on the ice.','Druid of the Claw is untankable. Hunter kites it through the huntresses. Stun it.','Cyclone goes where he faces. Swap tanks on Faerie Fire. Remove Enfeeble in 10s.'],
+   tips:["Healers heal the bear (Ala'ro), who starts the fight. Minderel takes 99% less damage until it is full.",'Huntresses spawn left and right of Minderel. Tank each apart.','Lunar Beam: melee and tanks run out. Lunar Rage: all run from the huntress.','Tanks near the Sentinels pick them up. Ranged kill the mob on the ice.','Druid of the Claw is untankable. Hunter kites it through the huntresses. Stun it.','Cyclone goes where he faces. Swap tanks on Faerie Fire. Remove Enfeeble in 10s.'],
    abilities:[
     ['Crystallize','Frozen 10s, takes +25% Fire. Burn.','🧊'],
     ['Moonfire','About 1.6k Arcane, then 776 every 3s for 12s. Heal it.','🌙'],
@@ -127,7 +127,7 @@ window.HJ = {
     ['Biting Chill','Removed on Dec 16: he no longer casts it.','❄️']]},
   council: { n:11, wing:'R', name:'Council of Thorns', short:'Council', e:'🌲', pos:[0.2,0.4],
    gist:'Four druids, one shared health pool. Keep them apart.',
-   tips:['4 tanks. Druids more than 20 yds apart so they do not share buffs.','Interrupt Tranquility. Switch off Barkskin.','Run out of Hurricanes. Cleave Treants.','Melee druid\'s tank saves cooldowns for Berserk.','Enfeeble: remove it within 10s. Cure Bloom on sight.'],
+   tips:['4 tanks. Druids more than 20 yds apart so they do not share buffs.','Interrupt Tranquility. Switch off Barkskin.','Run out of Hurricanes. Cleave Treants.','Melee druid\'s tank saves cooldowns for Berserk. Hunters: Tranquilizing Shot removes it.','Sendariel\'s tank stands away from the raid: healing near him is 15% lower.','Enfeeble: remove it within 10s. Cure Bloom on sight.'],
    abilities:[
     ['Lunar Guidance','+15% damage to druids within 20 yds of each other.','🌙'],
     ['Savage Guidance','-5% damage taken within 20 yds. Keep them apart.','🐻'],
