@@ -11,7 +11,8 @@
 (function () {
   if (/[?&]stage=2d\b/i.test(location.search)) return;
   var S = window.DN_STAGE, ID = S && S.b && S.b.id;
-  if (!S || ['khalith', 'chillhowl', 'tangleclaw', 'well', 'amethrax', 'dellynar', 'ravus', 'sonya'].indexOf(ID) < 0) return;
+  var HYJ = ['bandalar', 'gloomlurker', 'gharalis', 'kathris', 'decay', 'battalion', 'sylvestris', 'anara', 'minderel', 'stillwind', 'council', 'nythus', 'wildking'];
+  if (!S || ['khalith', 'chillhowl', 'tangleclaw', 'well', 'amethrax', 'dellynar', 'ravus', 'sonya'].concat(HYJ).indexOf(ID) < 0) return;
   var sc0 = document.createElement('script'); sc0.src = 'assets/vendor/three3d.min.js?v=5'; sc0.onload = init; document.head.appendChild(sc0);
 
   function init() {
@@ -32,6 +33,49 @@
       ravus: { clear: 0x0e0610, hemi: [0xffd4ec, 0x1e0e1a, 1.1], key: 0xffe4f2, rim: 0xff6fb5, ring: 0xff6fb5, hit: 0xff5a8a },
       sonya: { clear: 0x07050e, hemi: [0xddd2ff, 0x1a1428, 1.3], key: 0xe4dcff, rim: 0x9b7bff, ring: 0x9b7bff, hit: 0xb48cff }
     }[ID];
+    /* Hyjal Summit rooms: each boss gets its own themed room, built from the same pieces as the Barrow rooms */
+    var HYT = {
+      bandalar: { clear: 0x07110a, hemi: [0xdff5c8, 0x12200e, 1.15], key: 0xfff0c0, rim: 0xa8e060, ring: 0x9be05a, hit: 0xffd060, fog: 0x07110a, lt: [[0xb8d89a, 0x1c2a10, 0.95], [0xffeeb8, 0.85], [0x7fd060, 0.6]],
+        pal: [34, 40, 22, 120, 128, 70], spot: 'rgba(70,120,40,', ox: 250, oz: 205, wall: ['#4a5a30', '#33441f', '#1c2a12'], wh: [54, 34], out: 2.4,
+        props: [['tree', 22, 0x5a4026, 0x4f8f34], ['stone', 8, 0x77806a]], cring: [150, 0xc9d88a], motes: 0xd8ff90, fires: ['warm', 4] },
+      gloomlurker: { clear: 0x050c0b, hemi: [0xb8d8cc, 0x0c1816, 1.0], key: 0xcfe8dc, rim: 0x5fb89c, ring: 0x6fc9a8, hit: 0x9fe8c8, fog: 0x07120f, lt: [[0x8fb8a8, 0x0c1a16, 0.8], [0xcfe8dc, 0.6], [0x4fb89a, 0.55]],
+        pal: [18, 30, 26, 70, 98, 80], spot: 'rgba(40,90,70,', ox: 255, oz: 205, wall: ['#2b4038', '#1d2e28', '#101b17'], wh: [48, 30], out: 2.4,
+        props: [['tree', 16, 0x2f2a1e, 0x3a5a3a], ['mush', 10, 0x6fc9a8], ['stone', 6, 0x4a5a52]], pools: 7, motes: 0x9fffd0, fires: ['teal', 3] },
+      gharalis: { clear: 0x03060f, hemi: [0xa8c4ff, 0x0a1230, 0.95], key: 0xc8dcff, rim: 0x4f8fff, ring: 0x5fa8ff, hit: 0x8fc8ff, fog: 0x040818, lt: [[0x7894d8, 0x080e28, 0.85], [0xbcd0ff, 0.7], [0x3f78ff, 0.65]],
+        pal: [14, 22, 46, 64, 92, 150], spot: 'rgba(60,110,200,', ox: 235, oz: 205, wall: ['#1d2c58', '#131d3d', '#0a1126'], wh: [60, 40], out: 2.0,
+        props: [['pearl', 7, 0xcfe4ff], ['pillar', 8, 0x41507a], ['crystal', 8, 0x5fa8ff]], cring: [120, 0x6fa8ff], motes: 0x8fc8ff, fires: ['teal', 3] },
+      kathris: { clear: 0x08050e, hemi: [0xd4c4ec, 0x160e22, 0.95], key: 0xe6dcff, rim: 0x9a78d8, ring: 0xa985e8, hit: 0xc8a8ff, fog: 0x0a0612, lt: [[0x9c8cb8, 0x140c20, 0.8], [0xdccdff, 0.65], [0x8a6adf, 0.6]],
+        pal: [26, 22, 34, 96, 86, 120], spot: 'rgba(110,80,170,', ox: 245, oz: 205, wall: ['#3a3050', '#271f38', '#150f20'], wh: [58, 40], out: 2.1,
+        props: [['tomb', 16, 0x6a6482], ['pillar', 6, 0x544e6c], ['lantern', 4, 0xb890ff]], motes: 0xc8a8ff, fires: ['teal', 4] },
+      decay: { clear: 0x0b0c04, hemi: [0xe0e0a8, 0x1c1c08, 1.0], key: 0xf0e8b0, rim: 0xb8c840, ring: 0xaac43c, hit: 0xd4e060, fog: 0x0c0d05, lt: [[0xb8b878, 0x1c1c0a, 0.85], [0xf0e8b0, 0.7], [0x9fb830, 0.6]],
+        pal: [32, 30, 14, 118, 112, 50], spot: 'rgba(110,120,30,', ox: 250, oz: 205, wall: ['#4a4a22', '#33331a', '#1c1c0e'], wh: [56, 36], out: 2.3,
+        props: [['mush', 18, 0xb8d040], ['tree', 10, 0x4a3a22, 0x6a7a2a], ['stone', 6, 0x6a684a]], motes: 0xd8f060, fires: ['warm', 2] },
+      battalion: { clear: 0x0e0904, hemi: [0xffe0b0, 0x241808, 1.05], key: 0xffe8c0, rim: 0xe8a840, ring: 0xf0b848, hit: 0xffd070, fog: 0x100a05, lt: [[0xc8a878, 0x241808, 0.9], [0xffe4b8, 0.8], [0xe09a30, 0.6]],
+        pal: [44, 34, 20, 150, 120, 72], spot: 'rgba(160,120,50,', ox: 250, oz: 205, wall: ['#5e4a2a', '#41321c', '#251c10'], wh: [52, 34], out: 2.2,
+        props: [['pillar', 12, 0x8a7550], ['shard', 8, 0xf0b848], ['stone', 6, 0x7a6a4a]], cring: [140, 0xf0b848], motes: 0xffd890, fires: ['warm', 5] },
+      sylvestris: { clear: 0x050c10, hemi: [0xc8e4f0, 0x0e1c26, 1.1], key: 0xe0f0ff, rim: 0x78c8e8, ring: 0x88d4f0, hit: 0xb8ecff, fog: 0x060e14, lt: [[0x94b8cc, 0x0c1822, 0.9], [0xd8ecff, 0.8], [0x5fb4e0, 0.6]],
+        pal: [22, 34, 30, 92, 124, 104], spot: 'rgba(60,130,110,', ox: 250, oz: 205, wall: ['#2e4a4a', '#203434', '#101e20'], wh: [58, 38], out: 2.3,
+        props: [['tree', 22, 0x34302a, 0x2f6a58], ['stone', 6, 0x6a7a80], ['lantern', 3, 0x88d4f0]], motes: 0xc8f0ff, fires: ['teal', 3] },
+      anara: { clear: 0x060c14, hemi: [0xe0f0ff, 0x142030, 1.2], key: 0xf0f8ff, rim: 0x9fd8f0, ring: 0xa8e0f8, hit: 0xd0f4ff, fog: 0x08101a, lt: [[0xbcd4ec, 0x101c2c, 1.0], [0xf0f8ff, 0.9], [0x78c4f0, 0.6]],
+        pal: [52, 68, 84, 196, 222, 240], spot: 'rgba(150,200,240,', ox: 245, oz: 205, wall: ['#56708a', '#3a5068', '#223244'], wh: [60, 40], out: 2.2,
+        props: [['tree', 14, 0x6a7280, 0xdcecf8], ['crystal', 10, 0x9fd8f0], ['stone', 6, 0x8aa0b8]], cring: [130, 0xcfeaff], motes: 0xeaf8ff, fires: ['teal', 3] },
+      minderel: { clear: 0x0c0804, hemi: [0xf0d4b0, 0x201408, 1.0], key: 0xffe0b8, rim: 0xe89850, ring: 0xe8a458, hit: 0xffc078, fog: 0x0e0905, lt: [[0xc8a47c, 0x20140a, 0.85], [0xffe0b8, 0.75], [0xe08a3c, 0.6]],
+        pal: [38, 26, 16, 128, 96, 62], spot: 'rgba(130,90,50,', ox: 250, oz: 205, wall: ['#5a4228', '#3e2c1a', '#241a10'], wh: [56, 36], out: 2.4,
+        props: [['stone', 16, 0x7a6850], ['tree', 6, 0x4a3420, 0x5a6a2a], ['lantern', 4, 0xffa858]], motes: 0xffd8a0, fires: ['warm', 4] },
+      stillwind: { clear: 0x0a0a12, hemi: [0xffd8c0, 0x1c1620, 1.1], key: 0xffe0c8, rim: 0xf08c5a, ring: 0xf09860, hit: 0xffc090, fog: 0x14101a, lt: [[0xd0a890, 0x1c1620, 0.9], [0xffe0c8, 0.9], [0xf07c48, 0.65]],
+        pal: [44, 34, 36, 144, 116, 108], spot: 'rgba(150,100,80,', ox: 215, oz: 190, wall: ['#5e4640', '#42302c', '#261a1c'], wh: [70, 48], out: 2.0,
+        props: [['stone', 16, 0x80645c], ['pillar', 5, 0x6a5048]], motes: 0xffc8a0, fires: ['warm', 3] },
+      council: { clear: 0x0a0610, hemi: [0xe8d0f0, 0x1a1020, 1.0], key: 0xffe0f4, rim: 0xe068b8, ring: 0xe878c4, hit: 0xffa0e0, fog: 0x0c0712, lt: [[0xb89cc4, 0x180e20, 0.85], [0xf0d8f8, 0.7], [0xd458a8, 0.6]],
+        pal: [28, 24, 22, 100, 84, 78], spot: 'rgba(90,120,50,', ox: 240, oz: 205, wall: ['#42304a', '#2c2034', '#18101e'], wh: [58, 38], out: 2.2,
+        props: [['thorn', 14, 0xd458a8], ['tree', 8, 0x2c2a20, 0x4a5a2a], ['stone', 4, 0x6a5a6a]], cring: [140, 0xe878c4], motes: 0xff9ad8, fires: ['warm', 4] },
+      nythus: { clear: 0x04080f, hemi: [0xb8f0e0, 0x0c1a2a, 1.1], key: 0xd8fff4, rim: 0x58e0c8, ring: 0x68ecd0, hit: 0xa0fff0, fog: 0x050a14, lt: [[0x88d0c4, 0x0c182a, 0.95], [0xd0fff0, 0.75], [0x48d8c0, 0.7]],
+        pal: [16, 30, 44, 78, 128, 140], spot: 'rgba(90,220,200,', ox: 240, oz: 205, wall: ['#1e4a58', '#143240', '#0a1c28'], wh: [60, 40], out: 2.0,
+        props: [['shard', 14, 0x68ecd0], ['crystal', 10, 0x88f0e0], ['tree', 6, 0x2a3a48, 0x58d8c0]], cring: [130, 0x68ecd0], motes: 0xb8fff0, fires: ['teal', 3] },
+      wildking: { clear: 0x0a0a04, hemi: [0xfff0c0, 0x1e1a08, 1.15], key: 0xfff4d0, rim: 0xf0c84a, ring: 0xf4d058, hit: 0xffe080, fog: 0x0e0d05, lt: [[0xd8c890, 0x1e1a0a, 0.95], [0xfff0c8, 0.85], [0xe8b838, 0.65]],
+        pal: [32, 34, 16, 126, 122, 64], spot: 'rgba(120,130,40,', ox: 255, oz: 210, wall: ['#585a2a', '#3e4020', '#222412'], wh: [58, 38], out: 2.4,
+        props: [['antler', 12, 0xd8cfae], ['tree', 14, 0x4a3a22, 0x5a8a30], ['stone', 6, 0x7a7a5a]], cring: [150, 0xf4d058], motes: 0xffe890, fires: ['warm', 4] }
+    };
+    if (!TH) TH = HYT[ID];
     function css3(c) { return '#' + ('00000' + c.toString(16)).slice(-6); }
 
     /* ---------- layers: the room (WebGL) under the flat floor effects (CSS 3D) under the 3D models (WebGL) under the upright labels ---------- */
@@ -50,7 +94,7 @@
     /* the arena svg is drawn at twice its size and scaled back down so it stays sharp up close */
     var floor = new T.CSS3DObject(svg); floor.rotation.x = -Math.PI / 2; floor.scale.set(0.5, 0.5, 0.5); cssSc.add(floor);
     function W(x, y) { return [x - 300, y - 150]; }   /* svg point -> floor point (svg y runs toward the camera) */
-    var MPz = S.b.map, MV = function (q) { return [300 + (q[0] - MPz.ox) * MPz.k, 150 + (q[1] - MPz.oy) * MPz.k]; };
+    var MPz = S.b.map || { ox: 300, oy: 150, k: 1 }, MV = function (q) { return [300 + (q[0] - MPz.ox) * MPz.k, 150 + (q[1] - MPz.oy) * MPz.k]; };
     var SPH = new T.SphereGeometry(1, 22, 16), GOLD = 0xc9a227;
     var ICO = new T.IcosahedronGeometry(1, 1), DOD = new T.DodecahedronGeometry(1, 0), OCT = new T.OctahedronGeometry(1, 0);
     var env = r0 ? buildEnv() : null;
@@ -816,9 +860,10 @@
 
     /* ---------- the boss and the adds ---------- */
     var BOSS = ID === 'khalith' ? spider(24, 0x55426a, 0xb06bff, 0xff3b30) : ID === 'chillhowl' ? yeti() : ID === 'tangleclaw' ? furbolg() : ID === 'well' ? waterLord()
-      : ID === 'dellynar' ? caster(false) : ID === 'ravus' ? incubus() : ID === 'sonya' ? warden(false) : golem();
+      : ID === 'dellynar' ? caster(false) : ID === 'ravus' ? incubus() : ID === 'sonya' ? warden(false)
+      : { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID] ? { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID]() : golem();
     halo(BOSS, TH.ring, ID === 'khalith' ? 62 : ID === 'well' ? 58 : 52);
-    BOSS.top = { khalith: 46, chillhowl: 70, tangleclaw: 72, well: 80, amethrax: 76, dellynar: 70, ravus: 82, sonya: 68 }[ID];   /* top of the head, for cast bars */
+    BOSS.top = { khalith: 46, chillhowl: 70, tangleclaw: 72, well: 80, amethrax: 76, dellynar: 70, ravus: 82, sonya: 68 }[ID] || ({ bandalar: 76, gloomlurker: 80, gharalis: 80, minderel: 72, wildking: 72, nythus: 82 }[ID] || 70);   /* top of the head, for cast bars */
     var MOB = {};
     /* prison-wing adds: images of Del'lynar, Darlissa, the effigies, the Avatar and its spirits (foe: the player each one fights) */
     var MAKE = { img1: function () { return caster(true); }, darlissa: succubus, avatar: avatarM, eff1: effigy, eff2: effigy, sp1: spirit, sp2: spirit };
@@ -1641,6 +1686,87 @@
             [-135, -45].forEach(function (deg) { var t9 = deg * Math.PI / 180, bn = new T.Mesh(new T.PlaneGeometry(34, 68), new T.MeshStandardMaterial({ map: bnT, roughness: 0.85, side: T.DoubleSide })); bn.position.set(Math.cos(t9) * 236, 70, Math.sin(t9) * 236); bn.rotation.y = Math.atan2(-Math.cos(t9), -Math.sin(t9)); E.add(bn); });
           }
         }
+      }
+      else if (HYT[ID]) {
+        /* a Hyjal room, built from the theme table: lumpy floor, a lumpy wall band, props round the edge, floor glows, drifting motes */
+        var HT = HYT[ID];
+        lights(HT.lt[0], HT.lt[1], HT.lt[2], HT.fog);
+        var HF = cells(function (t0, big) { var tint = 0.8 + 0.4 * big; return [(HT.pal[0] + (HT.pal[3] - HT.pal[0]) * t0) * tint, (HT.pal[1] + (HT.pal[4] - HT.pal[1]) * t0) * tint, (HT.pal[2] + (HT.pal[5] - HT.pal[2]) * t0) * tint]; });
+        for (var hp = 0; hp < 900; hp++) { var hpx = rnd() * N, hpy = rnd() * N, hr = 1 + rnd() * 3; HF.x.fillStyle = HT.spot + (0.12 + rnd() * 0.2) + ')'; HF.x.beginPath(); HF.x.arc(hpx, hpy, hr, 0, 6.283); HF.x.fill(); }
+        grain(HF.x, 9000, 'rgba(0,0,0,.12)', 'rgba(255,255,230,.06)');
+        if (HT.cring) {   /* a ring carved in the floor round the boss */
+          var hcx = U(0), hcy = U(0), hrr = HT.cring[0] / FS * N, hc = '#' + ('00000' + HT.cring[1].toString(16)).slice(-6);
+          HF.x.strokeStyle = hc; HF.x.globalAlpha = 0.35; HF.x.lineWidth = 5; HF.x.beginPath(); HF.x.arc(hcx, hcy, hrr, 0, 6.283); HF.x.stroke();
+          HF.x.lineWidth = 1.5; HF.x.beginPath(); HF.x.arc(hcx, hcy, hrr * 0.86, 0, 6.283); HF.x.stroke(); HF.x.globalAlpha = 1;
+        }
+        if (HT.pools) for (var hq = 0; hq < HT.pools; hq++) {   /* dark standing water with a sheen */
+          var qx = U((rnd() - 0.5) * 380), qy = U((rnd() - 0.5) * 300), qr = 30 + rnd() * 46, qg = HF.x.createRadialGradient(qx, qy, 2, qx, qy, qr);
+          qg.addColorStop(0, 'rgba(8,22,20,.85)'); qg.addColorStop(0.7, 'rgba(14,40,36,.6)'); qg.addColorStop(1, 'rgba(14,40,36,0)'); HF.x.fillStyle = qg; HF.x.beginPath(); HF.x.ellipse(qx, qy, qr * 1.3, qr, 0, 0, 6.283); HF.x.fill();
+        }
+        floorMesh(HF.c, HF.b, { bump: 2.4 });
+        var hw = wallTex(), xh = hw.x, WWh = hw.w, WHh = hw.h, hgr = xh.createLinearGradient(0, 0, 0, WHh);
+        hgr.addColorStop(0, HT.wall[0]); hgr.addColorStop(0.5, HT.wall[1]); hgr.addColorStop(1, HT.wall[2]); xh.fillStyle = hgr; xh.fillRect(0, 0, WWh, WHh);
+        for (var hl = 0; hl < 220; hl++) { var hlx = rnd() * WWh, hly = rnd() * WHh, hlr = 10 + rnd() * 30; wrap(WWh, function (o) { var lg2 = xh.createRadialGradient(hlx + o, hly, 1, hlx + o, hly, hlr); lg2.addColorStop(0, 'rgba(255,255,235,.10)'); lg2.addColorStop(1, 'rgba(0,0,0,0)'); xh.fillStyle = lg2; xh.beginPath(); xh.arc(hlx + o, hly, hlr, 0, 6.283); xh.fill(); }); }
+        for (var hs = 0; hs < 500; hs++) { var hsx = rnd() * WWh, hsy = rnd() * WHh, hsl = 8 + rnd() * 50; wrap(WWh, function (o) { xh.strokeStyle = 'rgba(0,0,0,' + (0.1 + rnd() * 0.2) + ')'; xh.lineWidth = 1 + rnd() * 2; xh.beginPath(); xh.moveTo(hsx + o, hsy); xh.lineTo(hsx + o + (rnd() - 0.5) * 8, hsy + hsl); xh.stroke(); }); }
+        var HB = band({ pt: function (th) { return [HT.ox * Math.cos(th), HT.oz * Math.sin(th)]; }, prm: function (th) { return { Wd: 50 + 24 * fbm(th * 1.5 + 3, 2.2), Hm: HT.wh[0] + HT.wh[1] * fbm(th * 1.9 + 5, 3.1) }; }, near: 0.55, out: HT.out,
+          mat: new T.MeshStandardMaterial({ map: ctex(hw.c, true, true), roughness: 0.88, metalness: 0, side: T.DoubleSide }) });
+        var hglow = glowT(((HT.rim >> 16) & 255) + ',' + ((HT.rim >> 8) & 255) + ',' + (HT.rim & 255));
+        function hjSpot(i, n, side) { var th = (i + 0.5) / n * Math.PI * 2 + (rnd() - 0.5) * 0.18, sn = Math.sin(th); return { th: th, near: sn > 0.35 ? 0.45 : 1, f: side == null ? 0.08 + rnd() * 0.5 : side }; }
+        HT.props.forEach(function (pr) {
+          var kind = pr[0], n = pr[1], c1 = pr[2], c2 = pr[3], m1 = new T.MeshStandardMaterial({ color: c1, roughness: 0.85, flatShading: true }), m2 = c2 != null ? new T.MeshStandardMaterial({ color: c2, roughness: 0.8, flatShading: true }) : m1;
+          var em = new T.MeshStandardMaterial({ color: c1, emissive: c1, emissiveIntensity: 0.85, roughness: 0.25, flatShading: true });
+          for (var i = 0; i < n; i++) {
+            var sp = hjSpot(i, n), p = HB.at(sp.th, sp.f), g = new T.Group(), s = (0.75 + rnd() * 0.7) * sp.near; g.position.copy(p); g.rotation.y = rnd() * 6.283; g.scale.setScalar(s); E.add(g);
+            if (kind === 'tree') {
+              var tr = new T.Mesh(new T.CylinderGeometry(4, 7, 70, 8), m1); tr.position.y = 35; g.add(tr);
+              for (var lv = 0; lv < 3; lv++) { var lf = new T.Mesh(new T.ConeGeometry(34 - lv * 8, 44, 8), m2); lf.position.y = 70 + lv * 28; g.add(lf); }
+            } else if (kind === 'stone') {
+              for (var rk = 0; rk < 4; rk++) { var rm = new T.Mesh(DOD, m1), rr = 7 + rnd() * 14; rm.scale.set(rr, rr * 0.8, rr); rm.position.set((rnd() - 0.5) * 36, rr * 0.5, (rnd() - 0.5) * 36); rm.rotation.set(rnd(), rnd(), rnd()); g.add(rm); }
+            } else if (kind === 'pillar') {
+              var ph = (i % 3 === 0) ? 36 + rnd() * 24 : 92 + rnd() * 30, pb = new T.Mesh(new T.CylinderGeometry(15, 17, 8, 8), m1); pb.position.y = 4; g.add(pb);
+              var ps = new T.Mesh(new T.CylinderGeometry(10, 11, ph, 10), m1); ps.position.y = 8 + ph / 2; g.add(ps);
+              if (ph > 80) { var pc = new T.Mesh(new T.CylinderGeometry(15, 11, 8, 8), m1); pc.position.y = 8 + ph + 4; g.add(pc); }
+            } else if (kind === 'crystal') {
+              for (var cc = 0; cc < 4; cc++) { var co = new T.Mesh(OCT, em), ch = 10 + rnd() * 22; co.scale.set(ch * 0.28, ch, ch * 0.28); co.position.set((rnd() - 0.5) * 16, ch * 0.5, (rnd() - 0.5) * 16); co.rotation.z = (rnd() - 0.5) * 0.5; g.add(co); }
+              var cg = new T.Sprite(new T.SpriteMaterial({ map: hglow, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.5 })); cg.scale.set(60, 60, 1); cg.position.y = 12; g.add(cg);
+            } else if (kind === 'mush') {
+              var mh = 20 + rnd() * 34, st = new T.Mesh(new T.CylinderGeometry(4, 6, mh, 8), new T.MeshStandardMaterial({ color: 0xd8d0b0, roughness: 0.9 })); st.position.y = mh / 2; g.add(st);
+              var cap = new T.Mesh(new T.SphereGeometry(1, 14, 8, 0, 6.283, 0, 1.57), em), cr2 = 14 + rnd() * 18; cap.scale.set(cr2, cr2 * 0.6, cr2); cap.position.y = mh; g.add(cap);
+              var mg = new T.Sprite(new T.SpriteMaterial({ map: hglow, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.4 })); mg.scale.set(cr2 * 4, cr2 * 4, 1); mg.position.y = mh + 4; g.add(mg);
+            } else if (kind === 'tomb') {
+              var tb = new T.Mesh(new T.BoxGeometry(14, 30 + rnd() * 16, 6), m1); tb.position.y = tb.geometry.parameters.height / 2; tb.rotation.z = (rnd() - 0.5) * 0.2; g.add(tb);
+              var tt = new T.Mesh(new T.CylinderGeometry(7, 7, 6, 12, 1, false, 0, 3.14), m1); tt.rotation.x = Math.PI / 2; tt.position.y = tb.geometry.parameters.height; g.add(tt);
+            } else if (kind === 'pearl') {
+              var pd = new T.Mesh(new T.CylinderGeometry(10, 14, 22, 10), m2 === m1 ? new T.MeshStandardMaterial({ color: 0x32406a, roughness: 0.8, flatShading: true }) : m2); pd.position.y = 11; g.add(pd);
+              var pm = new T.Mesh(SPH, new T.MeshStandardMaterial({ color: c1, emissive: c1, emissiveIntensity: 0.6, roughness: 0.15, metalness: 0.2 })); pm.scale.setScalar(10); pm.position.y = 32; g.add(pm);
+              var pg = new T.Sprite(new T.SpriteMaterial({ map: hglow, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.7 })); pg.scale.set(80, 80, 1); pg.position.y = 32; g.add(pg);
+            } else if (kind === 'thorn') {
+              for (var th2 = 0; th2 < 7; th2++) { var sk = new T.Mesh(new T.ConeGeometry(4 + rnd() * 3, 40 + rnd() * 50, 6), th2 % 3 === 0 ? em : new T.MeshStandardMaterial({ color: 0x2c2a20, roughness: 0.9, flatShading: true })); sk.position.set((rnd() - 0.5) * 26, 25, (rnd() - 0.5) * 26); sk.rotation.set((rnd() - 0.5) * 0.7, 0, (rnd() - 0.5) * 0.7); sk.scale.y = 1; g.add(sk); }
+            } else if (kind === 'antler') {
+              var ab = new T.Mesh(new T.CylinderGeometry(3, 5, 80, 6), m1); ab.position.y = 40; g.add(ab);
+              [-1, 1].forEach(function (sd) { for (var br = 0; br < 3; br++) { var bm = new T.Mesh(new T.CylinderGeometry(1.4, 2.6, 36 - br * 6, 5), m1); bm.position.set(sd * 8, 48 + br * 12, 0); bm.rotation.z = -sd * 0.9; g.add(bm); } });
+            } else if (kind === 'shard') {
+              var sh = new T.Mesh(OCT, em), shs = 8 + rnd() * 12; sh.scale.set(shs * 0.6, shs, shs * 0.6); sh.position.y = 40 + rnd() * 50; g.add(sh); var ph0 = rnd() * 6, sy0 = sh.position.y;
+              TK.push((function (o, ph, y0) { return function (dt, tt) { if (!reduce) { o.rotation.y += dt * 0.6; o.position.y = y0 + Math.sin(tt * 0.9 + ph) * 5; } }; })(sh, ph0, sy0));
+            } else if (kind === 'lantern') {
+              var lp = new T.Mesh(new T.CylinderGeometry(2.2, 3.4, 40, 8), iron); lp.position.y = 20; g.add(lp);
+              fire(g, 40, HT.fires[0], 0.8, new T.Vector3(p.x, p.y + 52, p.z), 14000, 420);
+            }
+          }
+        });
+        /* braziers on the wall */
+        for (var hf = 0; hf < HT.fires[1]; hf++) {
+          var hfth = (hf + 0.5) / HT.fires[1] * Math.PI * 1.5 + Math.PI * 1.1, hp2 = HB.at(hfth, 0.55), hg = new T.Group(); hg.position.copy(hp2);
+          var hpo = new T.Mesh(new T.CylinderGeometry(2.2, 3.4, 16, 10), iron); hpo.position.y = 8; hg.add(hpo);
+          var hbo = new T.Mesh(new T.CylinderGeometry(8, 4, 6, 16), iron); hbo.position.y = 18; hg.add(hbo);
+          E.add(hg); fire(hg, 21, HT.fires[0], 1, new T.Vector3(hp2.x, hp2.y + 34, hp2.z), 22000);
+        }
+        /* a soft glow on the floor under the boss, in the room's accent colour */
+        var hbg = pool(E, 0, 0.7, 0, 320, hglow, 0.5);
+        /* drifting motes: small glowing sprites */
+        var hm = 46, hmS = [];
+        for (var hi = 0; hi < hm; hi++) { var ms = new T.Sprite(new T.SpriteMaterial({ map: dotT, color: HT.motes, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.5 })); ms.scale.setScalar(3 + rnd() * 3); ms.position.set((rnd() - 0.5) * 520, 4 + rnd() * 120, (rnd() - 0.5) * 420); ms.userData.v = 0.4 + rnd() * 1.2; E.add(ms); hmS.push(ms); }
+        TK.push(function (dt, tt) { if (reduce) return; for (var q = 0; q < hm; q++) { var m = hmS[q]; m.position.y += dt * m.userData.v * 3; if (m.position.y > 130) m.position.y = 4; m.position.x += Math.sin(tt * 0.5 + q) * dt * 3; } });
       }
       else {   /* Amethrax */
         lights([0xb0a0d8, 0x1a1224, 0.85], [0xf0e4ff, 0.75], [0xa060ff, 0.7], 0x09060e);

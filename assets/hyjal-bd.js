@@ -293,7 +293,7 @@
       return { name: a[0], tag: '', fx: 'a' + i, i: ICN[a[0]] || '', sp: SPL[a[0]], e: a[2], d: a[1] };
     });
     D.bosses[id] = {
-      id: id, n: h.n, file: 'hyjal-' + id + '.html', name: h.name, short: h.short, e: h.e, col: wingCol[h.wing], pos: h.pos,
+      id: id, swapRoles: true, n: h.n, file: 'hyjal-' + id + '.html', name: h.name, short: h.short, e: h.e, col: wingCol[h.wing], pos: h.pos,
       kind: '', area: '', meta: id === 'council' ? '4 tanks, 4 healers, 12 damage' : '2 tanks, 4 healers, 14 damage', time: H.wings[h.wing],
       gist: h.gist, overview: [h.gist, 'Wing: ' + H.wings[h.wing] + '.', 'Arena is a generic ring, not the real room. Tips from early guides.'], todo: h.tips,
       cheat: h.abilities.map(function (a) { return [a[0], a[1]]; }),
