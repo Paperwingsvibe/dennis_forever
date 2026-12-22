@@ -449,7 +449,7 @@
         '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="-20 -90 640 480" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
         '<div class="prog" id="prog"><span></span><i><b></b></i><em></em></div><p id="stepText"></p>' + chgChip() +
         '<div class="stctl"><button type="button" class="stb" id="abBtn" aria-pressed="true" title="Show or hide steps (A)">Steps</button><button type="button" class="stb" id="bf2Btn" title="Pull brief (B)">Brief</button>' +
-        '<button type="button" class="stb fsb" id="fsBtn" aria-label="Full screen" title="Full screen (F)"></button></div>' + cover + '</div>' +
+        '<button type="button" class="stb fsb" id="fsBtn" aria-label="Full screen" title="Full screen (F)"></button></div>' + cover + '<div class="cover endc" id="endc" hidden><h2>Walkthrough complete</h2><div class="endb"><button type="button" class="cvgo" id="endRe">\u21BB Replay</button><button type="button" class="cvgo alt" id="endSum">View summary</button></div></div></div>' +
         '<div class="ctl"><ul class="steps cbar" id="stepBtns"></ul></div></main>' +
         '<aside class="side-r nr" aria-label="Walkthrough">' + sec('ov', 'Overview', ov, !AUTO) + sec('steps', 'Steps', '<div id="abils">' + rows + '</div>', AUTO) + (lt ? sec('loot', 'Loot', lt, false) : '') + NP.vids + BADGE + '</aside></div>';
     }
@@ -2012,7 +2012,7 @@
         t.addEventListener('click', function () { NAV(q[3]); }); l.appendChild(t); btns.appendChild(l);
       });
       /* hide the cover and open the Steps list as soon as the walkthrough runs */
-      btns.addEventListener('click', function (e) { if (pb.getAttribute('aria-pressed') === 'true') { var cv = $('#cover'); if (cv) cv.hidden = true; openSec('steps'); } });
+      btns.addEventListener('click', function (e) { if (pb.getAttribute('aria-pressed') === 'true') { var cv = $('#cover'); if (cv) cv.hidden = true; var ec0 = $('#endc'); if (ec0) ec0.hidden = true; openSec('steps'); } });
       $$('.acch').forEach(function (h) { h.addEventListener('click', function () { var sc = h.parentNode; if (sc.classList.contains('open')) { sc.classList.remove('open'); h.setAttribute('aria-expanded', 'false'); } else openSec(sc.id.slice(4)); }); });
       $$('.sr').forEach(function (r) { $('.srh', r).addEventListener('click', function () {
         if (r.classList.contains('xr')) { r.classList.toggle('x'); return; }
@@ -2021,16 +2021,15 @@
       var cvEl = $('#cover');
       $('#cvGo').addEventListener('click', function () { cvEl.hidden = true; openSec('steps'); if (COVER_START) { COVER_START(); COVER_START = null; } });
       $('#cvSum').addEventListener('click', function () { cvEl.hidden = true; openBrief(); });
+      $('#endSum').addEventListener('click', function () { openBrief(); });
+      $('#endRe').addEventListener('click', function () { $('#endc').hidden = true; openSec('steps'); REPLAY(); });
     }
-    var frozen = false, endShown = false;
-    /* first time the whole cycle finishes: open the pull brief and hold the arena still behind it */
+    var frozen = false;
+    /* cycle finished: hold the arena and offer Replay or the pull brief */
+    var REPLAY = function () {};
     function onEnd() {
-      if (!NEW || endShown) return; endShown = true;
-      setTimeout(function () {
-        openBrief(); setFrozen(true);
-        var mo = new MutationObserver(function () { if (!$('.brief')) { mo.disconnect(); setFrozen(false); } });
-        mo.observe(document.body, { childList: true });
-      }, 150);
+      if (!NEW) return;
+      setTimeout(function () { var ec = $('#endc'); if (ec) { ec.hidden = false; setFrozen(true); } }, 150);
     }
     function setFrozen(f) { frozen = f; if (window.__dnT) window.__dnT.freeze(f); }
     function openSec(id) { $$('.acc').forEach(function (a) { var on = a.id === 'sec-' + id; a.classList.toggle('open', on); $('.acch', a).setAttribute('aria-expanded', on ? 'true' : 'false'); }); }
@@ -2055,6 +2054,7 @@
       var pgEl = $('#prog'), tr = document.createElement('div'); tr.className = 'tlbar';
       tr.innerHTML = '<i></i>' + MK.map(function (m) { return '<u style="left:' + (m.at / TL.dur * 100) + '%"></u>'; }).join('');
       btns.parentNode.insertBefore(tr, btns);
+      REPLAY = function () { play(); };
       NAV = function (d) { var i = Math.max(0, Math.min(MK.length - 1, curMk + d)); seek(MK[i].at); play(); };
       var bar = tr.querySelector('i');
       tr.addEventListener('click', function (e) { var r = tr.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * TL.dur); play(); });
@@ -2129,6 +2129,7 @@
       bt.addEventListener('click', function () { if (NEW) playCycle(k); else { stopCycle(); show(k); } });
       li.appendChild(bt); btns.appendChild(li);
     });
+    REPLAY = function () { playCycle(0); };
     NAV = function (d) { var i = Math.max(0, Math.min(steps.length - 1, cur + d)); if (NEW) playCycle(i); else { stopCycle(); show(i); } };
     pb.addEventListener('click', function () {
       if (NEW && loop && !frozen) { setFrozen(true); pb.textContent = T_RES; pb.setAttribute('aria-pressed', 'false'); }

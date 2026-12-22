@@ -458,3 +458,7 @@ body.stfull .nr #sec-steps .acch i{display:none}
 
 .nl .tlbar+.cbar li:not(.play){display:none}
 .nl .bstrip{position:relative}
+
+.cover.endc{background:rgba(0,0,0,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
+.endb{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.cvgo.alt{background:#1c2e3c;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.6)}
