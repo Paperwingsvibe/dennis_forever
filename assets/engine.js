@@ -153,7 +153,7 @@
       '<div class="app map">' +
       '<aside class="toc" aria-label="Bosses"><nav>' + badges + '</nav><div class="panes" id="pane">' + ovHTML + '</div></aside>' +
       '<main>' + tabs('home') +
-      '<div class="top"><div class="tl"></div><h1>The Barrow Deeps</h1><div class="tr"><span>Level 60</span><span>8 bosses</span></div></div>' +
+      '<div class="top"><div class="tl"></div><h1>The Barrow Deeps</h1><div class="tr"><span>Level 60</span><span>8 bosses + a secret one</span></div></div>' +
       '<div class="mapstage" id="mapstage" role="group" aria-label="Barrow Deeps map">' + pins + '</div>' +
       '<p class="mapnote">Click a boss to open its fight.</p>' +
       '<textarea id="edit" hidden readonly></textarea></main>' +
@@ -1420,6 +1420,75 @@
         noteAt(300, -14, 'Pools fill the back', '#e0ccff', 3000);
         later(function () { noteAt(300, 128, 'Walk both bosses forward together', GOLD, 3000); }, 900);
         later(function () { units.filter(function (u) { return u.park; }).forEach(function (u) { pulseRing(u.x, u.y, 6, 26, '#ff6fb5', 'none', 800); noteAt(u.x, u.y - 30, 'Still farthest', '#ffc2e0', 2400); }); }, 2600);
+      },
+
+      /* ---------- Umbrinoth (Pit Lord, fire) ---------- */
+      umsetup: function () {
+        units.forEach(function (u, i) { later(function () { pulseRing(u.x, u.y, 4, 22, '#ff6a28', 'rgba(255,106,40,.3)', 800); }, i * 80); });
+        later(function () { noteAt(300, -24, 'Fire Resistance + Greater Fire Protection', '#ffd0b0', 3000); }, 300);
+        later(function () { noteAt(300, 236, 'Mage or druid: curses. Priest or paladin: magic', '#ffd0b0', 3000); }, 1800);
+      },
+      umslash: function () {
+        var t = units[0], fr = units.filter(function (u) { return u.k !== 'tank' && Math.hypot(u.x - bs.x, u.y - bs.y) < 90; });
+        castBar('INFERNAL SLASH', '#ff6a28', 1400); fxEvt('chan', null, { who: 'boss', dur: 1.4 });
+        later(function () {
+          go(E('path', { d: 'M ' + bs.x + ' ' + bs.y + ' L ' + (bs.x - 150) + ' ' + (bs.y + 190) + ' L ' + (bs.x + 150) + ' ' + (bs.y + 190) + ' Z', fill: 'rgba(255,106,40,.22)', stroke: '#ff6a28', 'stroke-width': 3 }), [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 1500 });
+          fr.forEach(function (u) { pulseRing(u.x, u.y, 4, 24, '#ff6a28', 'rgba(255,106,40,.4)', 700); fxEvt('bighit', u); });
+          noteAt(300, 20, '8,435 Fire, split by ' + Math.max(fr.length, 5) + '+ players', '#ffd0b0', 2600);
+        }, 1400);
+        later(function () { noteAt(300, 236, 'Hit: next Slash +50% for 20s', '#ff9a6a', 2600); }, 2800);
+      },
+      umrain: function () {
+        castBar('RAIN OF CHAOS', '#ff8a2a', 1000);
+        var sp = units.filter(function (u) { return u.k !== 'tank'; }).slice(0, 5);
+        sp.forEach(function (u, i) { later(function () {
+          var c = go(E('circle', { cx: u.x, cy: u.y, r: 34, fill: 'rgba(255,90,20,.28)', stroke: '#ff6a28', 'stroke-width': 2, 'stroke-dasharray': '4 4' }), [{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: 3600 });
+          say(u, 'Moving out'); u.hx = u.tx; u.hy = u.ty; u.tx = u.x + (u.x < 300 ? -46 : 46); u.ty = u.y + 20; tween();
+        }, 700 + i * 120); });
+        later(function () { noteAt(300, 20, '422 Fire every 0.5s for 6s: walk out', '#ffd0b0', 2800); goHome(sp); }, 2600);
+      },
+      ummarks: function () {
+        var c = units.filter(function (u) { return u.k !== 'tank' && u.k !== 'heal'; }), a = c[0], b = c[c.length - 1];
+        castBar('MARKS OF THE LEGION', '#c86bff', 1200);
+        later(function () {
+          var ct = onUnit(a, 'text', { y: -18, 'text-anchor': 'middle', 'font-size': 14, fill: '#e0b0ff', stroke: '#000', 'stroke-width': 3, 'paint-order': 'stroke' }); ct.textContent = '\u2620';
+          var cf = onUnit(b, 'text', { y: -18, 'text-anchor': 'middle', 'font-size': 14, fill: '#ffb070', stroke: '#000', 'stroke-width': 3, 'paint-order': 'stroke' }); cf.textContent = '\uD83D\uDD25';
+          a.hx = a.tx; a.hy = a.ty; b.hx = b.tx; b.hy = b.ty;
+          say(a, 'Doom! 5 yards out'); say(b, 'Chaos! To the corner');
+          a.tx = a.x < 300 ? 40 : 560; a.ty = 250; b.tx = b.x < 300 ? 560 : 40; b.ty = 270; tween();
+          later(function () { fxEvt('aura', a, { col: '#c86bff', dur: 3 }); noteAt(a.tx, a.ty - 30, 'Curse removal now', '#e0b0ff', 2600); }, 1400);
+          later(function () { noteAt(b.tx, b.ty - 30, 'Dispel it', '#ffb070', 2600); }, 2200);
+          later(function () { offUnit(ct); offUnit(cf); pulseRing(a.x, a.y, 4, 26, '#6bd08a', 'rgba(107,208,138,.3)', 800); }, 4200);
+          later(function () {
+            var p = [b.tx, b.ty]; pulseRing(p[0], p[1], 6, 50, '#ff6a28', 'rgba(255,106,40,.35)', 900);
+            keepEl(mk('circle', { cx: p[0], cy: p[1], r: 30, fill: 'rgba(255,80,20,.35)', stroke: '#ff6a28', 'stroke-width': 2, 'stroke-dasharray': '4 4' }, PERS), 'pool');
+            noteAt(p[0], p[1] - 40, 'Infernal spawns here (Hellfire 10 yd)', '#ffb070', 2800);
+          }, 7000);
+          later(function () { goHome([a, b]); }, 9800);
+        }, 1200);
+      },
+      umimps: function () {
+        castBar('NETHER TEAR', '#c86bff', 1200);
+        later(function () { pulseRing(300, 20, 6, 60, '#c86bff', 'rgba(200,107,255,.3)', 1200); noteAt(300, -24, 'Portal: about 12 Fel Imps', '#e0b0ff', 2800); }, 1200);
+        later(function () { noteAt(300, 236, 'AoE them next to the boss', '#ffd0b0', 2800); }, 3800);
+        later(function () { [[200, 30], [300, 10], [400, 30]].forEach(function (p) { pulseRing(p[0], p[1], 6, 50, '#ff6a28', 'rgba(255,106,40,.3)', 700); }); noteAt(300, 70, 'Each imp blasts 10 yards when it dies', '#ff9a6a', 2800); }, 6200);
+      },
+      umguard: function () {
+        var k = units.filter(function (u) { return u.k === 'range'; })[0];
+        castBar('ENRAGED FELGUARD', '#b84dff', 1000);
+        later(function () { say(k, 'Kiting it'); k.hx = k.tx; k.hy = k.ty; k.tx = 520; k.ty = 230; tween(); noteAt(300, 20, 'Nobody tanks it. One ranged kites', '#e0b0ff', 3000); }, 1000);
+        later(function () { noteAt(300, 236, 'Others stun and kill it. It heals itself', '#e0b0ff', 3000); }, 4200);
+        later(function () { goHome([k]); }, 8200);
+      },
+      umhunt: function () {
+        castBar('FEL INFUSION', '#4dd0a0', 1000);
+        later(function () { go(E('line', { x1: bs.x, y1: bs.y, x2: 300, y2: 40, stroke: '#4dd0a0', 'stroke-width': 3, 'stroke-dasharray': '5 5' }), [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 6000 }); noteAt(300, 20, 'Four Felhunters linked to him', '#c9f2d2', 3000); }, 900);
+        later(function () { noteAt(300, 236, 'Pull them together and AoE', '#c9f2d2', 3000); }, 4200);
+      },
+      umcave: function () {
+        castBar('CAVE IN', '#c8a070', 4000);
+        later(function () { units.forEach(function (u) { fxEvt('stun', u, { dur: 2 }); pulseRing(u.x, u.y, 4, 24, '#c8a070', 'rgba(200,160,112,.3)', 700); }); noteAt(300, 20, 'Everyone stunned 2s: pre-heal', '#ffe0b0', 2800); }, 4000);
+        later(function () { noteAt(300, 236, 'Berserk at about 8:30: keep the pace', '#ff9a6a', 3000); }, 6400);
       },
 
       /* ---------- Sonya Darkhallow (tank north of her, raid south) ---------- */

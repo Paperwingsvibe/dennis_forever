@@ -54,6 +54,9 @@ window.CHANGES = {
     ravus: [
       ['2026-12-16', ['Ravus and Darlissa: health −40%, melee −40%.', 'Ravish −35%.', 'Passion Nova −20%.', 'Out With a Bang −30%.', 'Charmed players get 25% less bonus health.']]
     ],
+    umbrinoth: [
+      ['2026-12-16', ['Blizzard: Umbrinoth, the hidden boss, will not be nerfed. He is meant to be an optional challenge.']]
+    ],
     sonya: [
       ['2026-12-18', ['Fixed Sonya getting stuck in combat in the Seat of the Raven.', 'Cache of the Wardens can be looted again (bug fixed).']],
       ['2026-12-17', ['Kills now give Conqueror of the Deeps credit (bug fixed).']],

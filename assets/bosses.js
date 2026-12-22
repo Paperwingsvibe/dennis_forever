@@ -29,11 +29,11 @@ window.BD = (function () {
     },
     cheat: [['Always', '5+ yards apart'], ['Spike or boulder', 'Move away from the group'], ['Squall starts', 'Run away from him'], ['Squall ends', 'Be 20+ yards out'], ['After the slam', 'Drag him to clean floor'], ['8 to 10 stacks', 'Swap tanks']],
     abilities: [
-      { name: 'Stalagmite Upheaval', tag: 'Two players, every 10s', fx: 'stalagmite', i: 'spell_frost_iceshard', e: '🧊', d: 'Every 10s from 0:12: two spikes race underground to two players. About 1,260 Frost to them and anyone within 5 yards.' },
+      { name: 'Stalagmite Upheaval', tag: 'Two players, every 10s', fx: 'stalagmite', i: 'spell_frost_iceshard', e: '🧊', d: 'Every 10s from 0:12: two spikes race underground to two players. About 1,125 Frost to them and anyone within 5 yards (1,260 before Dec 16).' },
       { name: 'Snowlder Toss', tag: 'Player, every 24s', fx: 'snowlder', i: 'inv_ammo_snowball', e: '⛄', d: 'Every 24s from 0:16. 1.5s cast at a player: about 3,000 Frost and a knockback within 5 yards. Step off when the cast ends.' },
       { name: 'Rime Slam', tag: 'Tank, every 10s', fx: 'rime', i: 'spell_frost_iceclaw', e: '🧊', d: 'Every 10s from 0:09, about 2,200 Frost. Each hit adds Bitter Cold (+2% next slam), which never drops.' },
       { name: 'Frigid Squall', tag: 'Raid, every 51s', fx: 'squall', i: 'spell_shadow_soulleech_2', e: '🌬️', d: 'First at 0:30-0:46, then every 51s. Drags everyone in for 10 seconds. Run away the whole time, tanks too.' },
-      { name: 'Blizzard', tag: 'Raid, during the pull', fx: 'blizzard', i: 'spell_frost_icestorm', e: '🌨️', d: 'About 560 Frost every 2s to everyone during the pull.' },
+      { name: 'Blizzard', tag: 'Raid, during the pull', fx: 'blizzard', i: 'spell_frost_icestorm', e: '🌨️', d: 'About 530 Frost every 2s to everyone during the pull.' },
       { name: 'Furious Smash', tag: 'Raid, 20 yards', fx: 'smash', i: 'ability_deathknight_pillaroffrost', e: '💥', d: '11s after the pull starts: about 2,500 Frost within 20 yards.' },
       { name: 'Snowdrift', tag: 'Floor hazard', fx: 'snowdrift', i: 'spell_frost_chillingblast', e: '❄️', d: 'Left where he lands and under a few players: about 1,250 every 2s. Step off it.' }
     ],
@@ -187,7 +187,7 @@ window.BD = (function () {
       { name: 'Power Overwhelming', tag: '3 players, every 30s', fx: 'power', i: 'inv_artifact_powerofthedarkside', e: '🔮', d: 'From 0:14, every 30 seconds, 3s cast. Free spells and +3% haste a stack; every 3 seconds a new stack pulses Frost on you and anyone within 8 yards.' },
       { name: 'Corrupted Tears', tag: '3 adds, every 40s', fx: 'tears', i: 'inv_maldraxxusslime_green', e: '🟢', d: 'Three at 0:31, then every 40 seconds. They run at the healers, so the tank taunts them. Each leaves a green pool where it dies.' },
       { name: 'Fel Drenched', tag: 'Green pools', fx: 'poolClear', i: 'spell_fel_incinerate', e: '🟩', d: 'Step in a pool: your Power Overwhelming stacks are gone and you are immune for 30 seconds. One player per pool.' },
-      { name: 'Merciless Flood', tag: 'Raid, every 28s', fx: 'flood', i: 'shaman_pvp_ripplingwaters', e: '🌊', d: 'From 0:25, every 28 seconds. 2s cast, about 1,100 Frost to everyone. No dodging it: heal up before it lands.' },
+      { name: 'Merciless Flood', tag: 'Raid, every 28s', fx: 'flood', i: 'shaman_pvp_ripplingwaters', e: '🌊', d: 'From 0:25, every 28 seconds. 2s cast, about 1,100 to 1,230 Frost to everyone. No dodging it: heal up before it lands.' },
       { name: 'Hydraulic Press', tag: 'Tank, every 19s', fx: 'press', i: 'shaman_pvp_ripplingwaters', e: '🔨', d: 'From 0:17, every 19 seconds: about 2,800 Frost on the tank.' },
       { name: 'Violent Swell', tag: 'No melee / enrage', fx: 'swell', i: 'ability_shawaterelemental_split', e: '🌀', d: 'About 940 to everyone, again and again, whenever nobody is in melee range, and nonstop from the 5:00 enrage.' }
     ],
@@ -235,7 +235,7 @@ window.BD = (function () {
     },
     cheat: [['Always', 'Stay behind him'], ['Geode Pulse x2', 'Raid cooldowns'], ['Giant crystal', 'Walk away at once'], ['Crystal Breaker x3', 'Tanks trade each punch'], ['Room filling', 'Move him along the wall']],
     abilities: [
-      { name: 'Geode Pulse', tag: 'Raid, twice a minute', fx: 'pulse', i: 'inv_datacrystal07', e: '💠', d: '1.9s cast at about :08 and :20 of every minute: about 830 Arcane to everyone, then about 115 a second for 5 seconds. Almost half of all damage taken.' },
+      { name: 'Geode Pulse', tag: 'Raid, twice a minute', fx: 'pulse', i: 'inv_datacrystal07', e: '💠', d: '1.9s cast at about :08 and :20 of every minute: about 845 Arcane to everyone, then about 125 a second for 5 seconds. Almost half of all damage taken.' },
       { name: 'Amethyst Attunement', tag: 'Warning, once a minute', fx: 'attune', i: 'spell_arcane_arcane04', e: '🔔', d: '3s cast around :20. He draws in the small crystals: punches and a giant crystal are next.' },
       { name: 'Crystal Breaker', tag: 'Tank, 3 a minute', fx: 'breaker', i: 'inv_weapon_hand_08', e: '👊', d: '1s cast at about :41, :50 and :60. Cone punch, about 6,200 physical, knockback and aggro drop. Jagged Wounds: the next punch hits 50% harder for 15 seconds.' },
       { name: 'Amethyst Expulsion', tag: 'Once a minute', fx: 'expel', i: 'spell_arcane_blast', e: '✨', d: '3s cast. A giant Unstable Amethyst crystal rises where he stands. Then move him to the next spot.' },
@@ -440,15 +440,80 @@ window.BD = (function () {
     ]
   };
 
+
+  /* ------------------------------------------------------------ Umbrinoth (secret boss, behind Sonya) */
+  var UM = [300, 110], UMW = { imp1: [200, 20], imp2: [250, 8], imp3: [350, 8], imp4: [400, 20], imp5: [225, 60], imp6: [375, 60] };
+  bosses.umbrinoth = {
+    id: 'umbrinoth', swapRoles: true, bg: 'prison', acc: '#ff6a28', bx: UM[0], by: UM[1], n: 9, file: 'umbrinoth.html', name: 'Umbrinoth', short: 'Umbrinoth',
+    e: '😈', col: '#2a1008',
+    pos: [0.7300, 0.5300],
+    kind: 'Pit Lord (fire, secret boss)', area: '',
+    meta: '1 tank, 3 healers, 6 damage', time: 'About 8 minutes',
+    gist: 'Share every Infernal Slash. Step out of Doom. Kill each wave.',
+    desc: 'Umbrinoth, the secret Barrow Deeps boss: a Pit Lord behind Sonya. Share Infernal Slash, step away from Mark of Doom, kill four demon waves, beat the 8:30 berserk.',
+    overview: [
+      'Umbrinoth is the secret ninth boss: a Pit Lord in the Vault of Chains. Kill Sonya, then resurrect her corpse (any resurrection) to open the way.',
+      'Fire damage all fight. Bring Fire Resistance and a Greater Fire Protection Potion. Berserk at about 8:30, so keep pace: near 60% before 4:00, near 20% shortly after 7:00.',
+      'Infernal Slash every 20s hits what is in front for 8,435 Fire split between them. At least 5 players must share it.',
+      'Mark of Doom kills in 10s unless a curse removal clears it. Mark of Chaos drops fire, then an Infernal. Move out of the raid for both.',
+      'At 80%, 60%, 40% and 20% a Nether Tear brings a demon wave. Kill each wave, then back on him.',
+      'Not part of Conqueror of the Deeps, and not nerfed on Dec 16.'
+    ],
+    todo: ['Slash: 5+ players in front to share it.', 'Doom on you? Run 5 yards from everyone, get the curse removed.', 'Chaos on you? Go to a corner. Dispel it; the Infernal still spawns.', 'Waves at 80, 60, 40 and 20%.'],
+    roles: {
+      tank: ['Hold him facing away from the raid. Turn him toward it just before each Infernal Slash.', 'Doom on you? Melee step back first, then get the curse removed.', 'The Felguard at 60% and 20%: nobody tanks it. Hand it to the kiter.'],
+      healer: ['Rain of Chaos is more than half of all damage. Group heals.', 'Infernal Slash is split: heal everyone who shared it.', 'One mage or druid for curses, one priest or paladin for magic. Dispel Chaos, remove Doom.'],
+      melee: ['Stand behind him, 5 yards apart. At least 5 of you in front of the turn.', 'Doom on you: step 5 yards from everyone.', 'Kill the Fel Imps beside the boss. Their death blast hits 10 yards.'],
+      ranged: ['Spread 5 yards. Leave Rain of Chaos circles at once.', 'One of you kites the Enraged Felguard at 60% and 20%. Others stun and kill it.', 'Chaos on you: corner, then dispel. The Infernal still spawns there.']
+    },
+    cheat: [['Always', 'Fire resist, 5 yards apart'], ['Infernal Slash', '5+ share it'], ['Rain of Chaos', 'Walk out'], ['Mark of Doom', 'Alone, then curse removal'], ['Mark of Chaos', 'Corner, dispel'], ['80/60/40/20%', 'Kill the wave']],
+    abilities: [
+      { name: 'Infernal Slash', tag: 'Frontal, every 20s', fx: 'umslash', i: 'ability_warrior_cleave', e: '🔥', d: 'First at about 0:10, then about every 20s. A frontal cleave: 8,435 Fire split among everyone hit. Those hit take 50% more from the next Slash for 20s. At least 5 players must share it.' },
+      { name: 'Rain of Chaos', tag: 'Raid, every 30s', fx: 'umrain', i: 'spell_fire_selfdestruct', e: '☄️', d: 'First at 0:30, then about every 30s. Fire for 6s: 422 every 0.5s. More than half of all damage in the fight. Leave the circles.' },
+      { name: 'Mark of Doom', tag: '1 player', fx: 'ummarks', i: 'spell_shadow_curseofsargeras', e: '💀', d: 'Kills the player in 10s. If removed, it explodes on players within 3 yards. Step 5 yards from everyone, then Remove Lesser Curse or Remove Curse.' },
+      { name: 'Mark of Chaos', tag: '1 player, with Doom', fx: 'ummarks', i: 'spell_fire_felflamering', e: '🌋', d: 'Fire under the target for 10s, then an Infernal spawns there. Go to a corner and dispel it with Dispel Magic or Cleanse. The Infernal still spawns.' },
+      { name: 'Hellfire', tag: 'Each Infernal, 10 yards', fx: 'ummarks', i: 'spell_fire_incinerate', e: '🔥', d: 'About 1,720 Fire every 3s to anyone within 10 yards of an Infernal. Keep them away from the raid.' },
+      { name: 'Nether Tear', tag: '80, 60, 40, 20%', fx: 'umimps', i: 'spell_arcane_portaldalaran', e: '🌀', d: 'A portal opens at each threshold and a different demon group comes out. The portal lasts 15s and sends Fel Imps.' },
+      { name: 'Phase Explosion', tag: 'Fel Imp dies', fx: 'umimps', i: 'spell_fire_felflamestrike', e: '💥', d: 'When a Fel Imp dies it blasts about 2,500 to 2,800 Fire within 10 yards. Kill them beside the boss with AoE and spread out of the blasts.' },
+      { name: 'Enraged Felguard', tag: '60% and 20%', fx: 'umguard', i: 'spell_shadow_summonfelguard', e: '👹', d: 'Nobody tanks it. One ranged player kites it while others stun and kill it. Leeching Strike heals it.' },
+      { name: 'Felhunters', tag: '40% and 20%', fx: 'umhunt', i: 'spell_shadow_summonfelhunter', e: '🐕', d: 'Four Felhunters linked to the boss by Fel Infusion. At 40% pull them together and AoE them. At 20% ignore them and burn Umbrinoth.' },
+      { name: 'Cave In', tag: 'About 15%', fx: 'umcave', i: 'spell_nature_earthquake', e: '🪨', d: 'A 4s cast, then a 2s stun for everyone within 40 yards. Might of the Legion at 20% also gives him 15% faster attacks.' },
+      { name: 'Berserk', tag: 'About 8:30', fx: 'umcave', i: 'spell_shadow_unholyfrenzy', e: '⏱️', d: 'About 8:30: 150% faster attacks and +500 Physical per hit. The raid cannot survive it.' }
+    ],
+    mobs: [
+      { id: 'imp1', e: '👿', col: '#ff6a28', size: 9 }, { id: 'imp2', e: '👿', col: '#ff6a28', size: 9 }, { id: 'imp3', e: '👿', col: '#ff6a28', size: 9 },
+      { id: 'imp4', e: '👿', col: '#ff6a28', size: 9 }, { id: 'imp5', e: '👿', col: '#ff6a28', size: 9 }, { id: 'imp6', e: '👿', col: '#ff6a28', size: 9 },
+      { id: 'guard', e: '👹', col: '#b84dff', size: 20 }, { id: 'hunt', e: '🐕', col: '#4dd0a0', size: 12 }
+    ],
+    units: [
+      { k: 'tank', a: -90, r: 44 },
+      { k: 'heal', a: 135, r: 140 }, { k: 'heal', a: 45, r: 140 }, { k: 'heal', a: 90, r: 160 },
+      { k: 'melee', a: 65, r: 46 }, { k: 'melee', a: 90, r: 50 }, { k: 'melee', a: 115, r: 46 },
+      { k: 'range', a: 160, r: 120 }, { k: 'range', a: 20, r: 120 }, { k: 'range', a: 90, r: 118 }
+    ],
+    inside: function (x, y) { return Math.hypot(x - 300, y - 150) < 222; },
+    rings: [],
+    steps: [
+      { n: 'Set up', t: 'Fire Resistance Aura or Totem and a Greater Fire Protection Potion. One mage or druid for curses, one priest or paladin for magic. The raid stands behind him, 5 yards apart.', fx: [['umsetup', 0]], active: [] },
+      { n: 'Slash', t: 'Every 20s the tank turns him toward the raid: 8,435 Fire split between everyone hit. At least 5 players must be in front. The next Slash hits 50% harder on those hit.', fx: [['umslash', 0]], active: ['umslash'] },
+      { n: 'Rain', t: 'Every 30s: Rain of Chaos. Fire circles under the raid, 422 every 0.5s for 6s. Walk out at once.', fx: [['umrain', 0]], active: ['umrain'] },
+      { n: 'Marks', dur: 12500, t: 'Doom on one player, Chaos on another. Doom: 5 yards from everyone, curse removal. Chaos: corner, dispel. The Infernal still spawns there.', fx: [['ummarks', 0]], active: ['ummarks'] },
+      { n: '80% imps', mobs: UMW, dur: 11000, t: 'Nether Tear: about 12 Fel Imps. Kill them next to the boss with AoE. Each one blasts 10 yards when it dies.', fx: [['umimps', 0]], active: ['umimps'] },
+      { n: '60% Felguard', mobs: { guard: [300, 40] }, dur: 11000, t: 'Enraged Felguard. Nobody tanks it. One ranged kites it, others stun and kill it. Leeching Strike heals it.', fx: [['umguard', 0]], active: ['umguard'] },
+      { n: '40% Hunters', mobs: { hunt: [300, 40] }, dur: 11000, t: 'Four Felhunters linked to him. Pull them together and AoE them down.', fx: [['umhunt', 0]], active: ['umhunt'] },
+      { n: '20% Burn', mobs: { guard: [240, 40], hunt: [360, 40] }, dur: 11000, t: 'Felguard, Felhunters and imps. Kite the Felguard, ignore the rest, and put every cooldown on Umbrinoth. Cave In stuns at about 15%.', fx: [['umcave', 0]], active: ['umcave'] }
+    ]
+  };
+
   return {
     name: 'The Barrow Deeps',
-    order: ['chillhowl', 'tangleclaw', 'khalith', 'well', 'amethrax', 'dellynar', 'ravus', 'sonya'],
+    order: ['chillhowl', 'tangleclaw', 'khalith', 'well', 'amethrax', 'dellynar', 'ravus', 'sonya', 'umbrinoth'],
     bosses: bosses,
     locked: [],
     overview: [
       'The Barrow Deeps is the 10-player raid under Mount Hyjal: level 60, 8 bosses, weekly reset, no attunement.',
       'Click a boss on the map or in the list to open its fight.',
-      'All eight are open. The last three sit behind the Vord\'anaar Prison door.'
+      'Eight bosses count for the achievement. The last three sit behind the Vord\'anaar Prison door. A secret ninth, Umbrinoth, waits behind Sonya.'
     ],
     entrances: [
       ['Winterspring', 'Ruins of Kel\'Theril, about 50, 47. First boss: Chillhowl. Most raids use this door.'],

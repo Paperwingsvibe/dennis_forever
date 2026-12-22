@@ -57,6 +57,14 @@ window.BRIEF = {
     'Charmed player: root, stun, slow or fear. No DoTs on them.',
     'Back full of pools: tanks walk both bosses forward.'
   ],
+  umbrinoth: [
+    'Slash: 5+ players in front share it.',
+    'Rain of Chaos: walk out of the circles.',
+    'Doom: 5 yards from everyone, then curse removal.',
+    'Chaos: corner, dispel. The Infernal still spawns.',
+    'Waves at 80, 60, 40, 20%. Kite the Felguard.',
+    'Berserk at about 8:30.'
+  ],
   sonya: [
     'Tank her in the middle, away from walls.',
     'Shadow Strike: other tank taunts.',

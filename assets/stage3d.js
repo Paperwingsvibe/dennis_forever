@@ -12,7 +12,7 @@
   if (/[?&]stage=2d\b/i.test(location.search)) return;
   var S = window.DN_STAGE, ID = S && S.b && S.b.id;
   var HYJ = ['bandalar', 'gloomlurker', 'gharalis', 'kathris', 'decay', 'battalion', 'sylvestris', 'anara', 'minderel', 'stillwind', 'council', 'nythus', 'wildking'];
-  if (!S || ['khalith', 'chillhowl', 'tangleclaw', 'well', 'amethrax', 'dellynar', 'ravus', 'sonya'].concat(HYJ).indexOf(ID) < 0) return;
+  if (!S || ['khalith', 'chillhowl', 'tangleclaw', 'well', 'amethrax', 'dellynar', 'ravus', 'sonya', 'umbrinoth'].concat(HYJ).indexOf(ID) < 0) return;
   var sc0 = document.createElement('script'); sc0.src = 'assets/vendor/three3d.min.js?v=5'; sc0.onload = init; document.head.appendChild(sc0);
 
   function init() {
@@ -31,6 +31,7 @@
       amethrax: { clear: 0x09060e, hemi: [0xdccdff, 0x140e1c, 1.1], key: 0xeadcff, rim: 0xb07cff, ring: 0xc78bff, hit: 0xff8a7a },
       dellynar: { clear: 0x06081a, hemi: [0xc8d4ff, 0x10142a, 1.15], key: 0xdfe6ff, rim: 0x8ab4ff, ring: 0x8ab4ff, hit: 0x9fc4ff },
       ravus: { clear: 0x0e0610, hemi: [0xffd4ec, 0x1e0e1a, 1.1], key: 0xffe4f2, rim: 0xff6fb5, ring: 0xff6fb5, hit: 0xff5a8a },
+      umbrinoth: { clear: 0x120604, hemi: [0xffc8a0, 0x2a1008, 1.3], key: 0xffd2b0, rim: 0xff6a28, ring: 0xff6a28, hit: 0xff9a50 },
       sonya: { clear: 0x07050e, hemi: [0xddd2ff, 0x1a1428, 1.3], key: 0xe4dcff, rim: 0x9b7bff, ring: 0x9b7bff, hit: 0xb48cff }
     }[ID];
     /* Hyjal Summit rooms: each boss gets its own themed room, built from the same pieces as the Barrow rooms */
@@ -892,12 +893,12 @@
 
     /* ---------- the boss and the adds ---------- */
     var BOSS = ID === 'khalith' ? spider(24, 0x55426a, 0xb06bff, 0xff3b30) : ID === 'chillhowl' ? yeti() : ID === 'tangleclaw' ? furbolg() : ID === 'well' ? waterLord()
-      : ID === 'dellynar' ? caster(false) : ID === 'ravus' ? incubus() : ID === 'sonya' ? warden(false)
+      : ID === 'dellynar' ? caster(false) : ID === 'ravus' ? incubus() : ID === 'sonya' ? warden(false) : ID === 'umbrinoth' ? golem()
       : { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID] ? { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID]() : golem();
     if (ID === 'khalith') spiderModel(BOSS, 40, 'assets/tex/giantspider.jpg?v=1');
     window.DN_BOSS = BOSS;
     halo(BOSS, TH.ring, ID === 'khalith' ? 100 : ID === 'well' ? 58 : 52);
-    BOSS.top = { khalith: 46, chillhowl: 70, tangleclaw: 72, well: 80, amethrax: 76, dellynar: 70, ravus: 82, sonya: 68 }[ID] || ({ bandalar: 76, gloomlurker: 80, gharalis: 80, minderel: 72, wildking: 72, nythus: 82 }[ID] || 70);   /* top of the head, for cast bars */
+    BOSS.top = { khalith: 46, chillhowl: 70, tangleclaw: 72, well: 80, amethrax: 76, dellynar: 70, ravus: 82, sonya: 68, umbrinoth: 90 }[ID] || ({ bandalar: 76, gloomlurker: 80, gharalis: 80, minderel: 72, wildking: 72, nythus: 82 }[ID] || 70);   /* top of the head, for cast bars */
     var MOB = {};
     /* prison-wing adds: images of Del'lynar, Darlissa, the effigies, the Avatar and its spirits (foe: the player each one fights) */
     var MAKE = { img1: function () { return caster(true); }, darlissa: succubus, avatar: avatarM, eff1: effigy, eff2: effigy, sp1: spirit, sp2: spirit };
@@ -1618,9 +1619,9 @@
         TK.push(function (dt) { if (!reduce) wtr.rotation.z += dt * 0.12; });
       }
 
-      else if (ID === 'dellynar' || ID === 'ravus' || ID === 'sonya') {
+      else if (ID === 'dellynar' || ID === 'ravus' || ID === 'sonya' || ID === 'umbrinoth') {
         /* the Vord'anaar Prison wing: night-elf stonework, silver trim and a light colour per boss */
-        var ACC = { dellynar: [138, 180, 255], ravus: [255, 111, 181], sonya: [155, 123, 255] }[ID], ACH = (ACC[0] << 16) | (ACC[1] << 8) | ACC[2], ARGB = ACC.join(',');
+        var ACC = { dellynar: [138, 180, 255], ravus: [255, 111, 181], sonya: [155, 123, 255], umbrinoth: [255, 106, 40] }[ID], ACH = (ACC[0] << 16) | (ACC[1] << 8) | ACC[2], ARGB = ACC.join(',');
         FT.prison = [flameTex('rgba(255,255,255,1)', 'rgba(' + ARGB + ',.85)', 'rgba(' + ARGB + ',0)'), flameTex('rgba(255,255,255,1)', 'rgba(' + ARGB + ',.95)', 'rgba(' + ARGB + ',0)'), glowT(ARGB), ACH];
         if (ID === 'dellynar') lights([0x9aa8e0, 0x0c1024, 0.95], [0xdfe6ff, 0.8], [0x6a8cff, 0.7], 0x06081a);
         else if (ID === 'ravus') lights([0xd0a8c4, 0x1e0e1a, 0.9], [0xffe0f0, 0.75], [0xff6fb5, 0.55], 0x0e0610);

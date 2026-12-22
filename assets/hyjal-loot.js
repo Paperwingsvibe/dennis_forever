@@ -10,9 +10,9 @@ window.CONS = {"bandalar":[["Greater Nature Protection Potion",13458,"Raid"],["G
 window.LEADS = {"bandalar": "Opener. Treants, roots, thorns.", "chillhowl": "Tank race. Trade tanks on Bitter Cold.", "tangleclaw": "Kill the totems. They do most of the damage.", "khalith": "Two spiders. Tank Arrax, kite Khalith.", "well": "Damage check. About 1M health, 5 minute enrage.", "amethrax": "Pulse, crystal, three punches. Repeat."};
 window.CONS.minderel=[['Greater Arcane Protection Potion',13461,'Raid'],['Purification Potion',13462,'Raid']];window.CONS.council=[['Greater Nature Protection Potion',13458,'Raid'],['Purification Potion',13462,'Raid']];
 /* Barrow Deeps prison wing: drops seen in the first kills, Dec 15-16 (more are still being matched to bosses) */
-window.HJL.dellynar = [["Inverted Stopwatch", 278975, "Trinket", 65], ["Flickerstep Treads", 278937, "Mail Feet", 65]];
-window.HJL.ravus = [["Darlissa's Embrace", 278964, "Cloth Chest", 65], ["Waistguard of Hidden Splendor", 278916, "Plate Waist", 65], ["Idol of Primal Attraction", 278969, "Idol", 65]];
-window.HJL.sonya = [["Nightwarden Bindings", 278977, "Leather Wrist", 65]];
+window.HJL.dellynar = [["Inverted Stopwatch", 278975, "Trinket", 65], ["Flickerstep Treads", 278937, "Mail Feet", 65], ["Songwood Grasps", 0, "Hands", 65]];
+window.HJL.ravus = [["Darlissa's Embrace", 278964, "Cloth Chest", 65], ["Waistguard of Hidden Splendor", 278916, "Plate Waist", 65], ["Idol of Primal Attraction", 278969, "Idol", 65], ["Locket of Forbidden Love", 0, "Neck", 65], ["Mantle of Desire", 0, "Plate Shoulder", 65], ["Lover's Guile", 0, "Leather Waist", 65], ["Kilt of Eternal Devotion", 0, "Mail Legs", 65], ["Footpads of Secret Trysts", 0, "Leather Feet", 65], ["Corrupted Gloves of the Harbinger", 0, "Hands token", 65], ["Corrupted Gloves of the Sentinel", 0, "Hands token", 65], ["Corrupted Gloves of the Warden", 0, "Hands token", 65]];
+window.HJL.sonya = [["Nightwarden Bindings", 278977, "Leather Wrist", 65], ["Bracers of Elsewhere", 0, "Wrist", 65], ["Signet of Darkhallow", 0, "Finger", 65], ["Sonya's Darkened Glaive", 269027, "One-Hand", 65], ["Corrupted Leggings of the Harbinger", 0, "Legs token", 65], ["Corrupted Leggings of the Sentinel", 0, "Legs token", 65], ["Corrupted Leggings of the Warden", 0, "Legs token", 65]];
 window.CONS.dellynar = [['Greater Arcane Protection Potion', 13461, 'Raid']];
 window.CONS.ravus = [['Greater Shadow Protection Potion', 13459, 'Raid']];
 window.CONS.sonya = [['Greater Shadow Protection Potion', 13459, 'Raid'], ['Goblin Sapper Charge', 10646, 'Damage']];
@@ -27,3 +27,6 @@ Object.keys(window.CONS).forEach(function (k) {
 
 /* our own kill videos (YouTube, unlisted) */
 window.KILLS = { gloomlurker: 'https://youtu.be/Oo0meHxPGN4', gharalis: 'https://youtu.be/HX2gxyZ3JQM', bandalar: 'https://youtu.be/5rp8kERXSsA' };
+window.HJL.umbrinoth = [["Felbrand", 0, "Main-Hand Sword", 70], ["Umbrinoth's Heart", 0, "Neck", 72], ["Armplates of Dominion", 0, "Plate Wrist", 75], ["Pit Lord Pauldrons", 0, "Plate Shoulder", 72], ["Pauldrons of Shattered Summits", 0, "Plate Shoulder", 72], ["Fallen World Girdle", 0, "Plate Waist", 72], ["Skullforged Pauldrons", 0, "Mail Shoulder", 72], ["Legionmaster's Handgrips", 0, "Mail Hands", 72], ["Darklash Girdle", 0, "Mail Waist", 72], ["Demonhide Harness", 0, "Leather Chest", 72], ["Mooncrusher Handguards", 0, "Leather Hands", 72], ["Deepburn Mantle", 0, "Cloth Shoulder", 72], ["Legion Commander Mantle", 0, "Cloth Shoulder", 72], ["Grips of Tortured Worlds", 0, "Cloth Hands", 72]];
+window.CONS.umbrinoth = [['Greater Fire Protection Potion', 13457, 'Raid'], ['Potion of Demon Slaying', 9224, 'Damage'], ['Goblin Sapper Charge', 10646, 'Damage']];
+window.LEADS.umbrinoth = 'Share the Slash. Step out of Doom. Kill four waves.';
