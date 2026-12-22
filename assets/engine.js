@@ -2030,7 +2030,7 @@
         openBrief(); setFrozen(true);
         var mo = new MutationObserver(function () { if (!$('.brief')) { mo.disconnect(); setFrozen(false); } });
         mo.observe(document.body, { childList: true });
-      }, 1200);
+      }, 150);
     }
     function setFrozen(f) { frozen = f; if (window.__dnT) window.__dnT.freeze(f); }
     function openSec(id) { $$('.acc').forEach(function (a) { var on = a.id === 'sec-' + id; a.classList.toggle('open', on); $('.acch', a).setAttribute('aria-expanded', on ? 'true' : 'false'); }); }
