@@ -422,7 +422,7 @@
     s += '</g><g id="pers"></g><g id="players"></g><g id="fx"></g>';
 
 
-    var NEW = /[?&]layout=old/.test(location.search) ? false : (/[?&]layout=new/.test(location.search) || body.dataset.boss === 'khalith');
+    var NEW = /[?&]layout=old/.test(location.search) ? false : (/[?&]layout=new/.test(location.search) || D.name === 'The Barrow Deeps');
     if (NEW) installPause();
     var AUTO = !NEW || /[?&](play|autoplay)=1/.test(location.search), COVER_START = null, NAV = function () {};
     function nlHTML() {
