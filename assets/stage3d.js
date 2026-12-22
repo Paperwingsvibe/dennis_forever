@@ -903,7 +903,7 @@
     var MTOP = { img1: 70, img2: 70, img3: 70, img4: 70, darlissa: 70, avatar: 104 };
     (S.b.mobs || []).forEach(function (d) {
       var mm = d.id === 'khalith' ? spider(17, 0x6a3a18, 0xff9a40, 0xffd060) : TOTEM[d.id] ? totem(d) : MAKE[d.id] ? MAKE[d.id](d) : orb(d);
-      if (d.id === 'khalith') { halo(mm, 0xff9a40, 44); mm.top = 34; spiderModel(mm, 17, 'assets/tex/giantspider.jpg?v=1'); }
+      if (d.id === 'khalith') { halo(mm, 0xff9a40, 54); mm.top = 42; spiderModel(mm, 22, 'assets/tex/giantspider.jpg?v=1'); }
       if (mm.kind === 'rig') { mm.top = MTOP[d.id] || 70; mm.col = new T.Color(d.col); mm.nextAtk = 2 + Math.random(); if (d.id === 'darlissa' || d.id === 'avatar') { mm.foe = 1; halo(mm, d.col === '#ff6fb5' ? 0xff6fb5 : 0xb84dff, 44); } else mm.ignore = true; }
       mm.id = d.id; mm.def = d; mm.on = false; mm.rise = 1; mm.g.visible = false; MOB[d.id] = mm;
     });
