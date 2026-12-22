@@ -2012,7 +2012,7 @@
         t.addEventListener('click', function () { NAV(q[3]); }); l.appendChild(t); btns.appendChild(l);
       });
       /* hide the cover and open the Steps list as soon as the walkthrough runs */
-      btns.addEventListener('click', function (e) { if (e.target.closest('.play:not(.pv):not(.nx)') && pb.getAttribute('aria-pressed') === 'true') { var cv = $('#cover'); if (cv) cv.hidden = true; openSec('steps'); } });
+      btns.addEventListener('click', function (e) { if (pb.getAttribute('aria-pressed') === 'true') { var cv = $('#cover'); if (cv) cv.hidden = true; openSec('steps'); } });
       $$('.acch').forEach(function (h) { h.addEventListener('click', function () { var sc = h.parentNode; if (sc.classList.contains('open')) { sc.classList.remove('open'); h.setAttribute('aria-expanded', 'false'); } else openSec(sc.id.slice(4)); }); });
       $$('.sr').forEach(function (r) { $('.srh', r).addEventListener('click', function () {
         if (r.classList.contains('xr')) { r.classList.toggle('x'); return; }
@@ -2022,7 +2022,16 @@
       $('#cvGo').addEventListener('click', function () { cvEl.hidden = true; openSec('steps'); if (COVER_START) { COVER_START(); COVER_START = null; } });
       $('#cvSum').addEventListener('click', function () { cvEl.hidden = true; });
     }
-    var frozen = false;
+    var frozen = false, endShown = false;
+    /* first time the whole cycle finishes: open the pull brief and hold the arena still behind it */
+    function onEnd() {
+      if (!NEW || endShown) return; endShown = true;
+      setTimeout(function () {
+        openBrief(); setFrozen(true);
+        var mo = new MutationObserver(function () { if (!$('.brief')) { mo.disconnect(); setFrozen(false); } });
+        mo.observe(document.body, { childList: true });
+      }, 1200);
+    }
     function setFrozen(f) { frozen = f; if (window.__dnT) window.__dnT.freeze(f); }
     function openSec(id) { $$('.acc').forEach(function (a) { var on = a.id === 'sec-' + id; a.classList.toggle('open', on); $('.acch', a).setAttribute('aria-expanded', on ? 'true' : 'false'); }); }
     function segFill(k) {
@@ -2088,7 +2097,7 @@
         bar.style.width = (t / TL.dur * 100) + '%';
       }
       function fireEv(ev) { if (ev.fx) { var g = gens[ev.i] || (gens[ev.i] = gen(ev.fx)); g(); } if (ev.say) sayRole(ev.say[0], ev.say[1], 0); }
-      function tick() { clock += .1 * (TL.speed || 1); while (evi < EV.length && EV[evi].t <= clock) fireEv(EV[evi++]); sync(clock, false); if (clock >= TL.dur) { pause(); ended = true; pb.textContent = T_REP; } }
+      function tick() { clock += .1 * (TL.speed || 1); while (evi < EV.length && EV[evi].t <= clock) fireEv(EV[evi++]); sync(clock, false); if (clock >= TL.dur) { pause(); ended = true; pb.textContent = T_REP; onEnd(); } }
       function play() { if (NEW) setFrozen(false); if (playing) return; if (ended || clock >= TL.dur - .05) seek(0); playing = true; ended = false; pb.textContent = T_PAUSE; pb.setAttribute('aria-pressed', 'true'); kiteI = -2; tmr = setInterval(tick, 100); sync(clock, false); }
       function pause() { playing = false; clearInterval(tmr); stopHeal(); stopKite(); kiteI = -2; pb.textContent = T_RES; pb.setAttribute('aria-pressed', 'false'); }
       function seek(t) {
@@ -2109,7 +2118,7 @@
     function playCycle(from) {
       stopCycle(); done = false; cycling = true; pb.textContent = T_PAUSE; pb.setAttribute('aria-pressed', 'true'); show(from || 0);
       var adv = function () {
-        if (cur + 1 >= steps.length) { done = true; stopCycle(); if (NEW) pb.textContent = T_REP; try { document.dispatchEvent(new CustomEvent('dn:end')); } catch (er) {} return; }   /* plays once, no repeat */
+        if (cur + 1 >= steps.length) { done = true; stopCycle(); if (NEW) pb.textContent = T_REP; try { document.dispatchEvent(new CustomEvent('dn:end')); } catch (er) {} onEnd(); return; }   /* plays once, no repeat */
         show(cur + 1); tick();
       };
       var tick = function () { loop = setTimeout(adv, stepDur(steps[cur])); }; tick();
@@ -2117,10 +2126,10 @@
     steps.forEach(function (st, k) {
       var li = document.createElement('li'), bt = document.createElement('button');
       bt.textContent = NEW ? String(k + 1) : (k + 1) + '. ' + st.n; if (NEW) { bt.insertAdjacentHTML('beforeend', '<i class="sf"></i>'); bt.title = st.n; bt.setAttribute('aria-label', st.n); } bt.setAttribute('aria-pressed', 'false');
-      bt.addEventListener('click', function () { stopCycle(); show(k); });
+      bt.addEventListener('click', function () { if (NEW) playCycle(k); else { stopCycle(); show(k); } });
       li.appendChild(bt); btns.appendChild(li);
     });
-    NAV = function (d) { stopCycle(); show(Math.max(0, Math.min(steps.length - 1, cur + d))); };
+    NAV = function (d) { var i = Math.max(0, Math.min(steps.length - 1, cur + d)); if (NEW) playCycle(i); else { stopCycle(); show(i); } };
     pb.addEventListener('click', function () {
       if (NEW && loop && !frozen) { setFrozen(true); pb.textContent = T_RES; pb.setAttribute('aria-pressed', 'false'); }
       else if (NEW && loop && frozen) { setFrozen(false); pb.textContent = T_PAUSE; pb.setAttribute('aria-pressed', 'true'); }
