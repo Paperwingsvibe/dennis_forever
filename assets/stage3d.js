@@ -195,7 +195,7 @@
     var GSP = { gl: null, q: [], busy: false };
     function loadSpider(cb) {
       if (GSP.gl) return cb(GSP.gl); GSP.q.push(cb); if (GSP.busy) return; GSP.busy = true;
-      new T.GLTFLoader().load('assets/models/giantspider.glb?v=1', function (gl) { GSP.gl = gl; GSP.q.splice(0).forEach(function (f) { f(gl); }); }, undefined, function () { GSP.busy = false; });
+      new T.GLTFLoader().load('assets/models/giantspider.glb?v=1', function (gl) { GSP.gl = gl; GSP.q.splice(0).forEach(function (f) { try { f(gl); } catch (er) { console.error('giantspider', er && er.message); } }); }, undefined, function (er) { GSP.busy = false; console.error('giantspider load', er && er.message); });
     }
     function spiderModel(s, sz, skin) {
       loadSpider(function (gl) {
@@ -203,7 +203,7 @@
         var box = new T.Box3().setFromObject(m), k = (3.4 * sz) / Math.max(1e-3, Math.max(box.max.x - box.min.x, box.max.z - box.min.z));
         inner.scale.setScalar(k); inner.position.y = -box.min.y * k;
         var tx = null;
-        if (skin) { var im = new Image(); tx = new T.Texture(im); tx.flipY = false; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; im.onload = function () { tx.needsUpdate = true; }; im.src = skin; }
+        if (skin) { var im = new Image(), cvs = document.createElement('canvas'); cvs.width = cvs.height = 1024; tx = new T.CanvasTexture(cvs); tx.flipY = false; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; im.onload = function () { cvs.getContext('2d').drawImage(im, 0, 0, 1024, 1024); tx.needsUpdate = true; }; im.src = skin; }
         m.traverse(function (o) { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.8; if (tx) { o.material.map = tx; o.material.needsUpdate = true; } });
         var mixer = new T.AnimationMixer(m), A = {}; gl.animations.forEach(function (c) { A[c.name] = mixer.clipAction(c); });
         s.gm = { mixer: mixer, A: A, cur: null, next: 2 + Math.random() * 3, busy: 0 }; s.body.visible = false;
@@ -893,7 +893,8 @@
     var BOSS = ID === 'khalith' ? spider(24, 0x55426a, 0xb06bff, 0xff3b30) : ID === 'chillhowl' ? yeti() : ID === 'tangleclaw' ? furbolg() : ID === 'well' ? waterLord()
       : ID === 'dellynar' ? caster(false) : ID === 'ravus' ? incubus() : ID === 'sonya' ? warden(false)
       : { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID] ? { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID]() : golem();
-    if (ID === 'khalith') spiderModel(BOSS, 24, null);
+    if (ID === 'khalith') spiderModel(BOSS, 24, 'assets/tex/arrax.jpg?v=1');
+    window.DN_BOSS = BOSS;
     halo(BOSS, TH.ring, ID === 'khalith' ? 62 : ID === 'well' ? 58 : 52);
     BOSS.top = { khalith: 46, chillhowl: 70, tangleclaw: 72, well: 80, amethrax: 76, dellynar: 70, ravus: 82, sonya: 68 }[ID] || ({ bandalar: 76, gloomlurker: 80, gharalis: 80, minderel: 72, wildking: 72, nythus: 82 }[ID] || 70);   /* top of the head, for cast bars */
     var MOB = {};
@@ -903,7 +904,7 @@
     var MTOP = { img1: 70, img2: 70, img3: 70, img4: 70, darlissa: 70, avatar: 104 };
     (S.b.mobs || []).forEach(function (d) {
       var mm = d.id === 'khalith' ? spider(17, 0x6a3a18, 0xff9a40, 0xffd060) : TOTEM[d.id] ? totem(d) : MAKE[d.id] ? MAKE[d.id](d) : orb(d);
-      if (d.id === 'khalith') { halo(mm, 0xff9a40, 54); mm.top = 42; spiderModel(mm, 22, 'assets/tex/giantspider.jpg?v=1'); }
+      if (d.id === 'khalith') { halo(mm, 0xff9a40, 64); mm.top = 50; spiderModel(mm, 26, 'assets/tex/giantspider.jpg?v=1'); }
       if (mm.kind === 'rig') { mm.top = MTOP[d.id] || 70; mm.col = new T.Color(d.col); mm.nextAtk = 2 + Math.random(); if (d.id === 'darlissa' || d.id === 'avatar') { mm.foe = 1; halo(mm, d.col === '#ff6fb5' ? 0xff6fb5 : 0xb84dff, 44); } else mm.ignore = true; }
       mm.id = d.id; mm.def = d; mm.on = false; mm.rise = 1; mm.g.visible = false; MOB[d.id] = mm;
     });
