@@ -848,7 +848,8 @@
     }
     function roleOffU(u) { var p = pawnOf(u); if (!p) return; p.wantKey = null; RMS.forEach(function (o) { if (o.p === p) rmHide(o); }); }
     function rolesClear() { RMS.forEach(rmHide); pawns.forEach(function (p) { p.wantKey = null; }); }
-    if (T.GLTFLoader) {
+    var ROLE_MODELS = false;   /* off: the raid roles stay as the little pawns (no character models swapped in). Set true to bring the swaps back. */
+    if (ROLE_MODELS && T.GLTFLoader) {
       if (SWAP) {
         document.addEventListener('dn:fx', function (ev) { var d = ev.detail || {}; if (d.k === 'bighit' && d.i >= 0 && units[d.i] && units[d.i].k === 'tank') return roleOnU(units[d.i], 'attack');
           if (d.k !== 'role' || d.i < 0) return; var u = units[d.i]; if (d.on) roleOnU(u, d.mode); else roleOffU(u); });
