@@ -44,10 +44,30 @@
     return '<aside class="bl" aria-label="Bosses"><div class="bll">' + rows.join('') + '</div>' + (kill || gv ? '<div class="vids">' + kill + gv + '</div>' : '') + '</aside>';
   }
 
+
+  /* new layout: boss strip along the top, compact video buttons */
+  function nlparts(cur) {
+    var items = [];
+    D.order.forEach(function (id) {
+      var b = D.bosses[id];
+      items.push([b.n, '<a class="bsi' + (cur === id ? ' cur' : '') + '" href="' + b.file + '"' + (cur === id ? ' aria-current="page"' : '') + '><i class="bp"><img src="assets/portraits/' + id + '.png" alt="" onerror="this.parentNode.textContent=\'' + b.e + '\'"></i><span>' + b.n + '. ' + b.short + '</span></a>']);
+    });
+    (D.locked || []).forEach(function (l) { items.push([l.n, '<span class="bsi lock" title="Behind the prison door"><i class="bp">' + (l.img ? '<img src="' + l.img + '" alt="" loading="lazy">' : '\uD83D\uDD12') + '</i><span>' + l.n + '. ' + l.name + '</span></span>']); });
+    items.sort(function (a, c) { return a[0] - c[0]; });
+    var yb = D.bosses[cur] && D.bosses[cur].yt, ID = function (u) { var m = u && u.match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{11})/); return m && m[1]; };
+    var gl = [];
+    if (yb && ID(yb[0])) gl.push([yb[0], /shorts\//.test(yb[0]) ? 'Quick' : 'Guide']);
+    if (yb && ID(yb[2])) gl.push([yb[2], /4BrHsKipUDY|rjgiGq1GTy8|Dhim15Tv2p4/.test(yb[2]) ? 'Full raid' : 'Full']);
+    var kl = window.KILLS && window.KILLS[cur];
+    var kill = ID(kl) ? '<button type="button" class="killv" id="killv" data-u="' + kl + '" aria-label="Play our DENNIS kill video"><span class="kt"><b>\u25b6 Our kill</b><small>DENNIS</small></span></button>' : '';
+    var gv = gl.length ? '<div class="gvh">Creator guides</div><div class="gvr">' + gl.map(function (g) { return '<button type="button" class="gvb" data-u="' + g[0] + '" aria-label="Play ' + g[1] + ' video"><i class="yti"></i><span>' + g[1] + '</span></button>'; }).join('') + '</div>' : '';
+    return { strip: '<nav class="bstrip" aria-label="Bosses">' + items.map(function (x) { return x[1]; }).join('') + '</nav>', vids: kill || gv ? '<div class="vids slim nlv">' + kill + gv + '</div>' : '' };
+  }
+
   /* loot list (Wowhead tooltips) and YouTube short link in the right panel */
-  function lootHTML(b) {
+  function lootHTML(b, bare) {
     if (!b.loot || !b.loot.length) return '';
-    return '<h2 style="margin-top:8px">Loot</h2><div class="loot">' + b.loot.map(function (i) {
+    return (bare ? '' : '<h2 style="margin-top:8px">Loot</h2>') + '<div class="loot">' + b.loot.map(function (i) {
       var shard = /^Corrupted .*Shard$/.test(i[0]), nb = i[4] && !shard;
       return '<div class="lr' + (nb ? ' nb' : '') + (shard ? ' shard' : '') + '"><span class="lw"><a class="lt" href="' + (i[1] ? 'https://www.wowhead.com/forever/item=' + i[1] : 'https://www.wowhead.com/forever/search?q=' + encodeURIComponent(i[0])) + '" target="_blank" rel="noopener"' + (i[1] ? ' data-wowhead="item=' + i[1] + '&amp;domain=forever"' : '') + '>' + i[0] + '</a>' + (i[4] ? '<small class="ln">' + (nb ? '\u2605 ' : '') + i[4] + '</small>' : '') + '</span><span class="ls">' + (shard ? '' : i[2] + (i[3] > 65 ? (i[2] ? ' · ' : '') + 'ilvl ' + i[3] : '')) + '</span></div>';
     }).join('') + '</div><p class="sm" style="margin:4px 0 0">\u2605 notable drops first. Item levels include the Dec 14 loot buff. Drops still being discovered.</p>';
@@ -373,7 +393,37 @@
     s += '</g><g id="pers"></g><g id="players"></g><g id="fx"></g>';
 
 
-    root.innerHTML =
+    var NEW = /[?&]layout=old/.test(location.search) ? false : (/[?&]layout=new/.test(location.search) || body.dataset.boss === 'khalith');
+    var AUTO = !NEW || /[?&](play|autoplay)=1/.test(location.search), COVER_START = null, NAV = function () {};
+    function nlHTML() {
+      var NP = nlparts(b.id), R = b.tl ? b.tl.markers : b.steps, used = {};
+      function abHTML(a) {
+        var wl = a.sp ? '<a class="sp" href="https://www.wowhead.com/forever/spell=' + a.sp + '" target="_blank" rel="noopener" data-wh-icon-added="true" data-wowhead="spell=' + a.sp + '&domain=forever" title="Wowhead tooltip">i</a>' : '<a class="sp" href="https://www.wowhead.com/forever/search?q=' + encodeURIComponent(a.name) + '" target="_blank" rel="noopener" title="Search Wowhead">?</a>';
+        return '<div class="abw"><button class="ab" data-fx="' + a.fx + '"><div class="ico" data-i="' + a.i + '" data-e="' + a.e + '"></div><div><b>' + a.name + '</b><small>' + a.tag + '</small><span class="d">' + a.d + '</span></div></button>' + wl + '</div>';
+      }
+      function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+      var rows = R.map(function (st, k) {
+        var act = (!b.tl && st.active) || [];
+        act.forEach(function (f) { used[f] = 1; });
+        var cards = b.abilities.filter(function (a) { return act.indexOf(a.fx) > -1; }).map(abHTML).join('');
+        return '<div class="sr' + (cards ? '' : ' nob') + '" data-k="' + k + '"><button type="button" class="srh"><i class="sn">' + (k + 1) + '</i><span class="srt"><b>' + st.n + '</b><small>' + (st.t || '') + '</small></span>' + (b.tl ? '<em>' + mmss(st.at) + '</em>' : '') + '</button><div class="srb">' + cards + '</div></div>';
+      }).join('');
+      var rest = b.abilities.filter(function (a) { return !used[a.fx]; });
+      if (rest.length) rows += '<div class="sr xr"><button type="button" class="srh"><i class="sn">+</i><span class="srt"><b>' + (b.tl ? 'Abilities' : 'Other abilities') + '</b><small>Tap one to see it play</small></span></button><div class="srb">' + rest.map(abHTML).join('') + '</div></div>';
+      function sec(id, title, body, open) { return '<section class="acc' + (open ? ' open' : '') + '" id="sec-' + id + '"><button type="button" class="acch" aria-expanded="' + !!open + '"><span>' + title + '</span><i></i></button><div class="accb">' + body + '</div></section>'; }
+      var ov = '<div class="flat"><button type="button" class="bfb" id="briefBtn" title="Pull brief: read it out before the pull (B)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Pull brief</button><p class="lead">' + (b.lead || b.gist) + '</p><h3>What to do</h3>' + ul(b.todo) + roleHTML(b) + consHTML(b) + '</div>';
+      var lt = lootHTML(b, true);
+      var cover = '<div class="cover" id="cover"' + (AUTO ? ' hidden' : '') + '><img class="cvp" src="' + (b.img || 'assets/portraits/' + b.id + '.png') + '" alt="" onerror="this.remove()"><h2>' + b.name + '</h2><p>' + (b.gist || '') + '</p><button type="button" class="cvgo" id="cvGo">\u25B6 Play the walkthrough</button><button type="button" class="cvsum" id="cvSum">View summary</button></div>';
+      return '<div class="app nl"><div class="hdr">' + tabs(b.id) + NP.strip + '</div>' +
+        '<main><div class="top"><div class="tl">' + comp + '</div><h1>' + b.name + '</h1><div class="tr">' + (b.kind ? '<span>' + b.kind + '</span>' : '') + (b.area ? '<span>' + b.area + ' area</span>' : '') + (b.time ? '<span>' + b.time + '</span>' : '') + '</div></div>' +
+        '<div class="stage" id="stage"><svg id="arenaSvg" viewBox="-20 -90 640 480" role="img" aria-label="Arena diagram for ' + b.name + '">' + s + '</svg>' +
+        '<div class="prog" id="prog"><span></span><i><b></b></i><em></em></div><p id="stepText"></p>' + chgChip() +
+        '<div class="stctl"><button type="button" class="stb" id="abBtn" aria-pressed="true" title="Show or hide steps (A)">Steps</button><button type="button" class="stb" id="bf2Btn" title="Pull brief (B)">Brief</button>' +
+        '<button type="button" class="stb fsb" id="fsBtn" aria-label="Full screen" title="Full screen (F)"></button></div>' + cover + '</div>' +
+        '<div class="ctl"><ul class="steps cbar" id="stepBtns"></ul></div></main>' +
+        '<aside class="side-r nr" aria-label="Walkthrough">' + sec('ov', 'Overview', ov, !AUTO) + sec('steps', 'Steps', '<div id="abils">' + rows + '</div>', AUTO) + (lt ? sec('loot', 'Loot', lt, false) : '') + NP.vids + BADGE + '</aside></div>';
+    }
+    root.innerHTML = NEW ? nlHTML() :
       '<div class="app hasbl">' + bl(b.id) +
       (true
         ? '<aside class="toc" aria-label="Fight notes"><div class="flat"><button type="button" class="bfb" id="briefBtn" title="Pull brief: read it out before the pull (B)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Pull brief</button><h3>Overview</h3><p class="lead">' + (b.lead || b.gist) + '</p><h3>What to do</h3>' + ul(b.todo) + roleHTML(b) + consHTML(b) + '</div></aside>'
@@ -1919,11 +1969,35 @@
       txt.textContent = st.t; mark(st.active || []);
       try { document.dispatchEvent(new CustomEvent('dn:step', { detail: { k: k } })); } catch (er) {}
       $$('#stepBtns li:not(.play) button').forEach(function (x, j) { x.setAttribute('aria-pressed', j === k); });
+      rowOn(k);
       tween();
       (st.fx || []).forEach(function (p) { later(function () { if (F[p[0]]) F[p[0]](p[2]); }, p[1] + 950); });
     }
     var pli = document.createElement('li'), pb = document.createElement('button'), loop = 0;
-    pli.className = 'play'; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); pli.appendChild(pb); btns.appendChild(pli);
+    var T_PLAY = NEW ? '\u25B6 Play' : 'Play cycle', T_PAUSE = NEW ? '\u23F8 Pause' : 'Playing', T_RES = NEW ? '\u25B6 Play' : 'Resume', T_REP = NEW ? '\u21BB Replay' : 'Replay';
+    pli.className = 'play'; pb.textContent = T_PLAY; pb.setAttribute('aria-pressed', 'false'); pli.appendChild(pb); btns.appendChild(pli);
+    if (NEW) {
+      [['pv', '\u25C0', 'Previous step', -1], ['nx', '\u25B6', 'Next step', 1]].forEach(function (q) {
+        var l = document.createElement('li'), t = document.createElement('button'); l.className = 'play ' + q[0]; t.type = 'button'; t.textContent = q[1]; t.title = q[2]; t.setAttribute('aria-label', q[2]);
+        t.addEventListener('click', function () { NAV(q[3]); }); l.appendChild(t); btns.appendChild(l);
+      });
+      /* hide the cover and open the Steps list as soon as the walkthrough runs */
+      btns.addEventListener('click', function (e) { if (e.target.closest('.play:not(.pv):not(.nx)') && pb.getAttribute('aria-pressed') === 'true') { var cv = $('#cover'); if (cv) cv.hidden = true; openSec('steps'); } });
+      $$('.acch').forEach(function (h) { h.addEventListener('click', function () { var sc = h.parentNode; if (sc.classList.contains('open')) { sc.classList.remove('open'); h.setAttribute('aria-expanded', 'false'); } else openSec(sc.id.slice(4)); }); });
+      $$('.sr').forEach(function (r) { $('.srh', r).addEventListener('click', function () {
+        if (r.classList.contains('xr')) { r.classList.toggle('x'); return; }
+        var bt = $$('#stepBtns li:not(.play) button')[+r.dataset.k]; if (bt) bt.click(); }); });
+      var bsc = $('.bstrip .bsi.cur'); if (bsc) { var bst = bsc.parentNode; bst.scrollLeft = Math.max(0, bsc.offsetLeft - (bst.clientWidth - bsc.offsetWidth) / 2 - bst.offsetLeft); }
+      var cvEl = $('#cover');
+      $('#cvGo').addEventListener('click', function () { cvEl.hidden = true; openSec('steps'); if (COVER_START) { COVER_START(); COVER_START = null; } });
+      $('#cvSum').addEventListener('click', function () { cvEl.hidden = true; });
+    }
+    function openSec(id) { $$('.acc').forEach(function (a) { var on = a.id === 'sec-' + id; a.classList.toggle('open', on); $('.acch', a).setAttribute('aria-expanded', on ? 'true' : 'false'); }); }
+    function rowOn(k) {
+      var rs = $$('.sr[data-k]'); if (!rs.length) return;
+      rs.forEach(function (r) { var on = +r.dataset.k === k; r.classList.toggle('cur', on); r.classList.toggle('x', on && !r.classList.contains('nob')); });
+      var r = rs[k], sc = $('#sec-steps .accb'); if (r && sc) sc.scrollTop = Math.max(0, r.offsetTop - 6);
+    }
     function timelineMode() {
       var TL = b.tl, EV = TL.events.map(function (e, i) { e.i = i; return e; }).sort(function (a, c) { return a.t - c.t; }), MK = TL.markers;
       var clock = 0, evi = 0, tmr = 0, playing = false, phI = -1, healT = 0, kiteI = -2, curMk = -1, gens = {}, kgen = null, ended = false;
@@ -1933,9 +2007,10 @@
       var pgEl = $('#prog'), tr = document.createElement('div'); tr.className = 'tlbar';
       tr.innerHTML = '<i></i>' + MK.map(function (m) { return '<u style="left:' + (m.at / TL.dur * 100) + '%"></u>'; }).join('');
       btns.parentNode.insertBefore(tr, btns);
+      NAV = function (d) { var i = Math.max(0, Math.min(MK.length - 1, curMk + d)); seek(MK[i].at); play(); };
       var bar = tr.querySelector('i');
       tr.addEventListener('click', function (e) { var r = tr.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * TL.dur); play(); });
-      MK.forEach(function (m, k) { var li = document.createElement('li'), bt = document.createElement('button'); bt.textContent = (k + 1) + '. ' + m.n; bt.setAttribute('aria-pressed', 'false'); bt.addEventListener('click', function () { seek(m.at); play(); }); li.appendChild(bt); btns.appendChild(li); });
+      MK.forEach(function (m, k) { var li = document.createElement('li'), bt = document.createElement('button'); bt.textContent = NEW ? String(k + 1) : (k + 1) + '. ' + m.n; if (NEW) { bt.title = m.n; bt.setAttribute('aria-label', m.n); } bt.setAttribute('aria-pressed', 'false'); bt.addEventListener('click', function () { seek(m.at); play(); }); li.appendChild(bt); btns.appendChild(li); });
       function interp(t) { var P = TL.prog, v; if (!P) return 0; v = P[0][1]; for (var i = 0; i < P.length - 1; i++) if (t >= P[i][0] && t <= P[i + 1][0]) v = P[i][1] + (P[i + 1][1] - P[i][1]) * (t - P[i][0]) / (P[i + 1][0] - P[i][0]); if (t > P[P.length - 1][0]) v = P[P.length - 1][1]; return Math.round(v); }
       function place(ph, instant) {
         var obx = bs.x, oby = bs.y, nbx = ph.bx != null ? ph.bx : BX, nby = ph.by != null ? ph.by : BY;
@@ -1970,13 +2045,13 @@
         var ki = -1; (TL.kite || []).forEach(function (w, i) { if (t >= w[0] && t < w[1]) ki = i; });
         if (ki !== kiteI) { stopKite(); kiteI = ki; if (ki >= 0 && playing) { if (!kgen) kgen = gen(TL.kiteSpec); kgen(); } }
         var mi = 0; MK.forEach(function (m, i) { if (m.at <= t) mi = i; });
-        if (mi !== curMk) { curMk = mi; txt.textContent = MK[mi].t; $$('#stepBtns li:not(.play) button').forEach(function (x, j) { x.setAttribute('aria-pressed', j === mi); }); }
+        if (mi !== curMk) { curMk = mi; txt.textContent = MK[mi].t; $$('#stepBtns li:not(.play) button').forEach(function (x, j) { x.setAttribute('aria-pressed', j === mi); }); rowOn(mi); }
         bar.style.width = (t / TL.dur * 100) + '%';
       }
       function fireEv(ev) { if (ev.fx) { var g = gens[ev.i] || (gens[ev.i] = gen(ev.fx)); g(); } if (ev.say) sayRole(ev.say[0], ev.say[1], 0); }
-      function tick() { clock += .1 * (TL.speed || 1); while (evi < EV.length && EV[evi].t <= clock) fireEv(EV[evi++]); sync(clock, false); if (clock >= TL.dur) { pause(); ended = true; pb.textContent = 'Replay'; } }
-      function play() { if (playing) return; if (ended || clock >= TL.dur - .05) seek(0); playing = true; ended = false; pb.textContent = 'Playing'; pb.setAttribute('aria-pressed', 'true'); kiteI = -2; tmr = setInterval(tick, 100); sync(clock, false); }
-      function pause() { playing = false; clearInterval(tmr); stopHeal(); stopKite(); kiteI = -2; pb.textContent = 'Resume'; pb.setAttribute('aria-pressed', 'false'); }
+      function tick() { clock += .1 * (TL.speed || 1); while (evi < EV.length && EV[evi].t <= clock) fireEv(EV[evi++]); sync(clock, false); if (clock >= TL.dur) { pause(); ended = true; pb.textContent = T_REP; } }
+      function play() { if (playing) return; if (ended || clock >= TL.dur - .05) seek(0); playing = true; ended = false; pb.textContent = T_PAUSE; pb.setAttribute('aria-pressed', 'true'); kiteI = -2; tmr = setInterval(tick, 100); sync(clock, false); }
+      function pause() { playing = false; clearInterval(tmr); stopHeal(); stopKite(); kiteI = -2; pb.textContent = T_RES; pb.setAttribute('aria-pressed', 'false'); }
       function seek(t) {
         t = Math.max(0, Math.min(TL.dur, t)); fxClear(); dropPersist(0); stopKite(); stopHeal(); activeT = 0; ended = false;
         mobs && Object.keys(mobs).forEach(function (id) { mobs[id].vis = 0; mobs[id].g.style.opacity = 0; });
@@ -1984,29 +2059,31 @@
       }
       pb.addEventListener('click', function () { if (playing) pause(); else play(); });
       cards.forEach(function (c) { c.addEventListener('click', function () { if (playing) pause(); fxClear(); mark([c.dataset.fx]); if (F[c.dataset.fx]) F[c.dataset.fx](); }); });
-      seek(0); play();
+      seek(0); if (AUTO) play(); else COVER_START = play;
     }
     if (b.tl) { timelineMode(); return; }
     /* Barrow steps run slower: each step waits for its last effect plus time to read it */
     function stepDur(st) { if (st.dur) return st.dur; if (D.name !== 'The Barrow Deeps') return 5600; var m = 0; (st.fx || []).forEach(function (p) { m = Math.max(m, p[1]); }); return Math.max(9000, m + 7500); }
-    function stopCycle() { if (loop) clearTimeout(loop); loop = 0; pb.textContent = 'Play cycle'; pb.setAttribute('aria-pressed', 'false'); }
-    function playCycle() {
-      stopCycle(); pb.textContent = 'Playing'; pb.setAttribute('aria-pressed', 'true'); show(0);
+    function stopCycle() { if (loop) clearTimeout(loop); loop = 0; pb.textContent = T_PLAY; pb.setAttribute('aria-pressed', 'false'); }
+    var done = false;
+    function playCycle(from) {
+      stopCycle(); done = false; pb.textContent = T_PAUSE; pb.setAttribute('aria-pressed', 'true'); show(from || 0);
       var adv = function () {
-        if (cur + 1 >= steps.length) { stopCycle(); try { document.dispatchEvent(new CustomEvent('dn:end')); } catch (er) {} return; }   /* plays once, no repeat */
+        if (cur + 1 >= steps.length) { done = true; stopCycle(); if (NEW) pb.textContent = T_REP; try { document.dispatchEvent(new CustomEvent('dn:end')); } catch (er) {} return; }   /* plays once, no repeat */
         show(cur + 1); tick();
       };
       var tick = function () { loop = setTimeout(adv, stepDur(steps[cur])); }; tick();
     }
     steps.forEach(function (st, k) {
       var li = document.createElement('li'), bt = document.createElement('button');
-      bt.textContent = (k + 1) + '. ' + st.n; bt.setAttribute('aria-pressed', 'false');
+      bt.textContent = NEW ? String(k + 1) : (k + 1) + '. ' + st.n; if (NEW) { bt.title = st.n; bt.setAttribute('aria-label', st.n); } bt.setAttribute('aria-pressed', 'false');
       bt.addEventListener('click', function () { stopCycle(); show(k); });
       li.appendChild(bt); btns.appendChild(li);
     });
-    pb.addEventListener('click', function () { if (loop) stopCycle(); else playCycle(); });
+    NAV = function (d) { stopCycle(); show(Math.max(0, Math.min(steps.length - 1, cur + d))); };
+    pb.addEventListener('click', function () { if (loop) stopCycle(); else playCycle(NEW && !done && cur > 0 ? cur : 0); });
     cards.forEach(function (c) { c.addEventListener('click', function () { stopCycle(); fxClear(); dropPersist(cur); mark([c.dataset.fx]); if (F[c.dataset.fx]) F[c.dataset.fx](); }); });
-    playCycle();
+    if (AUTO) playCycle(); else { show(0); COVER_START = function () { playCycle(); }; }
   }
 
   if (body.dataset.page === 'splash') splash(); else bossPage(D.bosses[body.dataset.boss]);

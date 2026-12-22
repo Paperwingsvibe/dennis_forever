@@ -357,3 +357,102 @@ body.st3d #fx [data-beam],body.st3d #fx [data-ball] circle,body.st3d #fx circle[
 .chgl li.rw b{color:#c9a227;font-weight:700}
 .chgs{margin:12px 0 0;font:500 .86rem "Source Sans 3",sans-serif;color:#8aa4b4}
 .chgs a{color:#9fd8e8}
+
+/* =====================  NEW BOSS LAYOUT  (.app.nl)  =====================
+   boss strip on top, wide arena, right column = Overview / Steps / Loot accordion */
+.app.nl{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);column-gap:16px;row-gap:6px;padding:8px 14px 10px;justify-content:stretch}
+.nl main{height:auto;padding:0;min-height:0;display:flex;flex-direction:column}
+.nl aside{height:auto;padding:0}
+.hdr{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-width:0}
+.hdr .raidnav{flex:none;flex-wrap:nowrap;margin:0;min-height:0}
+.bstrip{flex:1 1 0;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px;scroll-snap-type:x proximity}
+.bsi{flex:none;display:flex;align-items:center;gap:8px;padding:3px 12px 3px 4px;background:#1c2e3c;border-radius:999px;color:var(--text);text-decoration:none;font:700 .76rem/1.1 "Source Sans 3",sans-serif;letter-spacing:.03em;white-space:nowrap;scroll-snap-align:center;box-shadow:0 3px 0 rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+.bsi:hover{background:#2c4660}
+.bsi.cur{background:var(--ice);color:#06101a;box-shadow:0 1px 0 rgba(0,0,0,.6),0 0 14px rgba(191,230,245,.55)}
+.bsi.lock{background:#202a33;color:#7d8c97}
+.bsi .bp{width:32px;height:32px}
+.nl .top{height:44px;margin:0 0 6px;flex:none}
+.nl .top h1{font-size:clamp(1.2rem,2.1vw,1.9rem);white-space:nowrap}
+.nl .tl{gap:6px}.nl .rc{font-size:.9rem}.nl .rc svg{width:24px;height:24px}
+.nl .stage{flex:1 1 0;min-height:0;aspect-ratio:auto;width:100%}
+.nl .ctl{flex:none}
+/* controls under the arena: prev / play / next + a thin segmented step timeline */
+.cbar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:8px 0 0;padding:0;list-style:none;justify-content:stretch}
+.cbar li{min-width:0;flex:1 1 0}
+.cbar li.play{flex:none}
+.cbar li.pv{order:-3}.cbar li.play:not(.pv):not(.nx){order:-2}.cbar li.nx{order:-1}
+.cbar li.play button{height:34px;padding:0 14px;min-width:38px;font-weight:700;white-space:nowrap}
+.cbar li.play:not(.pv):not(.nx) button{min-width:104px}
+.cbar li:not(.play) button{width:100%;height:12px;padding:0;font-size:0;border-radius:6px;border:1px solid #2c4660;background:#0f1d2a;box-shadow:none;overflow:hidden}
+.cbar li:not(.play) button:hover{background:#2c4660;transform:none;filter:none}
+.cbar li:not(.play) button[aria-pressed=true]{background:linear-gradient(90deg,#3a6a52,#6bd08a);border-color:#6bd08a;transform:none;box-shadow:0 0 10px rgba(107,208,138,.5)}
+.cbar button::before{display:none!important}
+.cbar .play button[aria-pressed=true]{animation:none}
+.nl .tlbar{margin:8px 2px 0}
+/* cover over the arena */
+.cover{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 45%,rgba(4,8,12,.55),rgba(0,0,0,.86) 75%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.cover[hidden]{display:none}
+.cvp{width:clamp(96px,22vh,170px);height:clamp(96px,22vh,170px);border-radius:50%;border:3px solid var(--gold);object-fit:cover;box-shadow:0 0 0 2px #000,0 0 36px rgba(224,182,74,.35)}
+.cover h2{font:700 clamp(1.8rem,4.2vh,2.8rem)/1.1 Cinzel,Marcellus,Georgia,serif;letter-spacing:.05em;color:#fff;text-shadow:0 0 22px rgba(150,215,255,.45)}
+.cover p{margin:0;max-width:34em;color:#c9d8e2;font-size:1.02rem}
+.cvgo{margin-top:6px;height:50px;padding:0 30px;border:0;border-radius:12px;background:var(--ice);color:#06101a;font:800 1.05rem "Source Sans 3",sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.6),0 0 24px rgba(191,230,245,.45)}
+.cvgo:hover{filter:brightness(1.08)}.cvgo:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.6)}
+.cvsum{background:none;border:0;color:#9fb8c8;font:600 .92rem "Source Sans 3",sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
+.cvsum:hover{color:#fff}
+.nl .stctl{z-index:9}
+/* right column: one-open-at-a-time accordion */
+.nr{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+.acc{flex:none;display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.acc.open{flex:1 1 0;border-color:#34566b}
+.acch{flex:none;display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 14px;border:0;background:transparent;color:#fff;font:400 1.15rem Marcellus,Georgia,serif;cursor:pointer;text-align:left}
+.acch:hover{background:#0e1c28}
+.acch i{width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin-top:-4px;transition:transform .15s}
+.acc.open .acch i{transform:rotate(-135deg);margin-top:4px}
+.accb{display:none;position:relative;overflow:auto;padding:2px 12px 12px;min-height:0}
+.acc.open .accb{display:block;flex:1 1 0}
+.acc .flat{background:none;border:0;padding:0;font-size:.96rem}
+.acc .flat .lead{padding-right:84px;margin-bottom:10px}
+.acc .bfb{top:0;right:0}
+.acc .loot{background:none;border:0;padding:0}
+/* step rows */
+#abils{display:flex;flex-direction:column;gap:6px}
+.sr{border:1px solid var(--line);border-radius:9px;background:#0b141c;overflow:hidden}
+.sr.cur{border-color:var(--ice);background:#0e1c28;box-shadow:inset 3px 0 0 #3cdc78}
+.srh{display:flex;align-items:flex-start;gap:10px;width:100%;padding:8px 10px;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.srh:hover{background:#12202c}
+.sn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#1c2e3c;color:#fff;font:800 .82rem "Source Sans 3",sans-serif;font-style:normal;margin-top:1px}
+.sr.cur .sn{background:var(--ice);color:#06101a}
+.srt{flex:1;min-width:0}
+.srt b{display:block;font:1.05rem Marcellus,Georgia,serif;font-weight:400;color:#fff}
+.srt small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:.82rem;line-height:1.3}
+.sr.x .srt small{-webkit-line-clamp:unset}
+.srh em{flex:none;font:700 .74rem "Source Sans 3",sans-serif;font-style:normal;color:var(--mute);margin-top:4px}
+.srb{display:none;padding:0 8px 8px;flex-direction:column;gap:6px}
+.sr.x .srb{display:flex}
+.sr.x .ab span.d{display:block}
+/* creator guides + badge sit under the sections */
+.nr .vids{flex:none;width:auto;margin:0;padding:8px 0 0;border-top:1px solid #1c2e3c;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px}
+.nr .vids .killv{width:auto;flex:none;border-width:1px;border-radius:8px}
+.nr .vids .killv .kt{padding:6px 10px;gap:8px}
+.nr .vids .gvh{margin:0 2px 0 4px}
+.nr .vids .gvr{flex:1}
+.nr .dennis{position:static;flex:none;padding:2px 0 0}
+.nr .dennis .lg img{height:48px}
+.nr .dennis .nm{font-size:.95rem}
+@media(max-width:1100px){
+  .app.nl{display:block;height:auto;padding:8px 10px}
+  .hdr{flex-direction:column;align-items:stretch}
+  .nl main{display:block}
+  .nl .stage{aspect-ratio:4/3;flex:none}
+  .nr{overflow:visible}
+  .acc.open .accb{max-height:60vh}
+}
+/* full screen: arena fills the window, steps float on the right */
+body.stfull .hdr{visibility:hidden}
+body.stfull .nr>#sec-steps{display:flex;position:static;flex:1 1 auto;min-height:0;border:0;background:none}
+body.stfull .nr #sec-steps .accb{display:block;flex:1 1 auto}
+body.stfull .nr #sec-steps .acch{pointer-events:none}
+body.stfull .nr #sec-steps .acch i{display:none}
+
+.nl .tlbar+.cbar li:not(.play){display:none}
+.nl .bstrip{position:relative}
