@@ -2020,7 +2020,7 @@
       var bsc = $('.bstrip .bsi.cur'); if (bsc) { var bst = bsc.parentNode; bst.scrollLeft = Math.max(0, bsc.offsetLeft - (bst.clientWidth - bsc.offsetWidth) / 2 - bst.offsetLeft); }
       var cvEl = $('#cover');
       $('#cvGo').addEventListener('click', function () { cvEl.hidden = true; openSec('steps'); if (COVER_START) { COVER_START(); COVER_START = null; } });
-      $('#cvSum').addEventListener('click', function () { cvEl.hidden = true; });
+      $('#cvSum').addEventListener('click', function () { cvEl.hidden = true; openBrief(); });
     }
     var frozen = false, endShown = false;
     /* first time the whole cycle finishes: open the pull brief and hold the arena still behind it */
