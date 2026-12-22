@@ -893,9 +893,9 @@
     var BOSS = ID === 'khalith' ? spider(24, 0x55426a, 0xb06bff, 0xff3b30) : ID === 'chillhowl' ? yeti() : ID === 'tangleclaw' ? furbolg() : ID === 'well' ? waterLord()
       : ID === 'dellynar' ? caster(false) : ID === 'ravus' ? incubus() : ID === 'sonya' ? warden(false)
       : { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID] ? { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID]() : golem();
-    if (ID === 'khalith') spiderModel(BOSS, 24, 'assets/tex/arrax.jpg?v=1');
+    if (ID === 'khalith') spiderModel(BOSS, 30, 'assets/tex/giantspider.jpg?v=1');
     window.DN_BOSS = BOSS;
-    halo(BOSS, TH.ring, ID === 'khalith' ? 62 : ID === 'well' ? 58 : 52);
+    halo(BOSS, TH.ring, ID === 'khalith' ? 76 : ID === 'well' ? 58 : 52);
     BOSS.top = { khalith: 46, chillhowl: 70, tangleclaw: 72, well: 80, amethrax: 76, dellynar: 70, ravus: 82, sonya: 68 }[ID] || ({ bandalar: 76, gloomlurker: 80, gharalis: 80, minderel: 72, wildking: 72, nythus: 82 }[ID] || 70);   /* top of the head, for cast bars */
     var MOB = {};
     /* prison-wing adds: images of Del'lynar, Darlissa, the effigies, the Avatar and its spirits (foe: the player each one fights) */
@@ -904,7 +904,7 @@
     var MTOP = { img1: 70, img2: 70, img3: 70, img4: 70, darlissa: 70, avatar: 104 };
     (S.b.mobs || []).forEach(function (d) {
       var mm = d.id === 'khalith' ? spider(17, 0x6a3a18, 0xff9a40, 0xffd060) : TOTEM[d.id] ? totem(d) : MAKE[d.id] ? MAKE[d.id](d) : orb(d);
-      if (d.id === 'khalith') { halo(mm, 0xff9a40, 64); mm.top = 50; spiderModel(mm, 26, 'assets/tex/giantspider.jpg?v=1'); }
+      if (d.id === 'khalith') { halo(mm, 0xff9a40, 58); mm.top = 46; spiderModel(mm, 24, 'assets/tex/arrax.jpg?v=1'); }
       if (mm.kind === 'rig') { mm.top = MTOP[d.id] || 70; mm.col = new T.Color(d.col); mm.nextAtk = 2 + Math.random(); if (d.id === 'darlissa' || d.id === 'avatar') { mm.foe = 1; halo(mm, d.col === '#ff6fb5' ? 0xff6fb5 : 0xb84dff, 44); } else mm.ignore = true; }
       mm.id = d.id; mm.def = d; mm.on = false; mm.rise = 1; mm.g.visible = false; MOB[d.id] = mm;
     });
