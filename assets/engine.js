@@ -45,6 +45,35 @@
   }
 
 
+
+  /* true pause: a virtual clock. timers, animation frames, performance.now and Web Animations all stop together */
+  function installPause() {
+    if (window.__dnT) return;
+    var rST = window.setTimeout.bind(window), rCT = window.clearTimeout.bind(window), rSI = window.setInterval.bind(window), rCI = window.clearInterval.bind(window), rRAF = window.requestAnimationFrame.bind(window), rPN = performance.now.bind(performance);
+    var paused = false, off = 0, pAt = 0, uid = 1e9, T = {}, held = [];
+    function vnow() { return (paused ? pAt : rPN()) - off; }
+    function arm(k, e, ms) {
+      e.due = vnow() + ms;
+      e.h = rST(function () { if (e.iv) arm(k, e, e.iv); else delete T[k]; e.fn.apply(null, e.a); }, ms);
+    }
+    performance.now = vnow;
+    window.requestAnimationFrame = function (cb) { return rRAF(function () { cb(vnow()); }); };
+    window.setTimeout = function (fn, ms) { if (typeof fn !== 'function') return rST.apply(null, arguments); var k = ++uid, e = T[k] = { fn: fn, a: [].slice.call(arguments, 2), iv: 0 }; arm(k, e, +ms || 0); return k; };
+    window.setInterval = function (fn, ms) { if (typeof fn !== 'function') return rSI.apply(null, arguments); var k = ++uid, e = T[k] = { fn: fn, a: [].slice.call(arguments, 2), iv: Math.max(1, +ms || 0) }; arm(k, e, e.iv); return k; };
+    window.clearTimeout = window.clearInterval = function (k) { var e = T[k]; if (e) { rCT(e.h); delete T[k]; } else rCT(k); };
+    window.__dnT = { freeze: function (on) {
+      if (on && !paused) {
+        paused = true; pAt = rPN();
+        Object.keys(T).forEach(function (k) { var e = T[k]; rCT(e.h); e.rem = Math.max(0, e.due - vnow()); });
+        held = []; try { document.getAnimations().forEach(function (a) { if (a.playState === 'running') { held.push(a); a.pause(); } }); } catch (er) {}
+      } else if (!on && paused) {
+        off += rPN() - pAt; paused = false;
+        Object.keys(T).forEach(function (k) { var e = T[k]; arm(k, e, e.rem || 0); });
+        held.forEach(function (a) { try { a.play(); } catch (er) {} }); held = [];
+      }
+    } };
+  }
+
   /* new layout: boss strip along the top, compact video buttons */
   function nlparts(cur) {
     var items = [];
@@ -394,6 +423,7 @@
 
 
     var NEW = /[?&]layout=old/.test(location.search) ? false : (/[?&]layout=new/.test(location.search) || body.dataset.boss === 'khalith');
+    if (NEW) installPause();
     var AUTO = !NEW || /[?&](play|autoplay)=1/.test(location.search), COVER_START = null, NAV = function () {};
     function nlHTML() {
       var NP = nlparts(b.id), R = b.tl ? b.tl.markers : b.steps, used = {};
@@ -1969,7 +1999,7 @@
       txt.textContent = st.t; mark(st.active || []);
       try { document.dispatchEvent(new CustomEvent('dn:step', { detail: { k: k } })); } catch (er) {}
       $$('#stepBtns li:not(.play) button').forEach(function (x, j) { x.setAttribute('aria-pressed', j === k); });
-      rowOn(k);
+      rowOn(k); segFill(k);
       tween();
       (st.fx || []).forEach(function (p) { later(function () { if (F[p[0]]) F[p[0]](p[2]); }, p[1] + 950); });
     }
@@ -1992,7 +2022,16 @@
       $('#cvGo').addEventListener('click', function () { cvEl.hidden = true; openSec('steps'); if (COVER_START) { COVER_START(); COVER_START = null; } });
       $('#cvSum').addEventListener('click', function () { cvEl.hidden = true; });
     }
+    var frozen = false;
+    function setFrozen(f) { frozen = f; if (window.__dnT) window.__dnT.freeze(f); }
     function openSec(id) { $$('.acc').forEach(function (a) { var on = a.id === 'sec-' + id; a.classList.toggle('open', on); $('.acch', a).setAttribute('aria-expanded', on ? 'true' : 'false'); }); }
+    function segFill(k) {
+      $$('#stepBtns li:not(.play) button').forEach(function (x, j) {
+        var f = $('.sf', x); if (!f) return;
+        f.style.transition = 'none'; f.style.width = j < k ? '100%' : '0';
+        if (j === k && cycling) { void f.offsetWidth; f.style.transition = 'width ' + stepDur(steps[k]) + 'ms linear'; f.style.width = '100%'; }
+      });
+    }
     function rowOn(k) {
       var rs = $$('.sr[data-k]'); if (!rs.length) return;
       rs.forEach(function (r) { var on = +r.dataset.k === k; r.classList.toggle('cur', on); r.classList.toggle('x', on && !r.classList.contains('nob')); });
@@ -2050,24 +2089,25 @@
       }
       function fireEv(ev) { if (ev.fx) { var g = gens[ev.i] || (gens[ev.i] = gen(ev.fx)); g(); } if (ev.say) sayRole(ev.say[0], ev.say[1], 0); }
       function tick() { clock += .1 * (TL.speed || 1); while (evi < EV.length && EV[evi].t <= clock) fireEv(EV[evi++]); sync(clock, false); if (clock >= TL.dur) { pause(); ended = true; pb.textContent = T_REP; } }
-      function play() { if (playing) return; if (ended || clock >= TL.dur - .05) seek(0); playing = true; ended = false; pb.textContent = T_PAUSE; pb.setAttribute('aria-pressed', 'true'); kiteI = -2; tmr = setInterval(tick, 100); sync(clock, false); }
+      function play() { if (NEW) setFrozen(false); if (playing) return; if (ended || clock >= TL.dur - .05) seek(0); playing = true; ended = false; pb.textContent = T_PAUSE; pb.setAttribute('aria-pressed', 'true'); kiteI = -2; tmr = setInterval(tick, 100); sync(clock, false); }
       function pause() { playing = false; clearInterval(tmr); stopHeal(); stopKite(); kiteI = -2; pb.textContent = T_RES; pb.setAttribute('aria-pressed', 'false'); }
       function seek(t) {
         t = Math.max(0, Math.min(TL.dur, t)); fxClear(); dropPersist(0); stopKite(); stopHeal(); activeT = 0; ended = false;
         mobs && Object.keys(mobs).forEach(function (id) { mobs[id].vis = 0; mobs[id].g.style.opacity = 0; });
         clock = t; evi = 0; while (evi < EV.length && EV[evi].t <= t) evi++; phI = -1; kiteI = -2; sync(t, true);
       }
-      pb.addEventListener('click', function () { if (playing) pause(); else play(); });
+      pb.addEventListener('click', function () { if (playing) { pause(); if (NEW) setFrozen(true); } else play(); });
       cards.forEach(function (c) { c.addEventListener('click', function () { if (playing) pause(); fxClear(); mark([c.dataset.fx]); if (F[c.dataset.fx]) F[c.dataset.fx](); }); });
       seek(0); if (AUTO) play(); else COVER_START = play;
     }
     if (b.tl) { timelineMode(); return; }
     /* Barrow steps run slower: each step waits for its last effect plus time to read it */
     function stepDur(st) { if (st.dur) return st.dur; if (D.name !== 'The Barrow Deeps') return 5600; var m = 0; (st.fx || []).forEach(function (p) { m = Math.max(m, p[1]); }); return Math.max(9000, m + 7500); }
-    function stopCycle() { if (loop) clearTimeout(loop); loop = 0; pb.textContent = T_PLAY; pb.setAttribute('aria-pressed', 'false'); }
+    var cycling = false;
+    function stopCycle() { if (NEW) setFrozen(false); cycling = false; if (loop) clearTimeout(loop); loop = 0; pb.textContent = T_PLAY; pb.setAttribute('aria-pressed', 'false'); }
     var done = false;
     function playCycle(from) {
-      stopCycle(); done = false; pb.textContent = T_PAUSE; pb.setAttribute('aria-pressed', 'true'); show(from || 0);
+      stopCycle(); done = false; cycling = true; pb.textContent = T_PAUSE; pb.setAttribute('aria-pressed', 'true'); show(from || 0);
       var adv = function () {
         if (cur + 1 >= steps.length) { done = true; stopCycle(); if (NEW) pb.textContent = T_REP; try { document.dispatchEvent(new CustomEvent('dn:end')); } catch (er) {} return; }   /* plays once, no repeat */
         show(cur + 1); tick();
@@ -2076,12 +2116,16 @@
     }
     steps.forEach(function (st, k) {
       var li = document.createElement('li'), bt = document.createElement('button');
-      bt.textContent = NEW ? String(k + 1) : (k + 1) + '. ' + st.n; if (NEW) { bt.title = st.n; bt.setAttribute('aria-label', st.n); } bt.setAttribute('aria-pressed', 'false');
+      bt.textContent = NEW ? String(k + 1) : (k + 1) + '. ' + st.n; if (NEW) { bt.insertAdjacentHTML('beforeend', '<i class="sf"></i>'); bt.title = st.n; bt.setAttribute('aria-label', st.n); } bt.setAttribute('aria-pressed', 'false');
       bt.addEventListener('click', function () { stopCycle(); show(k); });
       li.appendChild(bt); btns.appendChild(li);
     });
     NAV = function (d) { stopCycle(); show(Math.max(0, Math.min(steps.length - 1, cur + d))); };
-    pb.addEventListener('click', function () { if (loop) stopCycle(); else playCycle(NEW && !done && cur > 0 ? cur : 0); });
+    pb.addEventListener('click', function () {
+      if (NEW && loop && !frozen) { setFrozen(true); pb.textContent = T_RES; pb.setAttribute('aria-pressed', 'false'); }
+      else if (NEW && loop && frozen) { setFrozen(false); pb.textContent = T_PAUSE; pb.setAttribute('aria-pressed', 'true'); }
+      else if (loop) stopCycle(); else playCycle(NEW && !done && cur > 0 ? cur : 0);
+    });
     cards.forEach(function (c) { c.addEventListener('click', function () { stopCycle(); fxClear(); dropPersist(cur); mark([c.dataset.fx]); if (F[c.dataset.fx]) F[c.dataset.fx](); }); });
     if (AUTO) playCycle(); else { show(0); COVER_START = function () { playCycle(); }; }
   }
