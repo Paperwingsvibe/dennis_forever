@@ -191,6 +191,36 @@
       sc.add(g);
       return { kind: 'spider', g: g, body: body, legs: legs, ph: 0, yaw: 0, lx: null, lz: null, spd: 0 };
     }
+    /* the real giant spider from the game, dropped into a spider object in place of the shape-built body; skin is an optional texture file */
+    var GSP = { gl: null, q: [], busy: false };
+    function loadSpider(cb) {
+      if (GSP.gl) return cb(GSP.gl); GSP.q.push(cb); if (GSP.busy) return; GSP.busy = true;
+      new T.GLTFLoader().load('assets/models/giantspider.glb?v=1', function (gl) { GSP.gl = gl; GSP.q.splice(0).forEach(function (f) { f(gl); }); }, undefined, function () { GSP.busy = false; });
+    }
+    function spiderModel(s, sz, skin) {
+      loadSpider(function (gl) {
+        var m = T.cloneSkinned(gl.scene), inner = new T.Group(); inner.add(m); inner.rotation.y = -Math.PI / 2; s.g.add(inner);   /* the game's models face +x */
+        var box = new T.Box3().setFromObject(m), k = (3.4 * sz) / Math.max(1e-3, Math.max(box.max.x - box.min.x, box.max.z - box.min.z));
+        inner.scale.setScalar(k); inner.position.y = -box.min.y * k;
+        var tx = null;
+        if (skin) { var im = new Image(); tx = new T.Texture(im); tx.flipY = false; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; im.onload = function () { tx.needsUpdate = true; }; im.src = skin; }
+        m.traverse(function (o) { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.8; if (tx) { o.material.map = tx; o.material.needsUpdate = true; } });
+        var mixer = new T.AnimationMixer(m), A = {}; gl.animations.forEach(function (c) { A[c.name] = mixer.clipAction(c); });
+        s.gm = { mixer: mixer, A: A, cur: null, next: 2 + Math.random() * 3, busy: 0 }; s.body.visible = false;
+        if (A.Stand) { A.Stand.play(); s.gm.cur = 'Stand'; }
+        if (!document.querySelector('.s3dcred')) { var cr = document.createElement('div'); cr.className = 's3dcred'; cr.textContent = 'Character models from World of Warcraft \u00a9 Blizzard Entertainment'; box3d.appendChild(cr); }
+      });
+    }
+    function gmTick(s, dt) {
+      var g = s.gm, A = g.A, want = s.spd > 6 ? 'Walk' : 'Stand';
+      if (g.busy > 0) { g.busy -= dt; if (g.busy <= 0) g.cur = null; }
+      else {
+        g.next -= dt;
+        if (want === 'Stand' && g.next <= 0 && A.AttackUnarmed) { want = Math.random() < 0.5 ? 'AttackUnarmed' : (A.AttackUnarmed1 ? 'AttackUnarmed1' : 'AttackUnarmed'); g.busy = A[want].getClip().duration; g.next = 3 + Math.random() * 3; }
+        if (want !== g.cur && A[want]) { var o = g.cur && A[g.cur]; A[want].reset().play(); if (o) o.crossFadeTo(A[want], 0.2, false); g.cur = want; }
+      }
+      if (!reduce) g.mixer.update(dt);
+    }
     /* a soft coloured ring under each boss, like the boss circle in 2D, so they read at a glance */
     function halo(s, col, rad) { var m = new T.Mesh(new T.RingGeometry(rad * 0.8, rad, 48), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55, depthWrite: false, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.y = 0.4; m.scale.setScalar(1 / s.g.scale.x); s.g.add(m); }
     function angTo(a, b, k) { var d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * k; }
@@ -209,6 +239,7 @@
         l.up.rotation.z = 0.75 + Math.max(0, Math.cos(w)) * 0.35 * a;
       });
       s.body.position.y = reduce ? 0 : Math.sin(t * 2.2) * 0.6 + Math.abs(Math.sin(s.ph)) * 1.2 * a;
+      if (s.gm) gmTick(s, dt);
     }
 
     /* ---------- the other bosses: generic creatures built from simple shapes (no game art) ----------
@@ -862,6 +893,7 @@
     var BOSS = ID === 'khalith' ? spider(24, 0x55426a, 0xb06bff, 0xff3b30) : ID === 'chillhowl' ? yeti() : ID === 'tangleclaw' ? furbolg() : ID === 'well' ? waterLord()
       : ID === 'dellynar' ? caster(false) : ID === 'ravus' ? incubus() : ID === 'sonya' ? warden(false)
       : { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID] ? { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID]() : golem();
+    if (ID === 'khalith') spiderModel(BOSS, 24, null);
     halo(BOSS, TH.ring, ID === 'khalith' ? 62 : ID === 'well' ? 58 : 52);
     BOSS.top = { khalith: 46, chillhowl: 70, tangleclaw: 72, well: 80, amethrax: 76, dellynar: 70, ravus: 82, sonya: 68 }[ID] || ({ bandalar: 76, gloomlurker: 80, gharalis: 80, minderel: 72, wildking: 72, nythus: 82 }[ID] || 70);   /* top of the head, for cast bars */
     var MOB = {};
@@ -871,7 +903,7 @@
     var MTOP = { img1: 70, img2: 70, img3: 70, img4: 70, darlissa: 70, avatar: 104 };
     (S.b.mobs || []).forEach(function (d) {
       var mm = d.id === 'khalith' ? spider(17, 0x6a3a18, 0xff9a40, 0xffd060) : TOTEM[d.id] ? totem(d) : MAKE[d.id] ? MAKE[d.id](d) : orb(d);
-      if (d.id === 'khalith') { halo(mm, 0xff9a40, 44); mm.top = 34; }
+      if (d.id === 'khalith') { halo(mm, 0xff9a40, 44); mm.top = 34; spiderModel(mm, 17, 'assets/tex/giantspider.jpg?v=1'); }
       if (mm.kind === 'rig') { mm.top = MTOP[d.id] || 70; mm.col = new T.Color(d.col); mm.nextAtk = 2 + Math.random(); if (d.id === 'darlissa' || d.id === 'avatar') { mm.foe = 1; halo(mm, d.col === '#ff6fb5' ? 0xff6fb5 : 0xb84dff, 44); } else mm.ignore = true; }
       mm.id = d.id; mm.def = d; mm.on = false; mm.rise = 1; mm.g.visible = false; MOB[d.id] = mm;
     });
