@@ -1296,6 +1296,17 @@
       function U(x) { return (x + FS / 2) / FS * N; }   /* floor point -> floor texture pixel */
 
       /* lumpy cells, like dried mud, packed snow or broken rock; pal(t, big) gives the colour */
+      /* paint a real game texture over a floor or wall canvas once it loads, tiled nx by ny, then refresh any material that uses that canvas */
+      function paintTex(c, name, nx, ny, shade) {
+        var im = new Image();
+        im.onload = function () {
+          var x = c.getContext('2d'), tw = c.width / nx, th = c.height / ny;
+          for (var i = 0; i < nx; i++) for (var j = 0; j < ny; j++) x.drawImage(im, i * tw, j * th, tw, th);
+          if (shade) { x.fillStyle = shade; x.fillRect(0, 0, c.width, c.height); }
+          E.traverse(function (o) { var m = o.material; if (m && m.map && m.map.image === c) m.map.needsUpdate = true; });
+        };
+        im.src = 'assets/tex/' + name + '.jpg?v=1';
+      }
       function cells(pal, G) {
         var M2 = 512; G = G || 24; var cs = M2 / G, pts = [];
         for (var gy = 0; gy < G; gy++) for (var gx = 0; gx < G; gx++) pts.push([(gx + 0.15 + rnd() * 0.7) * cs, (gy + 0.15 + rnd() * 0.7) * cs]);
@@ -1379,6 +1390,7 @@
         }
         grain(F.x, 9000, 'rgba(0,0,0,.10)', 'rgba(255,220,180,.06)');
         floorMesh(F.c, F.b, { x: 2 });
+        paintTex(F.c, 'ground', 2, 2, 'rgba(24,12,14,0.42)');
         /* web texture for the walls: dark mauve with pale cells and strands, tiles side to side */
         var w1 = wallTex(), xw = w1.x, WW = w1.w, WH = w1.h;
         var gr = xw.createLinearGradient(0, 0, 0, WH); gr.addColorStop(0, '#6e5058'); gr.addColorStop(0.5, '#4f3644'); gr.addColorStop(1, '#2e1e28'); xw.fillStyle = gr; xw.fillRect(0, 0, WW, WH);
@@ -1390,6 +1402,7 @@
         for (var si = 0; si < 1100; si++) { var sx = rnd() * WW, sy = rnd() * WH, L = 20 + rnd() * 110, an = rnd() * 6.283, bend = (rnd() - 0.5) * 40, al = 0.08 + rnd() * 0.3, lw = 0.5 + rnd() * 1.1;
           wrap(WW, function (o) { xw.beginPath(); xw.moveTo(sx + o, sy); xw.quadraticCurveTo(sx + o + Math.cos(an) * L / 2 - Math.sin(an) * bend, sy + Math.sin(an) * L / 2 + Math.cos(an) * bend, sx + o + Math.cos(an) * L, sy + Math.sin(an) * L);
             xw.strokeStyle = 'rgba(240,222,235,' + al + ')'; xw.lineWidth = lw; xw.stroke(); }); }
+        paintTex(w1.c, 'web-wall', 4, 1, 'rgba(40,18,34,0.30)');
         var BK = band({ pt: function (th) { return [2.5 + 254 * Math.cos(th), 202 * Math.sin(th)]; }, prm: function (th) { return { Wd: 70 + 34 * fbm(th * 1.3 + 2, 1.7), Hm: 44 + 30 * fbm(th * 1.7 + 9, 4.1) }; },
           mat: new T.MeshStandardMaterial({ map: ctex(w1.c, true, true), roughness: 0.85, metalness: 0, side: T.DoubleSide }) });
         /* braziers on the wall, mostly along the back */
