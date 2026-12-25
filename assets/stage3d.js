@@ -229,12 +229,12 @@
         var m = T.cloneSkinned ? T.cloneSkinned(gl.scene) : gl.scene.clone(), inner = new T.Group(); inner.add(m); inner.rotation.y = -Math.PI / 2; s.g.add(inner);   /* the game's models face +x */
         var box = new T.Box3().setFromObject(m), k = hgt / Math.max(1e-3, box.max.y - box.min.y);
         inner.scale.setScalar(k); inner.position.y = -box.min.y * k;
-        m.traverse(function (o) { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; });
+        m.traverse(function (o) { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.85; if (o.material.map) { o.material.emissiveMap = o.material.map; o.material.emissive = new T.Color(0x7a7a7a); } });   /* lift the dark back and tail so they read in the dim arena */
         s.body.visible = false; s.pit = inner;
         if (!document.querySelector('.s3dcred')) { var cr = document.createElement('div'); cr.className = 's3dcred'; cr.textContent = 'Character models from World of Warcraft \u00a9 Blizzard Entertainment'; box3d.appendChild(cr); }
       };
       if (PIT.gl) return go(PIT.gl); PIT.q.push(go); if (PIT.busy) return; PIT.busy = true;
-      new T.GLTFLoader().load('assets/models/pitlord.glb?v=1', function (gl) { PIT.gl = gl; PIT.q.splice(0).forEach(function (f) { try { f(gl); } catch (er) { console.error('pitlord', er && er.message); } }); }, undefined, function (er) { PIT.busy = false; console.error('pitlord load', er && er.message); });
+      new T.GLTFLoader().load('assets/models/pitlord.glb?v=3', function (gl) { PIT.gl = gl; PIT.q.splice(0).forEach(function (f) { try { f(gl); } catch (er) { console.error('pitlord', er && er.message); } }); }, undefined, function (er) { PIT.busy = false; console.error('pitlord load', er && er.message); });
     }
     /* a soft coloured ring under each boss, like the boss circle in 2D, so they read at a glance */
     function halo(s, col, rad) { var m = new T.Mesh(new T.RingGeometry(rad * 0.8, rad, 48), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55, depthWrite: false, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.y = 0.4; m.scale.setScalar(1 / s.g.scale.x); s.g.add(m); }
@@ -910,7 +910,7 @@
       : ID === 'dellynar' ? caster(false) : ID === 'ravus' ? incubus() : ID === 'sonya' ? warden(false) : ID === 'umbrinoth' ? golem()
       : { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID] ? { bandalar: golem, gloomlurker: waterLord, gharalis: waterLord, kathris: function () { return caster(false); }, decay: golem, battalion: function () { return warden(false); }, sylvestris: function () { return warden(false); }, anara: function () { return caster(false); }, minderel: furbolg, stillwind: function () { return warden(false); }, council: function () { return caster(false); }, nythus: incubus, wildking: furbolg }[ID]() : golem();
     if (ID === 'khalith') spiderModel(BOSS, 40, 'assets/tex/giantspider.jpg?v=1');
-    if (ID === 'umbrinoth') pitModel(BOSS, 84);
+    if (ID === 'umbrinoth') pitModel(BOSS, 66);
     window.DN_BOSS = BOSS;
     halo(BOSS, TH.ring, ID === 'khalith' ? 100 : ID === 'well' ? 58 : 52);
     BOSS.top = { khalith: 46, chillhowl: 70, tangleclaw: 72, well: 80, amethrax: 76, dellynar: 70, ravus: 82, sonya: 68, umbrinoth: 90 }[ID] || ({ bandalar: 76, gloomlurker: 80, gharalis: 80, minderel: 72, wildking: 72, nythus: 82 }[ID] || 70);   /* top of the head, for cast bars */
